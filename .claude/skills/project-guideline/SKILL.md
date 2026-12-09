@@ -51,7 +51,7 @@ Camadas e regras de import: project-base/TD-01 (ADR-0006), garantidas pelo depen
 | Contrato app↔api (esquema Zod + tipo) | `shared/` | primeiro contrato: F03 |
 | Migração SQL | `supabase/migrations/` (`npx supabase migration new <nome>`) | `supabase/migrations/<ts>_health.sql` (F00); primeira tabela com RLS: F01 |
 | Teste unitário | ao lado do código, `*.test.ts(x)` | `src/ui/Button.test.tsx`, `api/health.test.ts` (F00) |
-| Teste de integração | `tests/integration/` | `tests/integration/health.test.ts`, `rls-harness.test.ts` (F00) |
+| Teste de integração | `tests/integration/` | `tests/integration/health.test.ts`, `tests/integration/rls-harness.test.ts` (F00) |
 | Teste e2e | `tests/e2e/` | `tests/e2e/home.spec.ts` (F00) |
 | Factory | `tests/factories/` | `tests/factories/user.ts` (F00) |
 
