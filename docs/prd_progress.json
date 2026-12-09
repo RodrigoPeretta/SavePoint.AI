@@ -25,12 +25,12 @@
         "F00"
       ],
       "status": "pending",
-      "branch": null,
+      "branch": "f01-login-acesso",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
-      "started_at": null,
-      "updated_at": null,
+      "started_at": "2026-12-09T20:00:00.000Z",
+      "updated_at": "2026-12-09T20:00:00.000Z",
       "completed_at": null
     },
     "F02": {
