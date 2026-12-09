@@ -10,3 +10,10 @@ Achados não bloqueantes e atalhos aceitos. Cada item é decidido no `close-feat
 | TD-F00-02 | fixer / revisor de segurança | A CSP do `vercel.json` só foi conferida lendo o arquivo e pelo e2e local (sem erro de CSP no console); não há runtime Vercel local. | Não dá para testar sem deploy. | F01 (login Google via Supabase), a feature de PWA (vite-plugin-pwa pode injetar script inline) e um domínio próprio do Supabase exigem conferir/ajustar `script-src` e `connect-src`. | scheduled (F01) |
 | TD-F00-03 | avaliador | No Git Bash, `npm run browser:shot -- /` converte `/` em caminho do Windows (tratado com `cygpath`; `MSYS_NO_PATHCONV=1` também resolve). PowerShell não é afetado. | Funciona; é atrito de shell. | Virou gotcha no `AGENTS.md`. | accepted (gotcha registrado) |
 | TD-F00-04 | avaliador | O requisito "instala o Chromium se faltar" (S5) não tem item de contrato que o force. | Comportamento existe no `env:start`; só falta prova automática. | Quando o contrato do ambiente for revisto. | accepted (risco baixo) |
+
+## F01 Login e acesso
+
+| ID | Origem | O que é | Por que não agora | Quando revisitar | Status |
+|---|---|---|---|---|---|
+| TD-F01-01 | build (developer, avaliador) | O bundle JS tem 660 kB (192 kB gzip), acima do aviso de 500 kB do Vite. | Não falha nenhum gate; o app ainda tem poucas telas. | Quando entrar a PWA ou as telas de lista: code splitting por rota (`import()` em `router.tsx`). | open |
+| TD-F01-02 | developer | `readReturnError` e `returnErrorSearch` (`src/data/auth.ts`) só são testados indiretamente (testes do `LoginPage` e e2e); faltam casos diretos para erro no fragmento da URL (`#error=...`). | O caminho real (erro na query string) está coberto; o hook impediu o developer de criar testes. | Próxima feature que mexer em `auth.ts`: o tester adiciona `src/data/auth.test.ts`. | open |
