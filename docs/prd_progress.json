@@ -8,13 +8,13 @@
       "slug": "project-base",
       "wave": 0,
       "depends_on": [],
-      "status": "implementing",
+      "status": "fail",
       "branch": "f00-project-base",
       "cycles": 0,
       "report_path": null,
-      "failure_reason": null,
+      "failure_reason": "full gate blocked: tests/support/setup-unit.ts uses onUnhandledRequest (removed in MSW 3) - test dispute; installed guideline copy needs reinstall from stack/",
       "started_at": "2026-12-09T14:43:11.569Z",
-      "updated_at": "2026-12-09T14:43:11.570Z",
+      "updated_at": "2026-12-09T16:43:44.371Z",
       "completed_at": null
     },
     "F01": {
