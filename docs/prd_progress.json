@@ -8,14 +8,14 @@
       "slug": "project-base",
       "wave": 0,
       "depends_on": [],
-      "status": "verified",
+      "status": "done",
       "branch": "f00-project-base",
       "cycles": 1,
       "report_path": "docs/F00-project-base/eval-report-2026-12-09T19-00-00Z.md",
       "failure_reason": null,
       "started_at": "2026-12-09T14:43:11.569Z",
-      "updated_at": "2026-12-09T19:00:00.000Z",
-      "completed_at": null
+      "updated_at": "2026-12-09T19:40:00.000Z",
+      "completed_at": "2026-12-09T19:40:00.000Z"
     },
     "F01": {
       "name": "Login e acesso",
