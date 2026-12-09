@@ -116,3 +116,18 @@ Documentação e kit
 - `/api/keepalive` não confere token, como `health` (o cron da Vercel chama sem sessão).
 - Mudanças necessárias no guideline ou nas permissões são feitas em `stack/`; o usuário reinstala com `install.mjs --stack-skills` (o `.claude/` é protegido).
 - Requer Docker rodando na máquina.
+
+## As built
+
+- MSW 3: a opção de requisições sem mock é `onUnhandledFrame` (não `onUnhandledRequest`); setup corrigido e teste `src/lib/msw-strict.test.ts` prova a recusa (CLI-TEST-04 deixou de ser só do avaliador).
+- Supabase CLI roda com cwd `.local/supabase` (TD-17); `env:start` remove linhas inválidas do próprio `.env.local` antes de chamar o CLI (CLI-ENV-06) e as portas voltam ao padrão quando liberadas.
+- `databaseIsUp` vive em `api/_lib/database.ts`; o cliente supabase-js segue criado em `health.ts` e `keepalive.ts` (TD-05, CLI-GATE-10; R-ARCH-01 restante mantido pelo usuário).
+- `/api/keepalive` continua sem token (S23; R-SEC-02 mantido pelo usuário).
+- `vercel.json` ganhou headers de segurança e CSP base para todas as rotas (R-SEC-01); só conferida estaticamente (TD-F00-02, agendada para F01).
+- Pastas `src/domain`, `shared` e `tests/fixtures` versionadas com `.gitkeep` (CLI-REPO-02).
+- Tailwind lê só `src/` (`@import 'tailwindcss' source('..')`), para não gerar classes a partir de `docs/`.
+- `supabase/config.toml` mantido em TOML (o CLI 3.5 gera `config.jsonc`, mas ainda lê TOML).
+- npm `overrides` deixa `eslint-plugin-jsx-a11y` 6.10 rodar com ESLint 10; testes relaxam `no-unsafe-*`, `require-await` e `no-unnecessary-type-parameters`.
+- knip trata `src/ui/*.tsx`, `src/data/supabase.ts` e `tests/support/*.ts` como entradas (base para features futuras).
+- A chave admin local só existe como `LOCAL_ADMIN_KEY` no `.env.local`, lida apenas por `tests/support/`.
+- Guideline (fonte em `stack/`) corrigida para citar `tests/integration/rls-harness.test.ts`; reinstalada pelo usuário (81c7ce0).

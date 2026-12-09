@@ -273,6 +273,22 @@ Origem: `docs/project-base-proposal.md` (aprovada em 2026-12-09, em bloco, com a
 **Reversibility:** easy.
 **ADR candidate:** no.
 
+## TD-17: Diretório de trabalho do Supabase CLI
+
+**Layer:** repository
+**Driver:** F00, ruling do fixer (commit de1956a), promovida no close-feature.
+**Context:** Depende de TD-13. Rodado da raiz, o Supabase CLI lê o `.env.local` do app, aborta em qualquer linha inválida e trata `SUPABASE_*` como override da config (portas gravadas passavam por cima da config gerada). Causa de CLI-ENV-06 e das portas presas.
+
+**Options:**
+- **A. CLI sempre com cwd `.local/supabase` (config gerada), via `tools/env/lib.mjs`; o `.env.local` da raiz fica só para o app e os testes**: Pros: `.env.local` não interfere no CLI; portas voltam ao padrão quando liberadas. Cons: um futuro `env()` secreto no `config.toml` precisa chegar por variável de processo ou por um env no workdir.
+- **B. CLI na raiz, com o `.env.local` sem prefixo `SUPABASE_*` e sempre válido**: Pros: sem workdir separado. Cons: renomear variáveis usadas por testes e app; frágil a qualquer linha inválida.
+
+**Recommendation:** A.
+**Decision:** A. CLI roda em `.local/supabase`
+**Trade-offs accepted:** secrets futuros da config do Supabase não vêm do `.env.local` da raiz automaticamente.
+**Reversibility:** easy, um parâmetro em `tools/env/lib.mjs`.
+**ADR candidate:** no, detalhe de ferramenta local, reversível.
+
 ## Summary
 
 | ID | Decision | Recommendation | Choice | Reversibility | ADR |
@@ -293,3 +309,4 @@ Origem: `docs/project-base-proposal.md` (aprovada em 2026-12-09, em bloco, com a
 | TD-14 | Gates | A | A. commit / fast / check | easy | no |
 | TD-15 | Guideline | A | A. Três fontes, ECC com aprovação prévia | easy | no |
 | TD-16 | Permissões | A | A. Lista da proposta | easy | no |
+| TD-17 | Cwd do Supabase CLI | A | A. `.local/supabase` | easy | no |

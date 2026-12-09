@@ -83,6 +83,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - Health: `/api/health` on the app URL (200 `{ app, db }` when the database answers, 503 when it does not).
 - Test user (seed, local only): `dev@savepoint.local` / `savepoint-dev`.
 - Requires Docker running. Ports and local keys live in `.env.local` (generated, not versioned); defaults in `.env.example`. The generated Supabase config is in `.local/supabase/` (use `--workdir .local/supabase` with the Supabase CLI).
+- Run the Supabase CLI only through `npm run env:*` or from `.local/supabase` (`--workdir`): from the project root it reads `.env.local`, aborts on any invalid line and treats `SUPABASE_*` values as config overrides (F00: env:start failures and stale ports).
 - Machine-specific settings (ports, paths) live in untracked env files, never in decisions or tracked files.
 
 ## Quality gates
@@ -108,6 +109,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - Unit next to the code (`*.test.ts(x)`, Vitest project `unit`, jsdom); integration in `tests/integration/` (project `integration`, serial); e2e in `tests/e2e/`; factories in `tests/factories/`; fixtures in `tests/fixtures/`; helpers in `tests/support/`.
 - SQL/RLS integration uses a disposable `test_<random>` database per run (`tests/support/scratch-db.ts`); integration through `supabase-js` uses the local stack with accounts created and deleted by `createTestUser`.
 - External sources (IGDB, HLTB, scores) are mocked with MSW in tests; never called for real in the gates.
+- MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame`; the old name fails `tsc` and is silently ignored at runtime (unmocked requests reach the network).
 
 ## Gotchas
 
@@ -116,3 +118,5 @@ Every shell command that is not on the allow list stops the work for a human app
 - Scripts use LF line endings (`.gitattributes` takes care of it).
 - Start the app only through `npm run env:start`, never `npx vite` or a dev server directly in the agent's shell (the command does not return).
 - A clone where `prepare` did not run commits without gates: `npm run env:start` checks the git hooks and activates them.
+- Hooks block any shell command whose text contains the `.claude/` path; write files that mention it with the Write tool.
+- In Git Bash, `npm run browser:shot -- /` rewrites `/` into a Windows path; use PowerShell or prefix `MSYS_NO_PATHCONV=1`.
