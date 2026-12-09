@@ -1,8 +1,8 @@
 {
   "kit": "ai-dev-kit",
-  "kit_version": "e82e300",
+  "kit_version": "edf1331",
   "adopted": false,
-  "installed_at": "2026-12-09T12:13:35.358Z",
+  "installed_at": "2026-12-09T13:36:33.082Z",
   "files": [
     ".claude/agents/checker.md",
     ".claude/agents/decisions-correlator.md",
@@ -24,6 +24,7 @@
     ".claude/hooks/package.json",
     ".claude/hooks/role-write-guard.js",
     ".claude/rules.mjs",
+    ".claude/skills/_shared/cheap-now.md",
     ".claude/skills/_shared/checks.md",
     ".claude/skills/_shared/commit-format.md",
     ".claude/skills/_shared/contract-format.md",
@@ -32,6 +33,7 @@
     ".claude/skills/_shared/interaction-rules.md",
     ".claude/skills/_shared/prd-format.md",
     ".claude/skills/_shared/role-protocol.md",
+    ".claude/skills/_shared/rules-format.md",
     ".claude/skills/adr-generate/SKILL.md",
     ".claude/skills/adr-generate/reference/adr-template.md",
     ".claude/skills/adr-link/SKILL.md",
