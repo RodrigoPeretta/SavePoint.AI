@@ -148,6 +148,8 @@ env.set('SUPABASE_URL', apiUrl);
 env.set('SUPABASE_ANON_KEY', status.ANON_KEY);
 env.set('VITE_SUPABASE_URL', apiUrl);
 env.set('VITE_SUPABASE_ANON_KEY', status.ANON_KEY);
+// E-mail and password form on the entry screen: local only (F01 S10, login-acesso/TD-02).
+env.set('VITE_LOCAL_PASSWORD_LOGIN', 'true');
 for (const { key } of STACK_PORTS) env.set(key, String(ports[key]));
 env.set('LOCAL_ADMIN_KEY', status.SERVICE_ROLE_KEY);
 env.set('SAVEPOINT_DB_BRANCH', branch);
