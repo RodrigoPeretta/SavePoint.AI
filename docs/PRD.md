@@ -55,7 +55,7 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 
 ### F01. Login e acesso
 **Story:** Como dono do app, quero entrar com minha conta Google e ter certeza de que só eu vejo e altero meus dados.
-**Capacidades:** login só com Google; lista de contas autorizadas (v1: só o dono); sessão persistente; sair. Todo dado ligado à conta que o cadastrou; regra de acesso "cada um só vê e altera o seu", valendo também para chamadas diretas ao banco.
+**Capacidades:** login só com Google; lista de contas autorizadas (v1: só o dono, mantida fora do app, sem tela de administração); sessão persistente; sair. Todo dado ligado à conta que o cadastrou; regra de acesso "cada um só vê e altera o seu", valendo também para chamadas diretas ao banco.
 **Experiência:** abrir o app → tela de entrada → "Entrar com Google" → app aberto na aba Backlog. Nas próximas aberturas, entra direto.
 **Erros:** conta Google não autorizada vê "Acesso não autorizado" e nenhum dado; sessão expirada volta à tela de entrada.
 **Provê:** identidade da conta, usada por todas as features para ligar e filtrar dados.
@@ -115,7 +115,7 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 - **A4** Resumo no fim ("2 adiados · 3 notas novas · 1 tempo atualizado · 1 falha"); tocar abre a lista das mudanças.
 - **A5** Falha numa fonte não impede as outras; o jogo fica marcado "Atualização parcial".
 - **A6** Cada jogo mostra "Atualizado há X dias". Jogo sem IGDB é pulado, com aviso.
-**Erros:** IGDB fora do ar → jogo fica como estava, marcado com falha no resumo.
+**Erros:** IGDB fora do ar → jogo fica como estava, marcado com falha no resumo. Fechar o app no meio do Atualizar tudo equivale a Cancelar: o que já foi atualizado fica.
 **Provê:** mecanismo de atualização (um e tudo), detecção de adiamento e troca de ano usados por F06, F07, F08, F09 e F14.
 
 ### F06. Nota e tempo de jogo
@@ -254,6 +254,7 @@ Na v1 o SavePoint não terá:
 - Notificações push.
 - Uso offline (o app depende de internet na v1).
 - Mais de um usuário (os dados já ficam separados por conta).
+- Tela para gerenciar a lista de contas autorizadas (na v1 ela é mantida fora do app).
 
 ## 7. Dependências e ondas
 
@@ -343,6 +344,7 @@ Na v1 o SavePoint não terá:
 - Quando a data de lançamento passa, o selo vira "Lançado".
 - Jogo De olho na lista de 2027 adiado para 2028 aparece na lista de 2028; jogo De olho na lista de 2027 que vira "TBD" aparece na lista de 2028.
 - Atualizar tudo processa só os jogos da lista em tela com os filtros aplicados, mostra "n de N" e pode ser cancelado mantendo os já atualizados.
+- Fechar o app no meio do Atualizar tudo mantém os jogos já atualizados, como no Cancelar.
 - No fim aparece o resumo das mudanças; tocar nele lista o que mudou por jogo.
 - Falha numa fonte marca o jogo "Atualização parcial" e não impede as outras fontes.
 - Cada jogo mostra "Atualizado há X dias"; jogo sem IGDB é pulado com aviso.
@@ -447,17 +449,14 @@ O MVP já permite largar a planilha. Painel, "Qual jogo agora?", IA e efeitos fi
 | A leitura da página do Metacritic quebra quando o site muda | alto | F06 isolada; falha não bloqueia o resto; nota manual; Q1 (OpenCritic como alternativa) |
 | O endpoint não oficial do HowLongToBeat muda ou bloqueia | alto | Guardar a identificação do HLTB; "Atualização parcial"; tempo manual |
 | Metacritic e HowLongToBeat barram a função publicada na Vercel | alto | Antes da F06, testar a função publicada lendo uma página de cada site e responder a Q1 com esse resultado |
-| O Supabase gratuito pausa o projeto após cerca de uma semana sem uso | médio | Levado para a arquitetura decidir |
+| O Supabase gratuito pausa o projeto após cerca de uma semana sem uso | médio | Cron diário que mantém o banco ativo (architecture/TD-17) |
 | Jogo recém-anunciado não existe no IGDB ou não tem data por plataforma | médio | Cadastro manual e "Ligar ao IGDB" depois |
 | A importação liga um título ao jogo errado | médio | Tela de confirmação para baixa confiança; importar sem IGDB |
-| Perda de dados ou o app parar de funcionar | médio | Exportar CSV/JSON (F15) |
+| Perda de dados ou o app parar de funcionar (o plano gratuito do Supabase não tem backups) | médio | Exportar CSV/JSON (F15) |
 | Animações pesadas no celular | baixo | Regras D1–D5; efeitos só na v0.2 |
 
-### Entradas para a arquitetura
-- Já decidido no PEDIDO: PWA (React + Vite), funções serverless da Vercel em `/api` (chaves fora do navegador e contorno de CORS), Supabase como banco.
-- Login com Google e lista de contas autorizadas; dados ligados à conta; regra de acesso "cada um só vê e altera o seu", também em chamadas diretas ao banco.
-- Pausa do Supabase gratuito por inatividade (risco acima).
-- Teste da função publicada contra Metacritic e HowLongToBeat antes da F06 (Q1).
+### Respondidas pela arquitetura
+As entradas desta seção (PWA com React + Vite, funções da Vercel em `/api`, Supabase, login com Google e lista de contas autorizadas, dados por conta também contra chamada direta ao banco, pausa do Supabase) estão decididas em `docs/architecture.md` e `docs/decisions/technical-decisions-architecture.md`. Continua pendente o teste da função publicada contra Metacritic e HowLongToBeat antes da F06 (Q1).
 
 ## 11. Papéis
 
@@ -473,3 +472,4 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 ## 13. Histórico
 - 2026-12-09: criado a partir do `PEDIDO.md`, com as mudanças da entrevista: sem meta na v1; "Compras" vira "De olho" (lista anual de lançamentos de interesse); regra de adiamento por último dia possível; "Esperando promoção"; Minhas plataformas; dados por conta; nome SavePoint.
 - 2026-12-09: F14 corrigida: jogo da fila com "Adiado" ou vazio só vira De olho se ainda não lançou (ano de lançamento); já lançado entra como Não tenho + Na fila.
+- 2026-12-09: refinado após a arquitetura: F01 com lista de contas autorizadas mantida fora do app (tela de gestão fora do escopo); F05 com fechar o app no meio do Atualizar tudo equivalendo a Cancelar; riscos de pausa do Supabase e de perda de dados atualizados; entradas para a arquitetura marcadas como respondidas.
