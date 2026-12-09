@@ -3,6 +3,11 @@
 --
 -- Test user, local only: dev@savepoint.local / savepoint-dev (email and password
 -- sign-in is enabled only in supabase/config.toml).
+--
+-- The list of authorized accounts holds only this user locally (F01 S3). The
+-- direct insert into auth.users below does not go through the auth hook.
+insert into private.authorized_emails (email) values ('dev@savepoint.local');
+
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
