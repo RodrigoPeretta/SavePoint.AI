@@ -1,8 +1,8 @@
 {
   "kit": "ai-dev-kit",
-  "kit_version": "cb81b9f",
+  "kit_version": "ce93ebb",
   "adopted": false,
-  "installed_at": "2026-12-09T13:40:50.133Z",
+  "installed_at": "2026-12-09T14:21:25.901Z",
   "files": [
     ".claude/agents/checker.md",
     ".claude/agents/decisions-correlator.md",
@@ -10,6 +10,7 @@
     ".claude/agents/developer.md",
     ".claude/agents/evaluator.md",
     ".claude/agents/fixer.md",
+    ".claude/agents/plan-reviewer.md",
     ".claude/agents/reviewer.md",
     ".claude/agents/tester.md",
     ".claude/check.mjs",
@@ -31,6 +32,7 @@
     ".claude/skills/_shared/decision-format.md",
     ".claude/skills/_shared/feature-state.md",
     ".claude/skills/_shared/interaction-rules.md",
+    ".claude/skills/_shared/known-misses.md",
     ".claude/skills/_shared/prd-format.md",
     ".claude/skills/_shared/role-protocol.md",
     ".claude/skills/_shared/rules-format.md",
