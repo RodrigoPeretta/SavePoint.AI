@@ -1,6 +1,7 @@
-import { Link } from 'react-router';
 import { Card } from '@/ui/Card';
+import { Message } from '@/ui/Message';
 import { PageShell } from '@/ui/PageShell';
+import { TextLink } from '@/ui/TextLink';
 
 /**
  * Provisional Backlog screen (F01 S11): where the app opens after the login.
@@ -10,14 +11,9 @@ export function HomePage(): React.JSX.Element {
   return (
     <PageShell title="Backlog">
       <Card>
-        <p className="text-text">Nenhum jogo ainda.</p>
+        <Message>Nenhum jogo ainda.</Message>
       </Card>
-      <Link
-        to="/configuracoes"
-        className="self-start rounded-md text-sm font-semibold text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        Configurações
-      </Link>
+      <TextLink to="/configuracoes">Configurações</TextLink>
     </PageShell>
   );
 }

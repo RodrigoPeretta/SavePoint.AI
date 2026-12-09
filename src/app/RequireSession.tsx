@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { returnErrorSearch, useSessionState } from '@/data/auth';
 import { Message } from '@/ui/Message';
+import { PageShell } from '@/ui/PageShell';
 
 interface GuardProps {
   children: ReactNode;
@@ -10,9 +11,9 @@ interface GuardProps {
 /** Shown while the stored session is restored: never the entry screen (S12). */
 function Restoring(): React.JSX.Element {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col justify-center px-4">
+    <PageShell title="SavePoint">
       <Message>Carregando…</Message>
-    </div>
+    </PageShell>
   );
 }
 

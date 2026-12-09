@@ -55,9 +55,6 @@ export function LoginPage(): React.JSX.Element {
         <Message>Sua sessão expirou. Entre de novo.</Message>
       ) : null}
       <Card>
-        <p className="text-sm text-text-muted">
-          Entre com a sua conta Google para continuar.
-        </p>
         <Button
           className="w-full"
           disabled={google.isPending}
