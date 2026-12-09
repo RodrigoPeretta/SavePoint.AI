@@ -83,7 +83,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - Health: `/api/health` on the app URL (200 `{ app, db }` when the database answers, 503 when it does not).
 - Test user (seed, local only): `dev@savepoint.local` / `savepoint-dev`.
 - Requires Docker running. Ports and local keys live in `.env.local` (generated, not versioned); defaults in `.env.example`. The generated Supabase config is in `.local/supabase/` (use `--workdir .local/supabase` with the Supabase CLI).
-- Run the Supabase CLI only through `npm run env:*` or from `.local/supabase` (`--workdir`): from the project root it reads `.env.local`, aborts on any invalid line and treats `SUPABASE_*` values as config overrides (F00: env:start failures and stale ports).
+- Run the Supabase CLI only through the env scripts (`npm run env:start`, `npm run env:reset`, `npm run env:status`) or from `.local/supabase` (`--workdir`): from the project root it reads `.env.local`, aborts on any invalid line and treats `SUPABASE_*` values as config overrides (F00: env:start failures and stale ports).
 - Machine-specific settings (ports, paths) live in untracked env files, never in decisions or tracked files.
 
 ## Quality gates
