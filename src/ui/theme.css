@@ -1,0 +1,76 @@
+/*
+ * SavePoint design tokens (project-base/TD-09). The only file where raw colors
+ * are allowed: everything else uses the utilities these tokens generate.
+ * The final identity (display font, gradient values) comes in F02 by changing
+ * values here, without touching components.
+ */
+@import 'tailwindcss';
+
+@theme {
+  /* Tailwind's default palette is off: only the project's colors exist. */
+  --color-*: initial;
+
+  /* Background and surfaces (dark theme) */
+  --color-bg: #0b0e14;
+  --color-surface: #151a23;
+  --color-surface-raised: #1e2531;
+  --color-border: #2c3544;
+
+  /* Text */
+  --color-text: #eef1f6;
+  --color-text-muted: #a3adbd;
+  --color-text-inverse: #0b0e14;
+
+  /* Accent and states */
+  --color-accent: #7c9cff;
+  --color-accent-strong: #a5bbff;
+  --color-success: #4ccf8a;
+  --color-warning: #f3b745;
+  --color-error: #ff6b6b;
+
+  /* Platform accent (PRD F02: Switch/Switch 2 red, PS5 blue, PC green, 3DS blue-gray) */
+  --color-platform-switch: #e60012;
+  --color-platform-switch2: #ff3b47;
+  --color-platform-ps5: #2f7bf5;
+  --color-platform-pc: #3fb950;
+  --color-platform-3ds: #8a9bb4;
+
+  /* Typography */
+  --font-display: 'Segoe UI', system-ui, sans-serif;
+  --font-body: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Spacing base unit (p-4 = 4 x --spacing) */
+  --spacing: 0.25rem;
+
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-full: 9999px;
+
+  /* Shadow */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+/* Background gradient per tab: variables, final values in F02. */
+:root {
+  --gradient-tab-default: linear-gradient(
+    180deg,
+    var(--color-surface) 0%,
+    var(--color-bg) 60%
+  );
+  --gradient-tab-backlog: var(--gradient-tab-default);
+  --gradient-tab-de-olho: var(--gradient-tab-default);
+  --gradient-tab-biblioteca: var(--gradient-tab-default);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    var(--gradient-tab-default) fixed,
+    var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
