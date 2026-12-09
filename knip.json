@@ -16,5 +16,5 @@
     "tests/**/*.ts"
   ],
   "ignore": ["src/data/database.types.ts"],
-  "ignoreDependencies": ["supabase"]
+  "ignoreBinaries": ["cygpath"]
 }
