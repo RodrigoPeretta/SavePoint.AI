@@ -215,8 +215,12 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
   | Plus | `ASSINATURA`, PS Plus | `ASSINATURA`, PS Plus |
   | Game Pass | `ASSINATURA`, Game Pass | `ASSINATURA`, Game Pass |
   | Não | `NAO_TENHO` (Não me interessou, riscado) | `NAO_TENHO` + `NA_FILA` (não entra no De olho) |
-  | Adiado | `DE_OLHO` (a data vem do Atualizar) | `DE_OLHO` |
-  | vazio | `DE_OLHO` | `DE_OLHO` |
+  | Adiado | `DE_OLHO` (a data vem do Atualizar) | Ver regra abaixo |
+  | vazio | `DE_OLHO` | Ver regra abaixo |
+
+- **Na fila com "Adiado" ou vazio:** o jogo continua `NA_FILA` e a posse depende da data de lançamento obtida na ligação com o IGDB (I3):
+  - ainda não lançou → `DE_OLHO`, na lista do ano de lançamento (sem data conhecida: ano seguinte ao atual, como na F03);
+  - já lançou → `NAO_TENHO`.
 
 - **I1** Normalizar plataforma ("Switch 2", "Switch2", "Switch 2 " → Switch 2; "Switch " → Switch).
 - **I2** Juntar duplicados de título + plataforma; vale o status mais avançado (Zerado > Jogando > Na fila).
@@ -401,6 +405,7 @@ Na v1 o SavePoint não terá:
 ### F14. Importação
 - Importar a planilha (xlsx ou CSV por aba) aplica o mapeamento da coluna "Comprado?" conforme a tabela da F14.
 - Jogo da fila com "Não" entra como Não tenho + Na fila e não aparece em De olho.
+- Jogo da fila com "Adiado" ou vazio que ainda não lançou entra como De olho + Na fila, na lista do ano de lançamento (sem data: ano seguinte ao atual); se já lançou, entra como Não tenho + Na fila e não aparece em De olho.
 - Plataformas com variações de escrita são normalizadas (I1).
 - Duplicados de título + plataforma viram um registro com o status mais avançado (I2, I4).
 - Acertos de baixa confiança aparecem na tela de confirmação antes de salvar, com confirmar, escolher outro resultado ou importar sem IGDB.
@@ -467,3 +472,4 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 
 ## 13. Histórico
 - 2026-12-09: criado a partir do `PEDIDO.md`, com as mudanças da entrevista: sem meta na v1; "Compras" vira "De olho" (lista anual de lançamentos de interesse); regra de adiamento por último dia possível; "Esperando promoção"; Minhas plataformas; dados por conta; nome SavePoint.
+- 2026-12-09: F14 corrigida: jogo da fila com "Adiado" ou vazio só vira De olho se ainda não lançou (ano de lançamento); já lançado entra como Não tenho + Na fila.
