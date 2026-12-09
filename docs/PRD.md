@@ -293,6 +293,19 @@ Na v1 o SavePoint não terá:
 
 ## 8. Critérios de aceite
 
+### F00. Base do projeto
+- O ambiente sobe de um clone novo com um comando (`npm run env:start`), mesmo com a porta padrão ocupada (escolhe outra e informa).
+- Cada branch usa um banco com as suas migrações e seed: trocar de branch e rodar `env:start` recria o banco local sem passo manual.
+- `check`, `check:fast` e `check:commit` rodam e passam; um teste vermelho que importa um módulo ainda inexistente pode ser commitado antes do código.
+- Um teste unitário, um de integração e um de ponta a ponta de exemplo passam.
+- Um commit ruim é rejeitado pelos dois git hooks (lint pelo pre-commit, mensagem pelo commit-msg), provado tentando um de cada.
+- A ferramenta de navegador (Playwright) abre o app e tira uma captura.
+- Os componentes base e os tokens de tema existem, a página inicial usa só eles, e o gate rejeita uma cor crua em código de feature.
+- A coluna "Copiar de" da guideline aponta para um arquivo de referência de cada tipo, e todos existem.
+- A URL de saúde (`/api/health`) responde OK com o app e o banco no ar, e erro com o banco fora.
+- A guideline e as permissões em `stack/` batem com o que foi construído e estão instaladas.
+- As seções `[STACK]` do `AGENTS.md` estão preenchidas.
+
 ### F01. Login e acesso
 - Sem login, nenhuma tela além da de entrada e nenhum dado ficam acessíveis.
 - "Entrar com Google" com a conta autorizada abre o app; com outra conta Google mostra "Acesso não autorizado" e nenhum dado.
@@ -472,4 +485,5 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 ## 13. Histórico
 - 2026-12-09: criado a partir do `PEDIDO.md`, com as mudanças da entrevista: sem meta na v1; "Compras" vira "De olho" (lista anual de lançamentos de interesse); regra de adiamento por último dia possível; "Esperando promoção"; Minhas plataformas; dados por conta; nome SavePoint.
 - 2026-12-09: F14 corrigida: jogo da fila com "Adiado" ou vazio só vira De olho se ainda não lançou (ano de lançamento); já lançado entra como Não tenho + Na fila.
+- 2026-12-09: F00 com critérios de aceite após a aprovação da proposta da base do projeto.
 - 2026-12-09: refinado após a arquitetura: F01 com lista de contas autorizadas mantida fora do app (tela de gestão fora do escopo); F05 com fechar o app no meio do Atualizar tudo equivalendo a Cancelar; riscos de pausa do Supabase e de perda de dados atualizados; entradas para a arquitetura marcadas como respondidas.
