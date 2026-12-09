@@ -56,10 +56,13 @@ supersedes: []
 **Recommendation:** A, porque segue a preferência declarada e as bibliotecas padrão desse ecossistema.
 **Decision:** A. TypeScript + React + Vite SPA, com vite-plugin-pwa, React Router, TanStack Query e Tailwind CSS
 **ADR:** ADR-0003 (docs/adrs/ADR-0003-stack-do-front.md)
-**Libraries:** typescript@^7.0 (o project-base fixa ^5.9 se as ferramentas de lint e teste ainda não suportarem a 7), react@^19.3, vite@^8.4, vite-plugin-pwa@^2.0, react-router@^8.5, @tanstack/react-query@^5.108, tailwindcss@^4.3
+**Libraries:** typescript@~6.0 (ver Revisions), react@^19.3, vite@^8.4, vite-plugin-pwa@^2.0, react-router@^8.5, @tanstack/react-query@^5.108, tailwindcss@^4.3
 **Trade-offs accepted:** sem renderização no servidor (irrelevante para um app pessoal logado); o service worker serve só para instalação e para a mensagem "sem internet", sem uso offline (fora do escopo da v1). Animações (F16), gráficos (F11), leitura de xlsx (F14) e IA (F13) ficam para a pesquisa de cada feature.
 **Reversibility:** hard, trocar o framework de UI é reescrever o front.
 **ADR candidate:** yes, estrutural, será perguntado "por quê" e deve durar.
+
+**Revisions:**
+- 2026-12-09: TypeScript fixado em ~6.0 (antes: ^7.0, ou ^5.9 se as ferramentas não suportassem a 7). Why: typescript-eslint 8.75 aceita TypeScript `>=4.8.4 <6.1.0`; a 6.0 é a versão mais próxima da 7 que as ferramentas suportam. Aprovado na proposta da base do projeto (project-base/TD-03). Voltar para a 7 quando o typescript-eslint a suportar.
 
 ## TD-04: Acesso a dados e schema
 

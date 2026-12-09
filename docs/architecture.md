@@ -205,7 +205,7 @@ Vercel Hobby (SPA e funções no mesmo deploy) e Supabase Free (TD-16). A produ�
 | Auth hook "before user created" indisponível no plano gratuito | médio | Alternativa por RLS + `/api` conferindo a lista (TD-11); validar na F01. O RLS por dono já impede que uma conta veja dados de outra |
 | Gravação de jogo + histórico vinda do app sem transação de banco | médio | Aceito em TD-02; a spec da F05 define como manter a consistência |
 | Supabase Free sem backups | médio | Exportação CSV/JSON (F15) |
-| TypeScript 7 ainda sem suporte nas ferramentas de lint e teste | baixo | O project-base fixa a 5.9 se for preciso (TD-03) |
+| TypeScript 7 ainda sem suporte nas ferramentas de lint e teste | baixo | Fixado em ~6.0 (revisão de TD-03); voltar para a 7 quando o typescript-eslint suportar |
 | Volume crescer além do que cabe numa consulta | baixo | Aceito (TD-15); paginar se acontecer |
 | Atualizar tudo interrompido ao fechar o app | baixo | Aceito (TD-12); o que já foi atualizado fica |
 | Jogo recém-anunciado sem dados no IGDB; importação liga ao jogo errado | médio | Cadastro manual e "Ligar ao IGDB" (F03, F04); tela de confirmação (F14) |

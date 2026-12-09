@@ -31,3 +31,4 @@ O front é uma SPA em TypeScript com React 19 e Vite 8. Usamos vite-plugin-pwa p
 
 ## Amendments
 <!-- dated entries, append-only -->
+- 2026-12-09: TypeScript fixado em ~6.0, no lugar da 5.9 prevista em "Agora precisamos". Motivo: typescript-eslint 8.75 aceita TypeScript `>=4.8.4 <6.1.0`, e a 6.0 é a versão mais próxima da 7 que o lint suporta. Volta para a 7 quando o typescript-eslint a suportar. Ver a revisão de architecture/TD-03 e project-base/TD-03.
