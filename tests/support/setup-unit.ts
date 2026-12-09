@@ -5,7 +5,7 @@ import { server } from './msw-server';
 
 // G10 / S17: no test calls an external source; an unhandled request fails.
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: 'error' });
+  server.listen({ onUnhandledFrame: 'error' });
 });
 
 afterEach(() => {
