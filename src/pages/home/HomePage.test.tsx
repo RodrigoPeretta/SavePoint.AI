@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, delay, http } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -52,6 +53,65 @@ describe('HomePage', () => {
     expect(
       await screen.findByText(/banco.*não está respondendo/i),
     ).toBeInTheDocument();
+  });
+
+  it('com falha que não é 503 mostra o erro genérico e "Tentar de novo" consulta de novo', async () => {
+    let calls = 0;
+    server.use(
+      http.get('*/api/health', () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({ error: 'internal' }, { status: 500 })
+          : HttpResponse.json({ app: 'ok', db: 'ok' });
+      }),
+    );
+
+    renderHome();
+
+    expect(
+      await screen.findByText(/não foi possível consultar a saúde/i),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tentar de novo' }),
+    );
+    expect(await screen.findByText(/banco.*ok|ok.*banco/i)).toBeInTheDocument();
+    expect(calls).toBe(2);
+    expect(
+      screen.queryByText(/não foi possível consultar a saúde/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it('com corpo inválido mostra o erro genérico', async () => {
+    server.use(
+      http.get('*/api/health', () => HttpResponse.json({ app: 'talvez' })),
+    );
+
+    renderHome();
+
+    expect(
+      await screen.findByText(/não foi possível consultar a saúde/i),
+    ).toBeInTheDocument();
+  });
+
+  it('com o banco fora, "Tentar de novo" consulta de novo e mostra o banco ok', async () => {
+    let calls = 0;
+    server.use(
+      http.get('*/api/health', () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({ app: 'ok', db: 'down' }, { status: 503 })
+          : HttpResponse.json({ app: 'ok', db: 'ok' });
+      }),
+    );
+
+    renderHome();
+
+    await screen.findByText(/banco.*não está respondendo/i);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tentar de novo' }),
+    );
+    expect(await screen.findByText(/banco.*ok|ok.*banco/i)).toBeInTheDocument();
+    expect(calls).toBe(2);
   });
 
   it('durante a carga mostra um estado de carregando, sem o erro', async () => {

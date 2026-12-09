@@ -4,7 +4,8 @@
  * The final identity (display font, gradient values) comes in F02 by changing
  * values here, without touching components.
  */
-@import 'tailwindcss';
+/* Scan only src/ for classes: docs/ and other files must not add CSS to the build. */
+@import 'tailwindcss' source('..');
 
 @theme {
   /* Tailwind's default palette is off: only the project's colors exist. */

@@ -66,9 +66,13 @@ if (!existsSync(chromium.executablePath())) {
     fail('não consegui instalar o Chromium do Playwright.');
 }
 
+// Invalid lines are dropped from the file right away (S3), before any Supabase CLI
+// call: with a workdir at the root the CLI parses .env.local and aborts on them.
 const { values: env, dropped } = readEnvFile();
-if (dropped > 0)
+if (dropped > 0) {
+  writeEnvFile(env);
   info(`${dropped} linha(s) inválida(s) do .env.local descartada(s).`);
+}
 const branch = currentBranch();
 
 // 4. Ports: a running stack keeps its ports; otherwise defaults, or the next free one (S2).

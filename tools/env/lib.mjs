@@ -82,9 +82,17 @@ export function run(command, args, options = {}) {
   };
 }
 
-/** Supabase CLI on the generated workdir (.local/supabase). */
+/**
+ * Supabase CLI on the generated workdir (.local/supabase), run from inside it.
+ * The CLI loads `.env.local` from its working directory and treats `SUPABASE_*`
+ * variables as config overrides (SUPABASE_DB_PORT -> db.port...): run from the root,
+ * the ports recorded in the root `.env.local` would win over the generated config
+ * (stale ports collide), and an invalid line there would abort it.
+ */
 export function supabase(args, { inherit = false } = {}) {
+  mkdirSync(WORKDIR, { recursive: true });
   return run(process.execPath, [SUPABASE_CLI, ...args, '--workdir', WORKDIR], {
+    cwd: WORKDIR,
     stdio: inherit ? ['ignore', 'inherit', 'inherit'] : 'pipe',
   });
 }
@@ -96,14 +104,11 @@ export function stackStatus() {
   const workdir = existsSync(join(WORKDIR, 'supabase', 'config.toml'))
     ? WORKDIR
     : ROOT;
-  const result = run(process.execPath, [
-    SUPABASE_CLI,
-    'status',
-    '-o',
-    'json',
-    '--workdir',
-    workdir,
-  ]);
+  const result = run(
+    process.execPath,
+    [SUPABASE_CLI, 'status', '-o', 'json', '--workdir', workdir],
+    { cwd: workdir },
+  );
   if (result.code !== 0) return null;
   const start = result.stdout.indexOf('{');
   if (start === -1) return null;

@@ -111,6 +111,21 @@ describe('CLI-REPO-02: stack/ bate com o construído e o instalado', () => {
     ).toEqual([]);
   });
 
+  it('toda pasta ou arquivo do projeto citado na guideline existe (sem modelos <...>)', () => {
+    const cited = [...read(GUIDELINE).matchAll(/`([^`\s]+)`/g)]
+      .map((m) => m[1] ?? '')
+      .filter(
+        (path) =>
+          /^(src|api|shared|tests|supabase|tools)(\/|$)/.test(path) &&
+          !path.includes('<'),
+      );
+
+    expect(cited).toEqual(
+      expect.arrayContaining(['src/domain', 'shared/', 'tests/fixtures/']),
+    );
+    expect(cited.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+  });
+
   it('todo script npm citado na guideline existe no package.json', () => {
     const scripts = Object.keys(packageJson().scripts ?? {});
     const cited = [
@@ -208,6 +223,31 @@ describe('CLI-REPO-05: arquivos versionados e de deploy', () => {
       false,
     );
     expect(new RegExp(`^${spa?.source ?? ''}$`).test('/jogos/abc')).toBe(true);
+  });
+
+  it('vercel.json manda headers de segurança em todas as rotas (R-SEC-01)', () => {
+    const vercel = readJson<{
+      headers?: {
+        source: string;
+        headers: { key: string; value: string }[];
+      }[];
+    }>('vercel.json');
+
+    const all = vercel.headers?.find((h) => h.source === '/(.*)');
+    expect(all).toBeDefined();
+    const byKey = new Map(
+      (all?.headers ?? []).map((h) => [h.key.toLowerCase(), h.value]),
+    );
+    expect(byKey.get('x-content-type-options')).toBe('nosniff');
+    expect(byKey.get('referrer-policy')).toBe(
+      'strict-origin-when-cross-origin',
+    );
+    expect(byKey.get('x-frame-options')).toBe('DENY');
+    const csp = byKey.get('content-security-policy') ?? '';
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/\*\.supabase\.co/);
   });
 });
 
