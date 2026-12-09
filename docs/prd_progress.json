@@ -1,0 +1,288 @@
+{
+  "schema_version": 2,
+  "prd_path": "docs/PRD.md",
+  "integration_branch": "develop",
+  "features": {
+    "F00": {
+      "name": "Base do projeto",
+      "slug": "project-base",
+      "wave": 0,
+      "depends_on": [],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F01": {
+      "name": "Login e acesso",
+      "slug": "login-acesso",
+      "wave": 1,
+      "depends_on": [
+        "F00"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F02": {
+      "name": "Estrutura do app",
+      "slug": "estrutura-app",
+      "wave": 2,
+      "depends_on": [
+        "F01"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F03": {
+      "name": "Adicionar jogo",
+      "slug": "adicionar-jogo",
+      "wave": 3,
+      "depends_on": [
+        "F02"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F04": {
+      "name": "Detalhe do jogo",
+      "slug": "detalhe-jogo",
+      "wave": 4,
+      "depends_on": [
+        "F03"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F05": {
+      "name": "Atualizar: dados do IGDB e adiamento",
+      "slug": "atualizar-igdb-adiamento",
+      "wave": 5,
+      "depends_on": [
+        "F04"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F06": {
+      "name": "Nota e tempo de jogo",
+      "slug": "nota-tempo",
+      "wave": 6,
+      "depends_on": [
+        "F05"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F07": {
+      "name": "De olho",
+      "slug": "de-olho",
+      "wave": 6,
+      "depends_on": [
+        "F05"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F08": {
+      "name": "Meus jogos",
+      "slug": "meus-jogos",
+      "wave": 6,
+      "depends_on": [
+        "F05"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F09": {
+      "name": "Backlog",
+      "slug": "backlog",
+      "wave": 6,
+      "depends_on": [
+        "F05"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F10": {
+      "name": "Zerados",
+      "slug": "zerados",
+      "wave": 5,
+      "depends_on": [
+        "F04"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F11": {
+      "name": "Painel do ano",
+      "slug": "painel-ano",
+      "wave": 7,
+      "depends_on": [
+        "F06",
+        "F07",
+        "F09",
+        "F10"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F12": {
+      "name": "Qual jogo agora?",
+      "slug": "qual-jogo-agora",
+      "wave": 7,
+      "depends_on": [
+        "F06",
+        "F09"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F13": {
+      "name": "Recursos com IA",
+      "slug": "recursos-ia",
+      "wave": 8,
+      "depends_on": [
+        "F05",
+        "F12"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F14": {
+      "name": "Importação",
+      "slug": "importacao",
+      "wave": 7,
+      "depends_on": [
+        "F05",
+        "F07"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F15": {
+      "name": "Exportar dados",
+      "slug": "exportar-dados",
+      "wave": 4,
+      "depends_on": [
+        "F03"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    },
+    "F16": {
+      "name": "Transições e comemorações",
+      "slug": "transicoes-comemoracoes",
+      "wave": 8,
+      "depends_on": [
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F12"
+      ],
+      "status": "pending",
+      "branch": null,
+      "cycles": 0,
+      "report_path": null,
+      "failure_reason": null,
+      "started_at": null,
+      "updated_at": null,
+      "completed_at": null
+    }
+  }
+}

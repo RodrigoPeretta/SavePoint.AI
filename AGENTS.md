@@ -6,7 +6,7 @@ Operational entry point for any agent (Claude Code, Codex, Cursor) and for anyon
 
 ## Project
 
-- Product: <name>. PRD in `docs/PRD.md`, feature status in `docs/prd_progress.json`.
+- Product: SavePoint. PRD in `docs/PRD.md`, feature status in `docs/prd_progress.json`.
 - Stack: [STACK] <language, framework, database, ORM, exact versions>.
 - Architecture: `docs/architecture.md` (written by `/architect`).
 
