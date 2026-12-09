@@ -2,30 +2,68 @@
   "name": "savepoint",
   "private": true,
   "type": "module",
+  "packageManager": "npm@11.21.3",
   "engines": {
     "node": ">=24 <25"
   },
   "scripts": {
+    "env:start": "node tools/env/start.mjs",
+    "env:stop": "node tools/env/stop.mjs",
+    "env:reset": "node tools/env/reset.mjs",
+    "env:status": "node tools/env/status.mjs",
+    "build": "vite build",
+    "check:commit": "tsc -b tsconfig.app.json tsconfig.api.json && depcruise src api shared tools tests --config .dependency-cruiser.cjs && eslint . --max-warnings 0 && prettier --check .",
+    "check:fast": "tsc -b && eslint . --max-warnings 0 && prettier --check . && depcruise src api shared tools tests --config .dependency-cruiser.cjs && knip",
+    "check": "npm run check:fast && npm run test:unit && npm run test:integration && npm run test:e2e && npm run build",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "browser:shot": "node tools/browser-shot.mjs",
+    "db:types": "node tools/env/db-types.mjs",
+    "prepare": "husky"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-router": "^8.5.0"
+    "react-router": "^8.5.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.0",
+    "@types/node": "^24.19.4",
     "@types/pg": "^8.23.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
     "jsdom": "^31.0.0",
+    "knip": "^6.54.0",
     "msw": "^3.0.0",
     "pg": "^8.23.0",
+    "prettier": "^3.10.2",
+    "supabase": "^3.5.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

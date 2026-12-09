@@ -1,0 +1,14 @@
+# Generated, installed or not ours to format
+node_modules/
+dist/
+.local/
+test-results/
+playwright-report/
+package-lock.json
+src/data/database.types.ts
+supabase/.temp/
+.claude/
+stack/
+docs/
+# Documents are written by the kit roles, not formatted by the gate
+*.md
