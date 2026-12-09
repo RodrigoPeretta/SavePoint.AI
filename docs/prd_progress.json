@@ -9,7 +9,7 @@
       "wave": 0,
       "depends_on": [],
       "status": "pending",
-      "branch": null,
+      "branch": "f00-project-base",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
