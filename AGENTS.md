@@ -25,7 +25,7 @@ Operational entry point for any agent (Claude Code, Codex, Cursor) and for anyon
 - Depth: **normal** (how much discussion architecture, spec and research decisions get).
 - Human check: **essential** (what the human check shows in the chat; the full script always goes to the file).
 - Integration: **develop** (`develop`: features merge into `develop` and `/release` promotes to `main`; `trunk`: features merge into `main`).
-- Remote: **local** (`pr`: the feature merge text becomes the pull request body).
+- Remote: **pr** (`pr`: the feature merge text becomes the pull request body).
 
 ## Workflow (ai-dev-kit)
 
