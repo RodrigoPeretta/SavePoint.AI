@@ -1,0 +1,7 @@
+
+# ai-dev-kit
+.claude/settings.local.json
+**/.orchestrate.lock
+.claude/settings.json.bak
+.worktrees/
+docs/progress.md
