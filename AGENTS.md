@@ -75,30 +75,48 @@ Every shell command that is not on the allow list stops the work for a human app
 - **Prefer the project's scripts** (`npm run ...`, see Quality gates and Environment): they are on the allow list. A helper script you need goes in the session's scratchpad and runs as `node <file>`.
 - **Anything that can hang runs with a timeout**, and you stop what you started.
 
-## Environment [STACK]
+## Environment
 
-- Start: `<command>`; app at `<URL>`.
-- Stop: `<command>`. Reset local state: `<command>`.
-- Test user (seed): `<email>` / `<password>`.
+- Start: `npm run env:start` (local Supabase stack of the current branch + the app in the background); app at `http://127.0.0.1:5173`, or the port the command prints when 5173 is taken.
+- Stop: `npm run env:stop`. Reset the local database: `npm run env:reset`. State: `npm run env:status`.
+- Switching branches and running `env:start` recreates the local database with that branch's migrations and seed (previous local data is lost).
+- Health: `/api/health` on the app URL (200 `{ app, db }` when the database answers, 503 when it does not).
+- Test user (seed, local only): `dev@savepoint.local` / `savepoint-dev`.
+- Requires Docker running. Ports and local keys live in `.env.local` (generated, not versioned); defaults in `.env.example`. The generated Supabase config is in `.local/supabase/` (use `--workdir .local/supabase` with the Supabase CLI).
+- Run the Supabase CLI only through the env scripts (`npm run env:start`, `npm run env:reset`, `npm run env:status`) or from `.local/supabase` (`--workdir`): from the project root it reads `.env.local`, aborts on any invalid line and treats `SUPABASE_*` values as config overrides (F00: env:start failures and stale ports).
 - Machine-specific settings (ports, paths) live in untracked env files, never in decisions or tracked files.
 
-## Quality gates [STACK]
+## Quality gates
 
 - **`node .claude/check.mjs`: whether the work can be delivered.** Everything below plus secrets and dependencies; the pull request runs the same. What it runs is in `.claude/check.json`.
-- `<command>`: typecheck, lint (zero warnings), architecture rules, dead code and tests. Use the existing gates; do not create parallel validation.
-- `<fast command>`: the same without test suites.
-- `<commit command>`: production code only; it is what the pre-commit hook runs, so tests can be committed before the code they test.
+- `npm run check`: typecheck, lint (zero warnings), dependency-cruiser, knip, unit, integration and e2e tests, build. Integration and e2e need `npm run env:start` running. Use the existing gates; do not create parallel validation.
+- `npm run check:fast`: the same without test suites and build.
+- `npm run check:commit`: production types (app and api), dependency-cruiser, lint (test files without type-aware rules) and Prettier; it is what the pre-commit hook runs, so tests can be committed before the code they test.
 
-## Code [STACK]
+## Code
 
 - Before writing, fixing or reviewing code, read the `project-guideline` skill (source in `stack/skills/project-guideline/`; update it with `/guideline update`). Decided TDs win over it.
-- <layer rules, measurable conventions, where configuration lives>
+- Layers in `src/`: `app` → `pages` → `ui` / `data` → `domain`; `lib` generic. `domain` is pure (no React, Supabase or fetch). `api/` imports only `api/`, `shared/` and `src/domain`; app↔api contracts in `shared/`. Enforced by dependency-cruiser (`.dependency-cruiser.cjs`).
+- `/api` functions: one file per function in `api/`, shared code in `api/_lib/`; no database access except `health` and `keepalive`; no `service_role` key in `src/` or `api/` (lint).
+- Environment: `process.env` only in `api/_lib/env.ts`, `import.meta.env` only in `src/data/env.ts` (lint).
+- Database: SQL migrations in `supabase/migrations/` (`npx supabase migration new <name>`); every table with an owner and RLS; generated types in `src/data/database.types.ts` (`npm run db:types`).
+- Colors, fonts, spacing, radius and shadows only through the tokens of `src/ui/theme.css` (lint rejects raw colors elsewhere).
+- Aliases: `@/` = `src/`, `@shared/` = `shared/`. Configuration: `tsconfig.*.json`, `eslint.config.js`, `.prettierrc`, `knip.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`.
 
-## Tests [STACK]
+## Tests
 
-- Browser navigation and validation: <browser tool>.
-- <stack test rules: folders, factories, how integration tests get a database>
+- Browser navigation and validation: Playwright (Chromium); screenshot with `npm run browser:shot -- /path` (saved in `.local/shots/`).
+- Unit next to the code (`*.test.ts(x)`, Vitest project `unit`, jsdom); integration in `tests/integration/` (project `integration`, serial); e2e in `tests/e2e/`; factories in `tests/factories/`; fixtures in `tests/fixtures/`; helpers in `tests/support/`.
+- SQL/RLS integration uses a disposable `test_<random>` database per run (`tests/support/scratch-db.ts`); integration through `supabase-js` uses the local stack with accounts created and deleted by `createTestUser`.
+- External sources (IGDB, HLTB, scores) are mocked with MSW in tests; never called for real in the gates.
+- MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame`; the old name fails `tsc` and is silently ignored at runtime (unmocked requests reach the network).
 
 ## Gotchas
 
 <!-- Filled from observed errors. One line per gotcha. -->
+- Run Vitest with an upper-case drive letter (`D:\...`); from `d:` every suite fails with "Cannot read properties of undefined (reading 'config')".
+- Scripts use LF line endings (`.gitattributes` takes care of it).
+- Start the app only through `npm run env:start`, never `npx vite` or a dev server directly in the agent's shell (the command does not return).
+- A clone where `prepare` did not run commits without gates: `npm run env:start` checks the git hooks and activates them.
+- Hooks block any shell command whose text contains the `.claude/` path; write files that mention it with the Write tool.
+- In Git Bash, `npm run browser:shot -- /` rewrites `/` into a Windows path; use PowerShell or prefix `MSYS_NO_PATHCONV=1`.

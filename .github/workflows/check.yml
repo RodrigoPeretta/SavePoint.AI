@@ -1,0 +1,34 @@
+# Created by ai-dev-kit (node .claude/check.mjs --github) and adjusted for SavePoint
+# (project-base/TD-11): the integration and e2e suites need the local Supabase stack,
+# Playwright's Chromium and the app, so they are prepared before the check.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: ['develop', 'main']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npx supabase start
+      - run: npx playwright install --with-deps chromium
+      # Writes .env.local (keys, ports, branch), recreates the database and starts the app.
+      - run: npm run env:start
+      - run: node .claude/check.mjs --ci
+        env:
+          CHECK_BEFORE: ${{ github.event.before }}

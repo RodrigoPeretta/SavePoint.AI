@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "api/*.ts",
+    "tools/**/*.{ts,mjs}",
+    "src/ui/*.tsx",
+    "src/data/supabase.ts",
+    "tests/support/*.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,css}",
+    "api/**/*.ts",
+    "shared/**/*.ts",
+    "tools/**/*.{ts,mjs}",
+    "tests/**/*.ts"
+  ],
+  "ignore": ["src/data/database.types.ts"],
+  "ignoreBinaries": ["cygpath"]
+}

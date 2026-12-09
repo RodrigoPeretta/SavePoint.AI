@@ -5,3 +5,15 @@
 .claude/settings.json.bak
 .worktrees/
 docs/progress.md
+
+# SavePoint
+node_modules
+dist
+.env.local
+.local/
+test-results
+playwright-report
+blob-report
+supabase/.temp/
+supabase/.branches/
+*.tsbuildinfo

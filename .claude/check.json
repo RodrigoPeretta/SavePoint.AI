@@ -1,0 +1,23 @@
+{
+  "language": "pt",
+  "steps": [
+    {
+      "name": "Verificações",
+      "run": "npm run check",
+      "dir": "."
+    }
+  ],
+  "setup": [
+    {
+      "run": "npm ci",
+      "dir": "."
+    }
+  ],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "run": "npm audit --omit=dev --json",
+      "dir": "."
+    }
+  ]
+}
