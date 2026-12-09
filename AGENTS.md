@@ -7,8 +7,8 @@ Operational entry point for any agent (Claude Code, Codex, Cursor) and for anyon
 ## Project
 
 - Product: SavePoint. PRD in `docs/PRD.md`, feature status in `docs/prd_progress.json`.
-- Stack: [STACK] <language, framework, database, ORM, exact versions>.
-- Architecture: `docs/architecture.md` (written by `/architect`).
+- Stack: TypeScript ^7.0 (or ^5.9, fixed in project-base), React ^19.3 + Vite ^8.4 SPA, vite-plugin-pwa ^2.0, React Router ^8.5, TanStack Query ^5.108, Tailwind CSS ^4.3; Vercel Functions (Node.js 24) in `/api`; Supabase (Postgres + Auth with Google + RLS) via @supabase/supabase-js ^2.120, SQL migrations with Supabase CLI ^3.5. No ORM.
+- Architecture: `docs/architecture.md`; decisions in `docs/decisions/technical-decisions-architecture.md`; ADRs in `docs/adrs/`.
 
 ## Language
 
