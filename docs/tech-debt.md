@@ -17,3 +17,10 @@ Achados não bloqueantes e atalhos aceitos. Cada item é decidido no `close-feat
 |---|---|---|---|---|---|
 | TD-F01-01 | build (developer, avaliador) | O bundle JS tem 660 kB (192 kB gzip), acima do aviso de 500 kB do Vite. | Não falha nenhum gate; o app ainda tem poucas telas. | Quando entrar a PWA ou as telas de lista: code splitting por rota (`import()` em `router.tsx`). | accepted (resolvida na F02: páginas com `React.lazy` e grupos de vendor em `vite.config.ts`; maior chunk 314 kB, build sem aviso) |
 | TD-F01-02 | developer | `readReturnError` e `returnErrorSearch` (`src/data/auth.ts`) só são testados indiretamente (testes do `LoginPage` e e2e); faltam casos diretos para erro no fragmento da URL (`#error=...`). | O caminho real (erro na query string) está coberto; o hook impediu o developer de criar testes. | Próxima feature que mexer em `auth.ts`: o tester adiciona `src/data/auth.test.ts`. | accepted (caminho real coberto por testes do LoginPage e e2e; retorno com erro visto funcionando na nuvem) |
+
+## F04 Detalhe do jogo
+
+| ID | Origem | O que é | Por que não agora | Quando revisitar | Status |
+|---|---|---|---|---|---|
+| TD-F04-01 | fixer (ciclo 1) | `validateGameEdit` (`src/domain/games/edit-game.ts`) compara `startedOn` com hoje como texto, sem conferir se é uma data real (mesma classe do R-CODE-02, corrigido para as datas de posse com `isCalendarDate`). | Fora do diff do ciclo; o campo vem de um `input type="date"`, que só entrega `YYYY-MM-DD` ou vazio. | Próxima feature que mexer em `edit-game.ts`, ou se o campo deixar de ser `type="date"`: usar `isCalendarDate` e recusar `date-invalid`. | open |
+| TD-F04-02 | developer | O commit 7326ef2 contém a mudança de pasta para `src/pages/games/` sem a troca do roteador (não compila sozinho; HEAD compila). | Não reescrevemos histórico. | Só importa para `git bisect` dentro da branch; nada a fazer. | accepted |
