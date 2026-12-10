@@ -57,7 +57,7 @@
         "F02"
       ],
       "status": "pending",
-      "branch": null,
+      "branch": "f03-adicionar-jogo",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
