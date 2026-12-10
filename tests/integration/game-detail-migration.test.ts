@@ -19,7 +19,11 @@ const GAME_DETAIL = '_game_detail.sql';
 describe('R13: jogos já cadastrados ganham a entrada inicial na migração', () => {
   it('R13: cada jogo da F03 fica com 1 entrada, com a precisão, a data e recorded_at = created_at', async () => {
     const detail = migrationFile(GAME_DETAIL);
-    const db = await createScratchDb({ exclude: (file) => file === detail });
+    // F03 state: the F04 migration and every later one are left out (a later
+    // migration may redefine what F04 creates, e.g. undo_completion in H-01).
+    const db = await createScratchDb({
+      exclude: (file) => file.localeCompare(detail) >= 0,
+    });
     open.push(db);
     const user = randomUUID();
     await db.query('insert into auth.users (id, email) values ($1, $2)', [
