@@ -800,11 +800,11 @@ async function auditControls(page: Page, scope: string): Promise<Audit> {
     const container = document.querySelector(root) ?? document.body;
     return Array.from(container.querySelectorAll<HTMLElement>('[data-audit]'))
       .filter((el) => {
-        const labels = (el as HTMLInputElement).labels;
+        const labels = (el as Partial<HTMLInputElement>).labels;
         const text =
           el.getAttribute('aria-label') ??
           el.getAttribute('title') ??
-          (labels !== null && labels.length > 0
+          (labels !== undefined && labels !== null && labels.length > 0
             ? labels[0]?.textContent
             : null) ??
           el.textContent;

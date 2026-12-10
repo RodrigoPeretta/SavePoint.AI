@@ -60,8 +60,8 @@ export async function insertGame(
     .select('id')
     .single();
   if (saved.error !== null) throw saved.error;
-  const row: { id: string } = saved.data;
-  return row.id;
+  const inserted: { id: string } = saved.data;
+  return inserted.id;
 }
 
 /** Creates a category of the account; returns its id. */
@@ -76,8 +76,8 @@ export async function insertCategory(
     .select('id')
     .single();
   if (saved.error !== null) throw saved.error;
-  const row: { id: string } = saved.data;
-  return row.id;
+  const inserted: { id: string } = saved.data;
+  return inserted.id;
 }
 
 /** Sets Minhas plataformas of the account. */

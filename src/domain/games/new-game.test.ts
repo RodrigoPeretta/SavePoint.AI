@@ -46,7 +46,7 @@ function input(
 function build(
   overrides: Record<string, unknown> = {},
 ): ReturnType<typeof buildNewGame> {
-  return buildNewGame(input(overrides) as never, localToday() as never);
+  return buildNewGame(input(overrides) as never, localToday());
 }
 
 function valueOf(
@@ -86,12 +86,9 @@ describe('R7: De olho usa o ano do lançamento conhecido', () => {
     at('2026-12-10T12:00:00-03:00');
 
     expect(
-      defaultWatchYear(
-        { precision: 'day', date: '2027-03-15' },
-        localToday() as never,
-      ),
+      defaultWatchYear({ precision: 'day', date: '2027-03-15' }, localToday()),
     ).toBe(2027);
-    expect(defaultWatchYear(TBD, localToday() as never)).toBe(2027);
+    expect(defaultWatchYear(TBD, localToday())).toBe(2027);
   });
 });
 
@@ -101,7 +98,7 @@ describe('R7: De olho sem data e ano editável', () => {
     at('2026-12-31T23:30:00-03:00');
 
     expect(valueOf({ release: TBD }).watchYear).toBe(2027);
-    expect(defaultWatchYear(TBD, localToday() as never)).toBe(2027);
+    expect(defaultWatchYear(TBD, localToday())).toBe(2027);
   });
 
   it('R7: aceita os limites 2000 e ano atual + 10, recusa 1999 e ano atual + 11', () => {
