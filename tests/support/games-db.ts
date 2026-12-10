@@ -64,6 +64,83 @@ export async function insertGame(
   return inserted.id;
 }
 
+/** Updates a game with the account's own client (RLS applies). */
+export async function updateGame(
+  account: FreshAccount,
+  id: string,
+  patch: Record<string, unknown>,
+): Promise<void> {
+  const client = await clientOf(account);
+  const saved = await client.from('games').update(patch).eq('id', id);
+  if (saved.error !== null) throw saved.error;
+}
+
+export interface CompletionRow {
+  id: string;
+  game_id: string;
+  completed_month: string;
+  rating: number | null;
+  comment: string | null;
+  created_at: string;
+}
+
+/** Marks a game as done through `complete_game` (R20); returns the completion id. */
+export async function completeGame(
+  account: FreshAccount,
+  gameId: string,
+  completion: {
+    month: string;
+    rating?: number | null;
+    comment?: string | null;
+  },
+): Promise<string> {
+  const client = await clientOf(account);
+  const saved = await client.rpc('complete_game', {
+    p_game_id: gameId,
+    p_month: completion.month,
+    p_rating: completion.rating ?? null,
+    p_comment: completion.comment ?? null,
+  });
+  if (saved.error !== null) throw saved.error;
+  return saved.data as string;
+}
+
+/** The completions of a game, oldest first. */
+export async function readCompletions(
+  account: FreshAccount,
+  gameId: string,
+): Promise<CompletionRow[]> {
+  const client = await clientOf(account);
+  const read = await client
+    .from('game_completions')
+    .select()
+    .eq('game_id', gameId)
+    .order('created_at', { ascending: true });
+  if (read.error !== null) throw read.error;
+  return read.data as CompletionRow[];
+}
+
+export interface ReleaseHistoryRow {
+  release_precision: string;
+  release_date: string | null;
+  recorded_at: string;
+}
+
+/** The release history of a game, oldest first (R13). */
+export async function readReleaseHistory(
+  account: FreshAccount,
+  gameId: string,
+): Promise<ReleaseHistoryRow[]> {
+  const client = await clientOf(account);
+  const read = await client
+    .from('release_history')
+    .select('release_precision, release_date, recorded_at')
+    .eq('game_id', gameId)
+    .order('recorded_at', { ascending: true });
+  if (read.error !== null) throw read.error;
+  return read.data;
+}
+
 /** Creates a category of the account; returns its id. */
 export async function insertCategory(
   account: FreshAccount,

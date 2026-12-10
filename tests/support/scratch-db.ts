@@ -15,8 +15,26 @@ export interface ScratchDb {
   ) => Promise<T>;
   /** Runs `fn` inside a transaction as role `anon`. */
   asAnon: <T>(fn: (run: ScratchDb['query']) => Promise<T>) => Promise<T>;
+  /** Applies one migration file of supabase/migrations/ (F04: upgrade a database with data). */
+  applyMigration: (file: string) => Promise<void>;
   /** Drops the database. Safe to call more than once. */
   drop: () => Promise<void>;
+}
+
+export interface ScratchDbOptions {
+  /** Migration files this database leaves out (apply them later with `applyMigration`). */
+  exclude?: (file: string) => boolean;
+}
+
+/** The file of supabase/migrations/ whose name ends with `suffix`; throws when there is none. */
+export function migrationFile(suffix: string): string {
+  const file = readdirSync(MIGRATIONS_DIR).find((name) =>
+    name.endsWith(suffix),
+  );
+  if (file === undefined) {
+    throw new Error(`no migration ending with ${suffix} in ${MIGRATIONS_DIR}`);
+  }
+  return file;
 }
 
 const MIGRATIONS_DIR = resolve(process.cwd(), 'supabase', 'migrations');
@@ -54,7 +72,9 @@ const SUPABASE_SHIM = `
  * Creates `test_<random>` in the local Postgres and applies every migration of
  * supabase/migrations/ (S19). The caller must call `drop()` in a finally block.
  */
-export async function createScratchDb(): Promise<ScratchDb> {
+export async function createScratchDb(
+  options: ScratchDbOptions = {},
+): Promise<ScratchDb> {
   const name = `test_${randomBytes(6).toString('hex')}`;
   const admin = new pg.Client({ connectionString: databaseUrl('postgres') });
   await admin.connect();
@@ -67,6 +87,7 @@ export async function createScratchDb(): Promise<ScratchDb> {
     await db.query(SUPABASE_SHIM);
     const files = readdirSync(MIGRATIONS_DIR)
       .filter((file) => file.endsWith('.sql'))
+      .filter((file) => options.exclude?.(file) !== true)
       .sort((a, b) => a.localeCompare(b));
     for (const file of files) {
       await db.query(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
@@ -103,6 +124,9 @@ export async function createScratchDb(): Promise<ScratchDb> {
     asAuthenticated: (userId, fn) =>
       inRole('authenticated', { sub: userId, role: 'authenticated' }, fn),
     asAnon: (fn) => inRole('anon', { role: 'anon' }, fn),
+    applyMigration: async (file) => {
+      await db.query(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
+    },
     drop: async () => {
       if (dropped) return;
       dropped = true;
