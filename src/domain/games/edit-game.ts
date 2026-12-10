@@ -16,8 +16,8 @@ import {
  * locks the lockable fields whose value changed (R17).
  */
 
-export const EDIT_TITLE_MAX = 200;
-export const COVER_URL_MAX = 500;
+const EDIT_TITLE_MAX = 200;
+const COVER_URL_MAX = 500;
 
 /** The form as typed. */
 export interface GameEditForm {
