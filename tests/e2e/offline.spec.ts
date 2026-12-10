@@ -97,7 +97,8 @@ test.describe('sessão sem internet', () => {
       })
       .not.toBe(before?.accessToken);
     const after = await storedSession(page);
-    const now = await page.evaluate(() => Math.floor(Date.now() / 1000));
+    // the server issues exp from its real clock; the page clock was moved forward, so compare with real time
+    const now = Math.floor(Date.now() / 1000);
     expect(after?.expiresAt).toBeGreaterThan(now);
     await expect(page.getByRole('heading', { name: 'Backlog' })).toBeVisible();
     await expect(
