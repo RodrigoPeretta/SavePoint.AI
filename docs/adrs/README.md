@@ -9,6 +9,8 @@
 | [ADR-0005](ADR-0005-supabase-auth-google.md) | Supabase Auth com Google e sessão padrão do Supabase | Accepted | architecture/TD-10 | project |
 | [ADR-0006](ADR-0006-layout-e-camadas.md) | Layout do repositório em camadas, com regras de import garantidas pelo gate | Accepted | project-base/TD-01 | project |
 | [ADR-0007](ADR-0007-api-externa-exige-sessao.md) | Funções /api com fonte externa exigem sessão confirmada no Supabase Auth | Accepted | adicionar-jogo/TD-01 | F03 |
+| [ADR-0008](ADR-0008-historico-de-datas-por-trigger.md) | Histórico de datas de lançamento gravado por trigger no banco | Accepted | detalhe-jogo/TD-01 | F04 |
+| [ADR-0009](ADR-0009-zeradas-como-registros-com-funcoes-sql.md) | Cada zerada é um registro próprio, gravado com o status por funções SQL atômicas | Accepted | detalhe-jogo/TD-03 | F04 |
 
 ## Dependências
 
@@ -23,6 +25,10 @@ flowchart BT
   ADR0006[ADR-0006 Layout em camadas] --> ADR0002
   ADR0007[ADR-0007 /api externa exige sessão] --> ADR0002
   ADR0007 --> ADR0005
+  ADR0008[ADR-0008 Histórico por trigger] --> ADR0002
+  ADR0008 --> ADR0004
+  ADR0009[ADR-0009 Zeradas + funções SQL] --> ADR0002
+  ADR0009 --> ADR0004
 ```
 
-Relacionados (sem dependência): ADR-0002 ↔ ADR-0003, ADR-0002 ↔ ADR-0004.
+Relacionados (sem dependência): ADR-0002 ↔ ADR-0003, ADR-0002 ↔ ADR-0004, ADR-0008 ↔ ADR-0009.

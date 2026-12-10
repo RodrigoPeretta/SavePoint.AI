@@ -72,13 +72,15 @@
       "depends_on": [
         "F03"
       ],
-      "status": "pending",
-      "branch": null,
-      "cycles": 0,
-      "report_path": null,
+      "status": "verified",
+      "lane": "full",
+      "lane_reason": "irreversível (excluir jogo apaga dados do usuário); estrutura de dados (cadeados por campo, data de início, histórico de datas); tamanho (9 critérios no PRD)",
+      "branch": "f04-detalhe-jogo",
+      "cycles": 2,
+      "report_path": "docs/F04-detalhe-jogo/eval-report-2026-12-10T21-45-00Z.md",
       "failure_reason": null,
-      "started_at": null,
-      "updated_at": null,
+      "started_at": "2026-12-10T14:25:00-03:00",
+      "updated_at": "2026-12-10T15:50:00-03:00",
       "completed_at": null
     },
     "F05": {

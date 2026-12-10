@@ -108,9 +108,24 @@ const NO_FIELDS = {
   subscriptionServiceName: null,
 } as const;
 
+/** What a form holds for a subscription (R9). */
+export interface SubscriptionInput {
+  readonly service?: SubscriptionService | null;
+  readonly serviceName?: string | null;
+}
+
+/** R7: whether a watch-list year is between 2000 and the current year + 10. */
+export function watchYearInRange(year: number, today: string): boolean {
+  return (
+    Number.isInteger(year) &&
+    year >= WATCH_YEAR_MIN &&
+    year <= yearOf(today) + WATCH_YEAR_AHEAD
+  );
+}
+
 /** R9: the subscription service, and the name when it is Outro. */
-function subscription(
-  input: Readonly<NewGameInput>,
+export function subscription(
+  input: Readonly<SubscriptionInput>,
 ): Result<
   Pick<OwnershipFields, 'subscriptionService' | 'subscriptionServiceName'>,
   'service-required' | 'service-name-required'
@@ -147,8 +162,7 @@ function ownershipFields(
   switch (destination) {
     case 'watch': {
       const year = input.watchYear ?? defaultWatchYear(release, today);
-      const max = yearOf(today) + WATCH_YEAR_AHEAD;
-      if (!Number.isInteger(year) || year < WATCH_YEAR_MIN || year > max) {
+      if (!watchYearInRange(year, today)) {
         return { ok: false, reason: 'watch-year-out-of-range' };
       }
       return {

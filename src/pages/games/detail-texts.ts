@@ -1,0 +1,149 @@
+import type { AccountCategory } from '@/data/categories';
+import type { Game } from '@/data/games';
+import { formatDay, formatMonth } from '@/domain/dates';
+import type { BacklogAction } from '@/domain/games/backlog';
+import type { EditRefusal } from '@/domain/games/edit-game';
+import { genreName, isGenreKey } from '@/domain/games/genres';
+import type { LockableField } from '@/domain/games/locks';
+import {
+  SUBSCRIPTION_SERVICES,
+  WATCH_YEAR_AHEAD,
+  WATCH_YEAR_MIN,
+} from '@/domain/games/new-game';
+import type { OwnershipRefusal } from '@/domain/games/ownership';
+import { RELEASE_YEAR_AHEAD, RELEASE_YEAR_MIN } from '@/domain/games/release';
+import { isPlatformKey, platformByKey } from '@/domain/platforms/catalog';
+
+/** Texts of the detail (S1, S5, S8, S9), derived from the game. */
+
+export const FIELD_NAMES: Record<LockableField, string> = {
+  release: 'Lançamento',
+  cover: 'Capa',
+  category: 'Categoria',
+};
+
+export const ACTION_NAMES: Record<BacklogAction, string> = {
+  queue: 'Pôr na fila',
+  start: 'Começar a jogar',
+  complete: 'Zerei',
+  abandon: 'Abandonei',
+  remove: 'Tirar do backlog',
+  replay: 'Jogar de novo',
+  'undo-completion': 'Desfazer Zerei',
+};
+
+function serviceName(game: Game): string | null {
+  if (game.subscriptionService === 'OUTRO') return game.subscriptionServiceName;
+  return (
+    SUBSCRIPTION_SERVICES.find((item) => item.key === game.subscriptionService)
+      ?.name ?? null
+  );
+}
+
+/** S1: "De olho · lista de 2027", "Comprado · 02/11/2026 · planejada"... */
+export function ownershipText(game: Game): string {
+  switch (game.ownership) {
+    case 'DE_OLHO':
+      return game.watchYear === null
+        ? 'De olho'
+        : `De olho · lista de ${String(game.watchYear)}`;
+    case 'COMPRADO': {
+      const parts = ['Comprado'];
+      if (game.purchasedOn !== null) parts.push(formatDay(game.purchasedOn));
+      parts.push(game.purchasePlanned === true ? 'planejada' : 'fora da lista');
+      return parts.join(' · ');
+    }
+    case 'ASSINATURA': {
+      const parts = ['Assinatura'];
+      const service = serviceName(game);
+      if (service !== null) parts.push(service);
+      if (game.subscriptionEndsOn !== null) {
+        parts.push(`sai em ${formatDay(game.subscriptionEndsOn)}`);
+      }
+      return parts.join(' · ');
+    }
+    case 'NAO_TENHO':
+      return 'Não tenho';
+  }
+}
+
+/** S1: "Fora do backlog", "Na fila", "Jogando desde 01/12/2026", "Zerado", "Abandonado em nov/2026". */
+export function backlogText(game: Game): string {
+  switch (game.backlogStatus) {
+    case null:
+      return 'Fora do backlog';
+    case 'NA_FILA':
+      return 'Na fila';
+    case 'JOGANDO':
+      return game.startedOn === null
+        ? 'Jogando'
+        : `Jogando desde ${formatDay(game.startedOn)}`;
+    case 'ZERADO':
+      return 'Zerado';
+    case 'ABANDONADO':
+      return game.abandonedMonth === null
+        ? 'Abandonado'
+        : `Abandonado em ${formatMonth(game.abandonedMonth)}`;
+  }
+}
+
+export function categoryText(
+  game: Game,
+  categories: readonly AccountCategory[],
+): string {
+  if (game.categoryGenre !== null && isGenreKey(game.categoryGenre)) {
+    return genreName(game.categoryGenre);
+  }
+  const own = categories.find((item) => item.id === game.accountCategoryId);
+  return own?.name ?? 'Sem categoria';
+}
+
+export function platformName(platform: string): string {
+  return isPlatformKey(platform) ? platformByKey(platform).name : platform;
+}
+
+/** S5: the message of each refusal of the "Editar" form. */
+export function editMessage(reason: EditRefusal, currentYear: number): string {
+  switch (reason) {
+    case 'title-required':
+      return 'Informe o título.';
+    case 'title-too-long':
+      return 'Título com até 200 caracteres.';
+    case 'release-required':
+      return 'Informe o lançamento.';
+    case 'release-year-out-of-range':
+      return `Ano entre ${String(RELEASE_YEAR_MIN)} e ${String(currentYear + RELEASE_YEAR_AHEAD)}.`;
+    case 'cover-invalid':
+      return 'Use um link https:// de até 500 caracteres.';
+    case 'platform-not-allowed':
+      return 'Escolha uma das suas plataformas.';
+    case 'started-on-future':
+      return 'A data não pode ser futura.';
+    case 'category-required':
+      return 'Escolha a categoria.';
+    case 'month-out-of-range':
+      return MONTH_OUT_OF_RANGE;
+  }
+}
+
+/** S8: the message of each refusal of "Mudar posse". */
+export function ownershipMessage(
+  reason: OwnershipRefusal,
+  currentYear: number,
+): string {
+  switch (reason) {
+    case 'watch-year-out-of-range':
+      return `Ano entre ${String(WATCH_YEAR_MIN)} e ${String(currentYear + WATCH_YEAR_AHEAD)}.`;
+    case 'date-invalid':
+      return 'Data inválida.';
+    case 'purchase-date-future':
+      return 'A data não pode ser futura.';
+    case 'service-required':
+      return 'Escolha o serviço.';
+    case 'service-name-required':
+      return 'Informe o nome do serviço (até 40 caracteres).';
+  }
+}
+
+export const MONTH_OUT_OF_RANGE = 'Mês entre jan/1970 e o mês atual.';
+export const COMMENT_TOO_LONG = 'Comentário com até 140 caracteres.';

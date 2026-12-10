@@ -1,0 +1,96 @@
+import type { ReactNode } from 'react';
+import type { AccountCategory } from '@/data/categories';
+import type { Game } from '@/data/games';
+import { formatRelease } from '@/domain/games/release';
+import { isPlatformKey } from '@/domain/platforms/catalog';
+import { Card } from '@/ui/Card';
+import { PlatformDot } from '@/ui/PlatformDot';
+import {
+  backlogText,
+  categoryText,
+  ownershipText,
+  platformName,
+} from './detail-texts';
+import { LockButton } from './LockButton';
+
+interface GameViewProps {
+  game: Game;
+  categories: readonly AccountCategory[];
+}
+
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}): React.JSX.Element {
+  return (
+    <div className="flex flex-col">
+      <dt className="text-xs font-semibold text-text-muted">{label}</dt>
+      <dd className="flex min-w-0 items-center gap-2 text-sm break-words text-text">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * Read view of the game (S1): cover (or initial), platform with its color,
+ * ownership, backlog, category, release and the IGDB link state; every locked
+ * field shows its lock button.
+ */
+export function GameView({
+  game,
+  categories,
+}: GameViewProps): React.JSX.Element {
+  const platform = isPlatformKey(game.platform) ? game.platform : null;
+  return (
+    <Card>
+      <div className="flex w-full min-w-0 items-start gap-4">
+        <div className="flex shrink-0 flex-col items-center gap-2">
+          {game.coverUrl === null ? (
+            <span
+              aria-hidden="true"
+              className="flex h-32 w-24 items-center justify-center rounded-sm border border-border bg-surface-raised font-display text-3xl font-bold text-text-muted"
+            >
+              {game.title.charAt(0).toLocaleUpperCase('pt-BR')}
+            </span>
+          ) : (
+            <img
+              src={game.coverUrl}
+              alt={`Capa de ${game.title}`}
+              width={96}
+              height={128}
+              className="h-32 w-24 rounded-sm object-cover"
+            />
+          )}
+          <LockButton game={game} field="cover" />
+        </div>
+        <dl className="grid min-w-0 flex-1 grid-cols-1 gap-2">
+          <Row label="Plataforma">
+            {platform === null ? null : <PlatformDot platform={platform} />}
+            <span>{platformName(game.platform)}</span>
+          </Row>
+          <Row label="Posse">
+            <span>{ownershipText(game)}</span>
+          </Row>
+          <Row label="Backlog">
+            <span>{backlogText(game)}</span>
+          </Row>
+          <Row label="Categoria">
+            <span>{categoryText(game, categories)}</span>
+            <LockButton game={game} field="category" />
+          </Row>
+          <Row label="Lançamento">
+            <span>{formatRelease(game.release)}</span>
+            <LockButton game={game} field="release" />
+          </Row>
+          <Row label="IGDB">
+            <span>{game.igdbId === null ? 'Sem IGDB' : 'Ligado ao IGDB'}</span>
+          </Row>
+        </dl>
+      </div>
+    </Card>
+  );
+}

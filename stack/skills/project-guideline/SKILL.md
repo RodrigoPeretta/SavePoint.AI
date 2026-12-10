@@ -14,7 +14,7 @@ Quebrar uma é achado de revisão.
 | # | Regra | Quem garante |
 |---|---|---|
 | G1 | Imports respeitam as camadas (`app` → `pages` → `ui`/`data` → `domain`; `api` só `shared` e `src/domain`); `domain` não importa React, Supabase nem `fetch` | dependency-cruiser (`check:commit`) |
-| G2 | Toda regra de negócio numerada (R13, A1, I2...) vive em `src/domain` e tem teste com o número no nome (`it('R14: ...')`) | reviewer; `node .claude/check.mjs` (Regras) |
+| G2 | Toda regra de negócio numerada (R13, A1, I2...) vive em `src/domain` e tem teste com o número no nome (`it('R14: ...')`); exceção só por TD, quando o banco aplica a regra (R13 por trigger, detalhe-jogo/TD-01), provada por teste de integração com o número | reviewer; `node .claude/check.mjs` (Regras) |
 | G3 | Falha esperada é valor, não exceção: domínio e adaptadores devolvem `{ ok: true, value }` ou `{ ok: false, reason }`; `throw` só para bug | reviewer |
 | G4 | Dado de fora (fontes externas, request/response da `/api`, env) entra como `unknown` e passa por um esquema Zod antes de ser usado | typescript-eslint `strictTypeChecked` (sem `any`); reviewer |
 | G5 | Nenhuma chave `service_role` em `src/` ou `api/`; `api/` não acessa o banco, exceto `health` e `keepalive` (architecture/TD-02, TD-13) | ESLint `no-restricted-syntax`; dependency-cruiser |
@@ -49,7 +49,7 @@ Camadas e regras de import: project-base/TD-01 (ADR-0006), garantidas pelo depen
 | Função `/api` | `api/<nome>.ts` (+ `api/_lib/`) | `api/health.ts`, `api/_lib/http.ts` (F00) |
 | Adaptador de fonte externa | `api/_lib/sources/<fonte>.ts` | primeiro adaptador: F03 (IGDB) |
 | Contrato app↔api (esquema Zod + tipo) | `shared/` | primeiro contrato: F03 |
-| Migração SQL | `supabase/migrations/` (`npx supabase migration new <nome>`) | `supabase/migrations/<ts>_health.sql` (F00); primeira tabela com RLS: F01 |
+| Migração SQL | `supabase/migrations/<timestamp>_<nome>.sql`, criada direto nessa pasta (o `migration new` com `--workdir` grava numa cópia descartável; `AGENTS.md`, Environment) | `supabase/migrations/<ts>_health.sql` (F00); primeira tabela com RLS: F01 |
 | Teste unitário | ao lado do código, `*.test.ts(x)` | `src/ui/Button.test.tsx`, `api/health.test.ts` (F00) |
 | Teste de integração | `tests/integration/` | `tests/integration/health.test.ts`, `tests/integration/rls-harness.test.ts` (F00) |
 | Teste e2e | `tests/e2e/` | `tests/e2e/home.spec.ts` (F00) |
@@ -68,7 +68,7 @@ Camadas e regras de import: project-base/TD-01 (ADR-0006), garantidas pelo depen
 - **União de literais**, nunca `enum` nem `namespace` (E2) — tsconfig `erasableSyntaxOnly`.
 - **Sem `any`**; `unknown` + esquema Zod para dado de fora (E3, G4) — typescript-eslint.
 - **Domínio imutável**: funções recebem `Readonly<...>` e devolvem objeto novo; `toSorted`/`toReversed`, nunca `sort`/`reverse` em dado recebido (E4, R8) — reviewer; ESLint `no-restricted-syntax` para `.sort()`/`.reverse()`.
-- **Resultado** para falha esperada: `type Result<T, R> = { ok: true; value: T } | { ok: false; reason: R }`; `reason` é união de literais (`'not-found' | 'source-down' | ...`).
+- **Resultado** para falha esperada: `type Result<T, R> = { ok: true; value: T } | { ok: false; reason: R }`; `reason` é união de literais (`'not-found' | 'source-down' | ...`), ou lista deles quando a validação devolve todas as recusas de um formulário (`validateGameEdit`, F04).
 - **Erros do Supabase** na camada `data` viram exceção dentro da `queryFn`/`mutationFn`, para o TanStack Query mostrar o estado de erro; a página trata `isError`.
 - **Log**: sem `console` em `src/`; em `api/` só `console.warn`/`console.error` para falha de fonte, com fonte e motivo (E5; architecture/TD-14) — ESLint `no-console` por pasta.
 - **Sem promessa solta**: toda promessa é aguardada, retornada ou tratada — typescript-eslint `no-floating-promises`.
@@ -82,8 +82,8 @@ Regras específicas de React (R1–R10): `reference/react.md`. Das funções `/a
 
 - Coleção da conta carregada numa consulta; filtro e ordenação no aparelho (architecture/TD-15). Listas derivam da coleção em cache, não fazem consultas próprias.
 - Toda gravação passa por um hook de mutação em `src/data` que invalida a coleção; páginas nunca chamam `supabase` direto.
-- Gravação de jogo + histórico: o caminho definido na spec da F05 (sem transação no app, architecture/TD-02).
-- Migrações SQL só para frente; nunca editar uma migração já commitada. Depois de migrar: `npm run db:types`.
+- Histórico de lançamento só pelo trigger do banco; o app só lê (detalhe-jogo/TD-01, ADR-0008). Zerei e Desfazer Zerei só pelas funções `complete_game`/`undo_completion` (TD-03, ADR-0009). Gravação em mais de uma tabela que precisa ser atômica vai por função SQL `security invoker` com `set search_path = ''`, nunca em sequência pelo app (architecture/TD-02).
+- Migrações SQL só para frente; nunca editar uma migração já commitada (redefinir por `create or replace` numa nova). `delete from` legítimo leva a linha `-- destructive-approved: <motivo>` do dono, numa linha só (`npm run db:check-migrations`). Depois de migrar: `npm run db:types`.
 - Ids externos guardados após o primeiro acerto; capa por link do IGDB (architecture/TD-09).
 
 ## Testes

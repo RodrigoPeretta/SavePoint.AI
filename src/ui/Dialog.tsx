@@ -1,5 +1,5 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
-import type { ReactNode, RefObject } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
 
 interface DialogProps {
   open: boolean;
@@ -16,7 +16,8 @@ interface DialogProps {
 /**
  * Modal dialog over the Radix primitive (S20): focus trapped inside, Esc and a
  * click outside close it, focus goes back when it closes. Pages never import
- * Radix directly.
+ * Radix directly. Radix only gives focus back to its own Trigger, which the
+ * pages do not use, so the element focused when the dialog opened is kept here.
  */
 export function Dialog({
   open,
@@ -26,18 +27,24 @@ export function Dialog({
   children,
   returnFocusTo,
 }: DialogProps): React.JSX.Element {
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-bg/80" />
         <RadixDialog.Content
+          onOpenAutoFocus={() => {
+            const active = document.activeElement;
+            opener.current = active instanceof HTMLElement ? active : null;
+          }}
           onCloseAutoFocus={(event) => {
-            const target = returnFocusTo?.current;
-            if (target === null || target === undefined) return;
+            const target = returnFocusTo?.current ?? opener.current;
+            opener.current = null;
+            if (!target?.isConnected) return;
             event.preventDefault();
             target.focus();
           }}
-          className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-border bg-surface-raised p-5 shadow-card focus-visible:outline-none"
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-lg border border-border bg-surface-raised p-5 shadow-card focus-visible:outline-none"
         >
           <RadixDialog.Title className="font-display text-xl font-semibold text-text">
             {title}

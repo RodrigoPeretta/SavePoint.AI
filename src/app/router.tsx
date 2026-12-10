@@ -27,11 +27,11 @@ const CompletedPage = lazy(async () => {
   return { default: module.CompletedPage };
 });
 const AddGamePage = lazy(async () => {
-  const module = await import('@/pages/add-game/AddGamePage');
+  const module = await import('@/pages/games/AddGamePage');
   return { default: module.AddGamePage };
 });
 const GamePage = lazy(async () => {
-  const module = await import('@/pages/game/GamePage');
+  const module = await import('@/pages/games/GamePage');
   return { default: module.GamePage };
 });
 const SettingsPage = lazy(async () => {
@@ -58,7 +58,7 @@ function Screen({ children }: { children: ReactNode }): React.JSX.Element {
  * Routes of the app. `/entrar` is public; everything else needs a session
  * (F01 S7, F02 S5). The four tabs share the tabs layout (bottom navigation,
  * "+", settings gear); Configurações, Adicionar jogo and the game detail
- * (`/jogos/:id`, provisional until F04) are secondary screens without them.
+ * (`/jogos/:id`, F04) are secondary screens without them.
  * An unknown route (including `/painel`) goes to `/`.
  */
 export const router = createBrowserRouter([
