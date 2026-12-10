@@ -17,19 +17,17 @@ function renderHome(): void {
   );
 }
 
-// covers UI-LOGIN-04 (screen part, S11): the F00 health states moved to SettingsPage.test.tsx
-describe('HomePage (tela provisória Backlog)', () => {
-  it('mostra o título Backlog, o estado vazio e o link Configurações', () => {
+// covers UI-EMPTY-01 (Backlog, S10); the title and the Configurações link now live in the tabs layout (S4)
+describe('HomePage (Backlog)', () => {
+  it('mostra a tela vazia com a orientação de como adicionar jogos', () => {
     renderHome();
 
-    expect(
-      screen.getByRole('heading', { name: 'Backlog' }),
-    ).toBeInTheDocument();
     expect(screen.getByText('Nenhum jogo ainda.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Configurações' })).toHaveAttribute(
-      'href',
-      '/configuracoes',
-    );
+    expect(
+      screen.getByText(
+        'Toque em + e escolha Backlog para colocar um jogo na fila.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('não mostra mais o estado do ambiente (foi para Configurações)', () => {
