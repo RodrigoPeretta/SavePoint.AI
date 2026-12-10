@@ -56,13 +56,13 @@
       "depends_on": [
         "F02"
       ],
-      "status": "pending",
+      "status": "implementing",
       "branch": "f03-adicionar-jogo",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
-      "started_at": null,
-      "updated_at": null,
+      "started_at": "2026-12-10T13:20:00.000Z",
+      "updated_at": "2026-12-10T13:20:00.000Z",
       "completed_at": null
     },
     "F04": {
