@@ -8,7 +8,7 @@ import type { Release } from './release';
  */
 
 /** Backlog status before Zerei; `FORA` = out of the backlog (R20, R21). */
-export type PreCompletionStatus = 'FORA' | 'NA_FILA' | 'JOGANDO' | 'ABANDONADO';
+type PreCompletionStatus = 'FORA' | 'NA_FILA' | 'JOGANDO' | 'ABANDONADO';
 
 /** One completion of the game (R20), newest first in `GameState.completions`. */
 export interface Completion {

@@ -120,7 +120,7 @@ function OwnershipForm({
           type="date"
           value={purchasedOn}
           max={today}
-          error={error('purchase-date-future')}
+          error={error('date-invalid') ?? error('purchase-date-future')}
           onChange={(event) => {
             setPurchasedOn(event.target.value);
           }}
@@ -161,6 +161,7 @@ function OwnershipForm({
             label="Sai do catálogo em"
             type="date"
             value={endsOn}
+            error={error('date-invalid')}
             onChange={(event) => {
               setEndsOn(event.target.value);
             }}

@@ -134,6 +134,8 @@ export function ownershipMessage(
   switch (reason) {
     case 'watch-year-out-of-range':
       return `Ano entre ${String(WATCH_YEAR_MIN)} e ${String(currentYear + WATCH_YEAR_AHEAD)}.`;
+    case 'date-invalid':
+      return 'Data inválida.';
     case 'purchase-date-future':
       return 'A data não pode ser futura.';
     case 'service-required':

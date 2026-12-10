@@ -388,6 +388,13 @@ export function useBacklogAction(): UseMutationResult<
 
 type CompleteArgs = Database['public']['Functions']['complete_game']['Args'];
 
+/**
+ * The generated types mark every argument as non-null, but `complete_game`
+ * takes null for "no rating" and "no comment" (R20). Keyed by the generated
+ * type, so a renamed or added SQL parameter still breaks `tsc`.
+ */
+type NullableArgs<T> = { readonly [K in keyof T]: T[K] | null };
+
 /** R20: Zerei through `complete_game` (completion and status together, TD-03). */
 export function useCompleteGame(): UseMutationResult<
   void,
@@ -395,15 +402,16 @@ export function useCompleteGame(): UseMutationResult<
   { readonly id: string; readonly completion: CompletionInput }
 > {
   return useGamesMutation(async ({ id, completion }) => {
-    // The generated types mark the arguments as non-null, but the function
-    // takes null for "no rating" and "no comment" (R20).
-    const args = {
+    const args: NullableArgs<CompleteArgs> = {
       p_game_id: id,
       p_month: completion.month,
       p_rating: completion.rating,
       p_comment: completion.comment,
-    } as unknown as CompleteArgs;
-    const { error } = await supabase().rpc('complete_game', args);
+    };
+    const { error } = await supabase().rpc(
+      'complete_game',
+      args as CompleteArgs,
+    );
     if (error !== null) throw error;
   });
 }

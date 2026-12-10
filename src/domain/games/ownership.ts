@@ -1,3 +1,4 @@
+import { isCalendarDate } from '../dates';
 import type { Result } from '../result';
 import type { GameState } from './game';
 import {
@@ -37,6 +38,7 @@ export interface OwnershipPatch {
 }
 
 export type OwnershipRefusal =
+  | 'date-invalid'
   | 'purchase-date-future'
   | 'service-required'
   | 'service-name-required'
@@ -54,7 +56,10 @@ function plannedPurchase(game: Readonly<OwnershipState>): boolean {
   return false;
 }
 
-/** R23: the fields to write for the new ownership, or why it cannot be saved. */
+/**
+ * R23: the fields to write for the new ownership, or why it cannot be saved.
+ * Typed dates must be real `YYYY-MM-DD` dates (`date-invalid`).
+ */
 export function changeOwnership(
   game: Readonly<OwnershipState>,
   input: Readonly<OwnershipInput>,
@@ -84,6 +89,9 @@ export function changeOwnership(
     }
     case 'COMPRADO': {
       const purchasedOn = input.purchasedOn ?? today;
+      if (!isCalendarDate(purchasedOn)) {
+        return { ok: false, reason: 'date-invalid' };
+      }
       if (purchasedOn > today) {
         return { ok: false, reason: 'purchase-date-future' };
       }
@@ -100,13 +108,17 @@ export function changeOwnership(
     case 'ASSINATURA': {
       const service = subscription(input);
       if (!service.ok) return service;
+      const endsOn = input.endsOn ?? null;
+      if (endsOn !== null && !isCalendarDate(endsOn)) {
+        return { ok: false, reason: 'date-invalid' };
+      }
       return {
         ok: true,
         value: {
           ...none,
           ownership: 'ASSINATURA',
           ...service.value,
-          subscriptionEndsOn: input.endsOn ?? null,
+          subscriptionEndsOn: endsOn,
         },
       };
     }

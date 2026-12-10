@@ -1,13 +1,14 @@
 import { monthStart } from '../dates';
 import type { Result } from '../result';
-import type { GameState, PreCompletionStatus } from './game';
+import type { GameState } from './game';
 import { monthInRange } from './month-range';
 import type { BacklogStatus } from './new-game';
 
 /**
  * Backlog actions (R19, spec 4.4): which ones each status offers and what each
- * one writes. Zerei and Desfazer Zerei are written by the database functions
- * (detalhe-jogo/TD-03); their patch here mirrors what those functions do.
+ * one writes. Zerei and Desfazer Zerei are written only by the database
+ * functions `complete_game` and `undo_completion` (detalhe-jogo/TD-03), so
+ * they have no patch here: the rule of the status before Zerei lives in SQL.
  */
 export type BacklogAction =
   | 'queue'
@@ -17,6 +18,12 @@ export type BacklogAction =
   | 'remove'
   | 'replay'
   | 'undo-completion';
+
+/** The actions written as a patch of the game (all but Zerei and Desfazer Zerei). */
+export type PatchBacklogAction = Exclude<
+  BacklogAction,
+  'complete' | 'undo-completion'
+>;
 
 const OFFERED: Record<BacklogStatus | 'FORA', readonly BacklogAction[]> = {
   FORA: ['queue', 'start', 'complete'],
@@ -39,7 +46,7 @@ export interface BacklogPatch {
   readonly backlogAddedAt?: string | null;
   readonly startedOn?: string | null;
   readonly abandonedMonth?: string | null;
-  readonly preCompletionStatus?: PreCompletionStatus | null;
+  readonly preCompletionStatus?: null;
 }
 
 type BacklogFields = Pick<
@@ -47,24 +54,16 @@ type BacklogFields = Pick<
   'backlogStatus' | 'preCompletionStatus' | 'abandonedMonth'
 >;
 
-/** R20: the status Zerei keeps, to go back to on Desfazer. */
-function statusBeforeCompletion(
-  game: Readonly<BacklogFields>,
-): PreCompletionStatus | null {
-  if (game.backlogStatus === null) return 'FORA';
-  if (game.backlogStatus === 'ZERADO') return game.preCompletionStatus;
-  return game.backlogStatus;
-}
-
 /**
  * R19, R22: the fields an action writes. `now` is the instant in UTC (ISO) and
  * `today` the local `YYYY-MM-DD`; `abandonedMonth` is the month Abandonei
  * picked (`YYYY-MM-01`, already validated by `validateAbandon`), the current
- * month when absent. `startedOn` is never cleared by an action.
+ * month when absent. `startedOn` is never cleared by an action. No patch
+ * action depends on the current fields; `_game` keeps the call shape.
  */
 export function applyBacklogAction(
-  game: Readonly<BacklogFields>,
-  action: BacklogAction,
+  _game: Readonly<BacklogFields>,
+  action: PatchBacklogAction,
   now: string,
   today: string,
   abandonedMonth?: string,
@@ -89,11 +88,6 @@ export function applyBacklogAction(
         abandonedMonth: null,
         preCompletionStatus: null,
       };
-    case 'complete':
-      return {
-        backlogStatus: 'ZERADO',
-        preCompletionStatus: statusBeforeCompletion(game),
-      };
     case 'abandon':
       return {
         backlogStatus: 'ABANDONADO',
@@ -105,13 +99,9 @@ export function applyBacklogAction(
         backlogAddedAt: null,
         abandonedMonth: null,
       };
-    case 'undo-completion': {
-      const previous = game.preCompletionStatus;
-      return {
-        backlogStatus: previous === 'FORA' ? null : previous,
-        preCompletionStatus: null,
-      };
-    }
+    default:
+      // Zerei and Desfazer Zerei reach here only past the type (TD-03).
+      throw new Error(`not a patch action: ${String(action)}`);
   }
 }
 
