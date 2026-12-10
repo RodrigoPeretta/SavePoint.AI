@@ -68,3 +68,10 @@ enabled = true
 enable_confirmations = false
 double_confirm_changes = true
 secure_password_change = false
+
+# Allow list of accounts (F01 S4; architecture/TD-11): Auth calls this Postgres
+# function before creating any user and refuses e-mails outside
+# private.authorized_emails. In the cloud the same hook is turned on in the dashboard.
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/private/before_user_created_hook"

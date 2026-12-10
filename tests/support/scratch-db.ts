@@ -22,6 +22,35 @@ export interface ScratchDb {
 const MIGRATIONS_DIR = resolve(process.cwd(), 'supabase', 'migrations');
 
 /**
+ * A fresh database has none of what Supabase provides: the `auth` schema and the
+ * default grants of `public`. This minimal stand-in (same names, same behavior
+ * the migrations rely on) lets migrations that reference `auth.users` and
+ * `auth.uid()` run in a disposable database (F01). The roles `anon`,
+ * `authenticated` and `supabase_auth_admin` are cluster-wide and already exist.
+ */
+const SUPABASE_SHIM = `
+  create schema if not exists auth;
+  create table if not exists auth.users (
+    id uuid primary key,
+    email text
+  );
+  create or replace function auth.uid() returns uuid
+  language sql stable as $$
+    select nullif(
+      coalesce(
+        nullif(current_setting('request.jwt.claim.sub', true), ''),
+        nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
+      ),
+      ''
+    )::uuid
+  $$;
+  grant usage on schema auth to anon, authenticated, supabase_auth_admin;
+  grant execute on function auth.uid() to anon, authenticated;
+  alter default privileges in schema public
+    grant all on tables to anon, authenticated, service_role;
+`;
+
+/**
  * Creates `test_<random>` in the local Postgres and applies every migration of
  * supabase/migrations/ (S19). The caller must call `drop()` in a finally block.
  */
@@ -35,6 +64,7 @@ export async function createScratchDb(): Promise<ScratchDb> {
   let dropped = false;
   try {
     await db.connect();
+    await db.query(SUPABASE_SHIM);
     const files = readdirSync(MIGRATIONS_DIR)
       .filter((file) => file.endsWith('.sql'))
       .sort((a, b) => a.localeCompare(b));
