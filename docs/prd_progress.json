@@ -40,13 +40,13 @@
       "depends_on": [
         "F01"
       ],
-      "status": "pending",
+      "status": "fail",
       "branch": "f02-estrutura-app",
       "cycles": 0,
       "report_path": null,
-      "failure_reason": null,
+      "failure_reason": "test dispute: tests/e2e/offline.spec.ts E2E-OFFLINE-01 compares the server-issued expires_at with the page clock moved 2h ahead (jwt_expiry 3600), impossible by construction; all other gates green",
       "started_at": "2026-12-09T22:00:00.000Z",
-      "updated_at": "2026-12-09T22:00:00.000Z",
+      "updated_at": "2026-12-10T00:30:00.000Z",
       "completed_at": null
     },
     "F03": {
