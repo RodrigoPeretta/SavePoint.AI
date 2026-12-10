@@ -18,7 +18,8 @@ interface SearchPanelProps {
   onFilter: (filter: PlatformKey | null) => void;
   myPlatforms: readonly PlatformKey[];
   onPick: (result: GameSearchResult) => void;
-  onManual: () => void;
+  /** "Cadastrar sem IGDB"; absent where there is no manual path (Ligar ao IGDB). */
+  onManual?: () => void;
 }
 
 interface SearchStatusProps {
@@ -62,7 +63,7 @@ function SearchStatus({
 
 /**
  * IGDB search (S5, S6): starts at 2 letters after 400 ms without typing; chips
- * "Todas" and Minhas plataformas filter it. "Cadastrar sem IGDB" is always there.
+ * "Todas" and the given platforms filter it. "Cadastrar sem IGDB" when offered.
  */
 export function SearchPanel({
   text,
@@ -110,9 +111,11 @@ export function SearchPanel({
           onPick={onPick}
         />
       </div>
-      <Button variant="secondary" onClick={onManual} className="self-start">
-        Cadastrar sem IGDB
-      </Button>
+      {onManual === undefined ? null : (
+        <Button variant="secondary" onClick={onManual} className="self-start">
+          Cadastrar sem IGDB
+        </Button>
+      )}
     </>
   );
 }

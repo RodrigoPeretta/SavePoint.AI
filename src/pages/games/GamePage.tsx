@@ -1,146 +1,161 @@
-import { useParams } from 'react-router';
-import { useCategories, type AccountCategory } from '@/data/categories';
-import { useGame, type Game } from '@/data/games';
-import { genreName, isGenreKey } from '@/domain/games/genres';
-import {
-  SUBSCRIPTION_SERVICES,
-  type BacklogStatus,
-  type Ownership,
-} from '@/domain/games/new-game';
-import { formatRelease } from '@/domain/games/release';
-import { isPlatformKey, platformByKey } from '@/domain/platforms/catalog';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { useCategories } from '@/data/categories';
+import { useDeleteGame, useGame, type Game } from '@/data/games';
+import { useMyPlatforms } from '@/data/preferences';
+import type { PlatformKey } from '@/domain/platforms/catalog';
 import { BackLink } from '@/ui/BackLink';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Message } from '@/ui/Message';
 import { PageShell } from '@/ui/PageShell';
-import { PlatformDot } from '@/ui/PlatformDot';
 import { TextLink } from '@/ui/TextLink';
+import { BacklogActions } from './BacklogActions';
+import { Completions } from './Completions';
+import { DeleteGameDialog } from './DeleteGameDialog';
+import { ExternalLinks } from './ExternalLinks';
+import { GameEditForm } from './GameEditForm';
+import { GameView } from './GameView';
+import { LinkIgdbDialog } from './LinkIgdbDialog';
+import { OwnershipDialog } from './OwnershipDialog';
+import { ReleaseTimeline } from './ReleaseTimeline';
 
-const OWNERSHIP_NAMES: Record<Ownership, string> = {
-  DE_OLHO: 'De olho',
-  COMPRADO: 'Comprado',
-  ASSINATURA: 'Assinatura',
-  NAO_TENHO: 'Não tenho',
-};
+type OpenDialog = 'ownership' | 'link' | 'delete' | null;
 
-const BACKLOG_NAMES: Record<BacklogStatus, string> = {
-  NA_FILA: 'Na fila',
-  JOGANDO: 'Jogando',
-  ZERADO: 'Zerado',
-  ABANDONADO: 'Abandonado',
-};
-
-/** Ownership line (S14): with the service when subscribed, with the year when De olho. */
-function ownershipText(game: Game): string {
-  const name = OWNERSHIP_NAMES[game.ownership];
-  if (game.ownership === 'ASSINATURA') {
-    const service =
-      game.subscriptionService === 'OUTRO'
-        ? game.subscriptionServiceName
-        : SUBSCRIPTION_SERVICES.find(
-            (item) => item.key === game.subscriptionService,
-          )?.name;
-    return service === null || service === undefined
-      ? name
-      : `${name} · ${service}`;
-  }
-  if (game.ownership === 'DE_OLHO' && game.watchYear !== null) {
-    return `${name} · lista de ${String(game.watchYear)}`;
-  }
-  return name;
-}
-
-function categoryText(
-  game: Game,
-  categories: readonly AccountCategory[],
-): string {
-  if (game.categoryGenre !== null && isGenreKey(game.categoryGenre)) {
-    return genreName(game.categoryGenre);
-  }
-  const own = categories.find((item) => item.id === game.accountCategoryId);
-  return own?.name ?? 'Sem categoria';
-}
-
-interface DetailProps {
+interface GameDetailProps {
   game: Game;
-  categories: readonly AccountCategory[];
+  myPlatforms: readonly PlatformKey[];
+  /** The delete lives in the page: it stays mounted after the game is gone (R24). */
+  remove: ReturnType<typeof useDeleteGame>;
+  onDelete: () => void;
 }
 
-function GameDetail({ game, categories }: DetailProps): React.JSX.Element {
-  const platform = isPlatformKey(game.platform) ? game.platform : null;
-  const rows: [string, React.JSX.Element | string][] = [
-    [
-      'Plataforma',
-      <span key="platform" className="inline-flex items-center gap-2">
-        {platform === null ? null : <PlatformDot platform={platform} />}
-        <span>
-          {platform === null ? game.platform : platformByKey(platform).name}
-        </span>
-      </span>,
-    ],
-    ['Posse', ownershipText(game)],
-    [
-      'Backlog',
-      game.backlogStatus === null
-        ? 'Fora do backlog'
-        : BACKLOG_NAMES[game.backlogStatus],
-    ],
-    ['Categoria', categoryText(game, categories)],
-    ['Lançamento', formatRelease(game.release)],
-  ];
+function GameDetail({
+  game,
+  myPlatforms,
+  remove,
+  onDelete,
+}: GameDetailProps): React.JSX.Element {
+  const categories = useCategories();
+  const [editing, setEditing] = useState(false);
+  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const close = (): void => {
+    setDialog(null);
+  };
+
+  if (editing) {
+    return (
+      <GameEditForm
+        game={game}
+        myPlatforms={myPlatforms}
+        onDone={() => {
+          setEditing(false);
+        }}
+      />
+    );
+  }
+
   return (
-    <Card>
-      <div className="flex w-full min-w-0 items-start gap-4">
-        {game.coverUrl === null ? (
-          <span
-            aria-hidden="true"
-            className="flex h-32 w-24 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-raised font-display text-3xl font-bold text-text-muted"
+    <>
+      <GameView game={game} categories={categories.data ?? []} />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setEditing(true);
+          }}
+        >
+          Editar
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setDialog('ownership');
+          }}
+        >
+          Mudar posse
+        </Button>
+        {game.igdbId === null ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setDialog('link');
+            }}
           >
-            {game.title.charAt(0).toLocaleUpperCase('pt-BR')}
-          </span>
-        ) : (
-          <img
-            src={game.coverUrl}
-            alt={`Capa de ${game.title}`}
-            width={96}
-            height={128}
-            className="h-32 w-24 shrink-0 rounded-sm object-cover"
-          />
-        )}
-        <dl className="grid min-w-0 flex-1 grid-cols-1 gap-2">
-          {rows.map(([label, value]) => (
-            <div key={label} className="flex flex-col">
-              <dt className="text-xs font-semibold text-text-muted">{label}</dt>
-              <dd className="text-sm break-words text-text">{value}</dd>
-            </div>
-          ))}
-        </dl>
+            Ligar ao IGDB
+          </Button>
+        ) : null}
       </div>
-    </Card>
+      <BacklogActions game={game} />
+      <Completions completions={game.completions} />
+      <ReleaseTimeline gameId={game.id} />
+      <ExternalLinks title={game.title} platform={game.platform} />
+      <Button
+        variant="secondary"
+        className="self-start"
+        onClick={() => {
+          remove.reset();
+          setDialog('delete');
+        }}
+      >
+        Excluir jogo
+      </Button>
+      <OwnershipDialog
+        game={game}
+        open={dialog === 'ownership'}
+        onClose={close}
+      />
+      <LinkIgdbDialog
+        game={game}
+        myPlatforms={myPlatforms}
+        open={dialog === 'link'}
+        onClose={close}
+      />
+      <DeleteGameDialog
+        title={game.title}
+        open={dialog === 'delete'}
+        pending={remove.isPending}
+        failed={remove.isError}
+        onClose={close}
+        onConfirm={onDelete}
+      />
+    </>
   );
 }
 
 /**
- * Provisional game detail (`/jogos/:id`, F03 S14), read-only. F04 replaces the
- * content and keeps the route. A game that does not exist or belongs to
- * another account (RLS hides it) is "Jogo não encontrado.".
+ * Game detail (`/jogos/:id`, F04): the game read from the collection
+ * (architecture/TD-15), its edition with locks, ownership, backlog actions,
+ * completions, release history, external links and deletion. A game that does
+ * not exist or belongs to another account (RLS hides it) is "Jogo não
+ * encontrado.".
  */
 export function GamePage(): React.JSX.Element {
   const { id = '' } = useParams();
   const game = useGame(id);
-  const categories = useCategories();
+  const myPlatforms = useMyPlatforms();
+  const navigate = useNavigate();
+  const remove = useDeleteGame();
+  const loadFailed = game.isError || myPlatforms.isError;
 
   let title = 'Jogo';
   let content: React.JSX.Element;
-  if (game.data === undefined) {
-    content = game.isError ? (
+  if (game.data === null) {
+    content = (
+      <Card>
+        <Message>Jogo não encontrado.</Message>
+        <TextLink to="/">Backlog</TextLink>
+      </Card>
+    );
+  } else if (game.data === undefined || myPlatforms.data === undefined) {
+    content = loadFailed ? (
       <>
         <Message tone="error">Não foi possível carregar o jogo.</Message>
         <Button
           variant="secondary"
           onClick={() => {
             void game.refetch();
+            void myPlatforms.refetch();
           }}
           className="self-start"
         >
@@ -150,17 +165,22 @@ export function GamePage(): React.JSX.Element {
     ) : (
       <Message>Carregando…</Message>
     );
-  } else if (game.data === null) {
-    content = (
-      <Card>
-        <Message>Jogo não encontrado.</Message>
-        <TextLink to="/">Backlog</TextLink>
-      </Card>
-    );
   } else {
     title = game.data.title;
     content = (
-      <GameDetail game={game.data} categories={categories.data ?? []} />
+      <GameDetail
+        key={game.data.id}
+        game={game.data}
+        myPlatforms={myPlatforms.data}
+        remove={remove}
+        onDelete={() => {
+          remove.mutate(id, {
+            onSuccess: () => {
+              void navigate('/', { replace: true });
+            },
+          });
+        }}
+      />
     );
   }
 
