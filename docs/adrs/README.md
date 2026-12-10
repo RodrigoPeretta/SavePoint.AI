@@ -8,6 +8,7 @@
 | [ADR-0004](ADR-0004-isolamento-por-conta-rls.md) | Toda tabela tem dono e RLS "cada um só vê e altera o seu" | Accepted | architecture/TD-06 | project |
 | [ADR-0005](ADR-0005-supabase-auth-google.md) | Supabase Auth com Google e sessão padrão do Supabase | Accepted | architecture/TD-10 | project |
 | [ADR-0006](ADR-0006-layout-e-camadas.md) | Layout do repositório em camadas, com regras de import garantidas pelo gate | Accepted | project-base/TD-01 | project |
+| [ADR-0007](ADR-0007-api-externa-exige-sessao.md) | Funções /api com fonte externa exigem sessão confirmada no Supabase Auth | Accepted | adicionar-jogo/TD-01 | F03 |
 
 ## Dependências
 
@@ -20,6 +21,8 @@ flowchart BT
   ADR0005[ADR-0005 Supabase Auth] --> ADR0001
   ADR0004[ADR-0004 Dono + RLS] --> ADR0005
   ADR0006[ADR-0006 Layout em camadas] --> ADR0002
+  ADR0007[ADR-0007 /api externa exige sessão] --> ADR0002
+  ADR0007 --> ADR0005
 ```
 
 Relacionados (sem dependência): ADR-0002 ↔ ADR-0003, ADR-0002 ↔ ADR-0004.

@@ -25,15 +25,20 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
+interface ApiGetOptions {
+  signal?: AbortSignal;
+  /** Access token of the current session, sent as `Authorization: Bearer` (F03 S17). */
+  token?: string;
+}
+
 /** GET `/api/<path>` and return the JSON body as `unknown` (validate it before use). */
 export async function apiGet(
   path: string,
-  signal?: AbortSignal,
+  { signal, token }: ApiGetOptions = {},
 ): Promise<unknown> {
-  const response = await fetch(`/api/${path}`, {
-    headers: { accept: 'application/json' },
-    signal,
-  });
+  const headers: Record<string, string> = { accept: 'application/json' };
+  if (token !== undefined) headers.authorization = `Bearer ${token}`;
+  const response = await fetch(`/api/${path}`, { headers, signal });
   const body = await readBody(response);
   if (!response.ok) throw new ApiError(path, response.status, body);
   return body;

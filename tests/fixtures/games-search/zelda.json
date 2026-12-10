@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "igdbId": 101,
+      "title": "Z1",
+      "year": 2027,
+      "coverUrl": "https://images.igdb.com/igdb/image/upload/t_cover_big/z1cover.jpg",
+      "platforms": ["switch", "ps5"],
+      "genres": ["adventure", "rpg"],
+      "releases": {
+        "switch": { "precision": "day", "date": "2027-03-15" },
+        "ps5": { "precision": "tbd", "date": null }
+      }
+    },
+    {
+      "igdbId": 102,
+      "title": "Z2",
+      "year": null,
+      "coverUrl": null,
+      "platforms": [],
+      "genres": [],
+      "releases": {}
+    },
+    {
+      "igdbId": 103,
+      "title": "Z3",
+      "year": 2026,
+      "coverUrl": null,
+      "platforms": ["pc"],
+      "genres": ["strategy"],
+      "releases": {
+        "pc": { "precision": "quarter", "date": "2026-07-01" }
+      }
+    }
+  ]
+}

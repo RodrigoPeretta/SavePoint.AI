@@ -4,7 +4,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "account_preferences": {
+            "account_categories": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"name_key": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"name_key": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"name_key"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"account_preferences": {
                   Row: {
                     "created_at": string,"my_platforms": (string)[] | null,"sound_enabled": boolean,"updated_at": string,"user_id": string
                   }
@@ -17,6 +31,26 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"games": {
+                  Row: {
+                    "account_category_id": string | null,"backlog_added_at": string | null,"backlog_status": string | null,"category_genre": string | null,"cover_url": string | null,"created_at": string,"id": string,"igdb_id": number | null,"ownership": string,"platform": string,"purchase_planned": boolean | null,"purchased_on": string | null,"release_date": string | null,"release_precision": string,"subscription_service": string | null,"subscription_service_name": string | null,"title": string,"updated_at": string,"user_id": string,"watch_year": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_category_id"?: string | null,"backlog_added_at"?: string | null,"backlog_status"?: string | null,"category_genre"?: string | null,"cover_url"?: string | null,"created_at"?: string,"id"?: string,"igdb_id"?: number | null,"ownership": string,"platform": string,"purchase_planned"?: boolean | null,"purchased_on"?: string | null,"release_date"?: string | null,"release_precision": string,"subscription_service"?: string | null,"subscription_service_name"?: string | null,"title": string,"updated_at"?: string,"user_id"?: string,"watch_year"?: number | null
+                  }
+                  Update: {
+                    "account_category_id"?: string | null,"backlog_added_at"?: string | null,"backlog_status"?: string | null,"category_genre"?: string | null,"cover_url"?: string | null,"created_at"?: string,"id"?: string,"igdb_id"?: number | null,"ownership"?: string,"platform"?: string,"purchase_planned"?: boolean | null,"purchased_on"?: string | null,"release_date"?: string | null,"release_precision"?: string,"subscription_service"?: string | null,"subscription_service_name"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string,"watch_year"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "games_account_category_fk"
+      columns: ["account_category_id","user_id"]
+isOneToOne: false
+      referencedRelation: "account_categories"
+      referencedColumns: ["id","user_id"]
+    }
                   ]
                 }
           }

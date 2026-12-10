@@ -1,0 +1,55 @@
+[
+  {
+    "id": 1001,
+    "name": "The Legend of Zelda: Tears of the Kingdom",
+    "cover": { "id": 900001, "image_id": "co5vmg" },
+    "first_release_date": 1683849600,
+    "genres": [31, 999, 12],
+    "platforms": [130, 167, 999],
+    "release_dates": [
+      {
+        "id": 1,
+        "platform": 130,
+        "date_format": 0,
+        "y": 2024,
+        "m": 1,
+        "date": 1704067200
+      },
+      {
+        "id": 2,
+        "platform": 130,
+        "date_format": 0,
+        "y": 2023,
+        "m": 5,
+        "date": 1683849600
+      },
+      { "id": 3, "platform": 167, "date_format": 1, "y": 2023, "m": 9 },
+      {
+        "id": 4,
+        "platform": 999,
+        "date_format": 0,
+        "y": 2023,
+        "m": 5,
+        "date": 1683849600
+      }
+    ]
+  },
+  {
+    "id": 2002,
+    "name": "Zelda Fan Remake",
+    "platforms": [37]
+  },
+  {
+    "id": 3003,
+    "name": "Zelda Maker",
+    "cover": { "id": 900003, "image_id": "co9zzz" },
+    "first_release_date": 1767225599,
+    "genres": [15],
+    "platforms": [130, 167, 508],
+    "release_dates": [
+      { "id": 5, "platform": 130, "date_format": 2, "y": 2025 },
+      { "id": 6, "platform": 167, "date_format": 5, "y": 2026, "m": 7 },
+      { "id": 7, "platform": 508, "date_format": 7 }
+    ]
+  }
+]

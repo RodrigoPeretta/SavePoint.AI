@@ -22,6 +22,9 @@ export default defineConfig(({ mode }) => {
       vercelApi({
         SUPABASE_URL: env.SUPABASE_URL ?? '',
         SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY ?? '',
+        // IGDB credentials (F03 S18): optional; without them the search is 503.
+        TWITCH_CLIENT_ID: env.TWITCH_CLIENT_ID ?? '',
+        TWITCH_CLIENT_SECRET: env.TWITCH_CLIENT_SECRET ?? '',
       }),
       // Installable PWA with a service worker for the shell only
       // (architecture/TD-03, S18, S19): no data is cached, the app needs internet.

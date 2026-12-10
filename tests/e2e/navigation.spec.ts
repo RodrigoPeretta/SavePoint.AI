@@ -80,7 +80,7 @@ test.describe('navegação inferior', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Adicionar jogo' }),
     ).toBeVisible();
-    await expect(page.getByText('Chega na próxima versão.')).toBeVisible();
+    await expect(page.getByLabel('Buscar jogo')).toBeVisible();
     await expect(mainNav(page)).toHaveCount(0);
     await expect(addGame(page)).toHaveCount(0);
 
