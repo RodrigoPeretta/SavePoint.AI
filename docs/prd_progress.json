@@ -56,14 +56,14 @@
       "depends_on": [
         "F02"
       ],
-      "status": "verified",
+      "status": "done",
       "branch": "f03-adicionar-jogo",
       "cycles": 1,
       "report_path": "docs/F03-adicionar-jogo/eval-report-2026-12-10T15-00-00Z.md",
       "failure_reason": null,
       "started_at": "2026-12-10T13:20:00.000Z",
-      "updated_at": "2026-12-10T15:00:00.000Z",
-      "completed_at": null
+      "updated_at": "2026-12-10T14:55:00.000Z",
+      "completed_at": "2026-12-10T14:55:00.000Z"
     },
     "F04": {
       "name": "Detalhe do jogo",
