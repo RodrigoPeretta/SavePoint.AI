@@ -87,6 +87,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - Changes under `[auth]` in `supabase/config.toml` (hooks, providers) apply only after `npm run env:stop` then `npm run env:start`; `env:reset` does not restart Auth (F01: sign-up hook not active).
 - Cloud (owner runs it): `npx supabase db push` targets the local stack by default; push to the linked cloud project with `npx supabase db push --remote` (F01: push reported "up to date" and the cloud had no schema).
 - Vercel: `VITE_*` variables are baked in at build time; after creating or changing one, Redeploy the deployment of the right branch (F01: preview built without them failed with a ZodError).
+- Production build checks (PWA, service worker): `npm run build`, then `npx vite preview --port <free port> --strictPort` (4173 may be held by Vite's lock), with a timeout, and stop the preview when done (F02: a preview on 4180 was left running).
 - Machine-specific settings (ports, paths) live in untracked env files, never in decisions or tracked files.
 
 ## Quality gates
@@ -99,11 +100,12 @@ Every shell command that is not on the allow list stops the work for a human app
 ## Code
 
 - Before writing, fixing or reviewing code, read the `project-guideline` skill (source in `stack/skills/project-guideline/`; update it with `/guideline update`). Decided TDs win over it.
-- Layers in `src/`: `app` → `pages` → `ui` / `data` → `domain`; `lib` generic. `domain` is pure (no React, Supabase or fetch). `api/` imports only `api/`, `shared/` and `src/domain`; app↔api contracts in `shared/`. Enforced by dependency-cruiser (`.dependency-cruiser.cjs`).
+- Layers in `src/`: `app` → `pages` → `ui` / `data` → `domain`; `lib` generic. `src/ui` imports only `ui` and `lib` (not `domain`: pass plain values or keys from the page); `data` and `pages` import `domain` (F02: a review asked `ui` to import a domain type, which the gate forbids). `domain` is pure (no React, Supabase or fetch). `api/` imports only `api/`, `shared/` and `src/domain`; app↔api contracts in `shared/`. Enforced by dependency-cruiser (`.dependency-cruiser.cjs`).
 - `/api` functions: one file per function in `api/`, shared code in `api/_lib/`; no database access except `health` and `keepalive`; no `service_role` key in `src/` or `api/` (lint).
 - Environment: `process.env` only in `api/_lib/env.ts`, `import.meta.env` only in `src/data/env.ts` (lint).
 - Database: SQL migrations in `supabase/migrations/` (`npx supabase migration new <name>`); every table with an owner and RLS; generated types in `src/data/database.types.ts` (`npm run db:types`).
 - Colors, fonts, spacing, radius and shadows only through the tokens of `src/ui/theme.css` (lint rejects raw colors elsewhere).
+- Tool config files at the root are `.mjs`, not `.ts`: a root `.ts` is outside every tsconfig project and type-aware lint rejects it (F02: `pwa-assets.config.mjs`).
 - Aliases: `@/` = `src/`, `@shared/` = `shared/`. Configuration: `tsconfig.*.json`, `eslint.config.js`, `.prettierrc`, `knip.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`.
 
 ## Tests
@@ -113,6 +115,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - SQL/RLS integration uses a disposable `test_<random>` database per run (`tests/support/scratch-db.ts`); integration through `supabase-js` uses the local stack with accounts created and deleted by `createTestUser`.
 - External sources (IGDB, HLTB, scores) are mocked with MSW in tests; never called for real in the gates.
 - MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame`; the old name fails `tsc` and is silently ignored at runtime (unmocked requests reach the network).
+- An e2e that moves `page.clock` past the JWT lifetime sees freshly renewed tokens as expired: the server issues `exp` from its real clock (local `jwt_expiry` 3600). Compare `expires_at` with the runner's `Date.now()`, not the page's (F02: E2E-OFFLINE-01 dispute).
 
 ## Gotchas
 

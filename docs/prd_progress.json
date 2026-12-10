@@ -40,13 +40,13 @@
       "depends_on": [
         "F01"
       ],
-      "status": "pending",
-      "branch": null,
-      "cycles": 0,
-      "report_path": null,
+      "status": "verified",
+      "branch": "f02-estrutura-app",
+      "cycles": 1,
+      "report_path": "docs/F02-estrutura-app/eval-report-2026-12-10T02-10-00Z.md",
       "failure_reason": null,
-      "started_at": null,
-      "updated_at": null,
+      "started_at": "2026-12-09T22:00:00.000Z",
+      "updated_at": "2026-12-10T00:30:00.000Z",
       "completed_at": null
     },
     "F03": {

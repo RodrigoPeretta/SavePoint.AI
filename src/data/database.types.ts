@@ -6,14 +6,14 @@ export type Database = {
           Tables: {
             "account_preferences": {
                   Row: {
-                    "created_at": string,"updated_at": string,"user_id": string
+                    "created_at": string,"my_platforms": (string)[] | null,"sound_enabled": boolean,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"my_platforms"?: (string)[] | null,"sound_enabled"?: boolean,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"my_platforms"?: (string)[] | null,"sound_enabled"?: boolean,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     

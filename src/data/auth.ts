@@ -1,6 +1,7 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
+import { z } from 'zod';
 import { SESSION_STORAGE_KEY, supabase } from './supabase';
 
 /**
@@ -12,8 +13,10 @@ import { SESSION_STORAGE_KEY, supabase } from './supabase';
  * State of the session:
  * - `restoring`: the stored session is being read or renewed (shows "Carregando…");
  * - `signed-out`: no session (first visit or after "Sair");
- * - `expired`: there was a stored session and it could not be renewed, without the
- *   user clicking "Sair" (S13);
+ * - `expired`: there was a stored session and the server refused to renew it,
+ *   without the user clicking "Sair" (F01 S13). A renewal that fails for lack of
+ *   network is not a refusal (F02 S17): the session goes on and is renewed when
+ *   the connection comes back;
  * - `signed-in`: a valid session.
  */
 export type SessionState =
@@ -37,11 +40,37 @@ function setState(next: SessionState): void {
   for (const listener of listeners) listener();
 }
 
-function storedSessionExists(): boolean {
+function readStoredSession(): string | null {
   try {
-    return window.localStorage.getItem(SESSION_STORAGE_KEY) !== null;
+    return window.localStorage.getItem(SESSION_STORAGE_KEY);
   } catch {
-    return false;
+    return null;
+  }
+}
+
+/** Shape of the session supabase-js keeps in storage (only what the app relies on). */
+const storedSessionSchema = z.looseObject({
+  access_token: z.string(),
+  refresh_token: z.string(),
+  token_type: z.string(),
+  expires_in: z.number(),
+  user: z.looseObject({ id: z.string() }),
+});
+
+/**
+ * The session still in storage after a renewal failed. supabase-js removes it
+ * when the server refuses the renewal and keeps it when the failure is a
+ * network one (offline), so a session still there means "no connection", not
+ * "expired" (S17).
+ */
+function sessionKeptOffline(): Session | null {
+  const raw = readStoredSession();
+  if (raw === null) return null;
+  try {
+    const parsed = storedSessionSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? (parsed.data as unknown as Session) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -50,7 +79,7 @@ function start(): void {
   if (started) return;
   started = true;
   // Read before the client restores (and possibly removes) the stored session.
-  const hadStoredSession = storedSessionExists();
+  const hadStoredSession = readStoredSession() !== null;
   supabase().auth.onAuthStateChange(
     (event: AuthChangeEvent, session: Session | null) => {
       if (session !== null) {
@@ -58,10 +87,15 @@ function start(): void {
         return;
       }
       if (event === 'INITIAL_SESSION') {
-        // A stored session that did not survive the restore has expired.
-        if (current.status === 'restoring') {
-          setState(hadStoredSession ? EXPIRED : SIGNED_OUT);
+        if (current.status !== 'restoring') return;
+        // Renewal failed for lack of network: the session goes on (S17).
+        const kept = hadStoredSession ? sessionKeptOffline() : null;
+        if (kept !== null) {
+          setState({ status: 'signed-in', session: kept });
+          return;
         }
+        // A stored session the server refused to renew has expired.
+        setState(hadStoredSession ? EXPIRED : SIGNED_OUT);
         return;
       }
       if (event === 'SIGNED_OUT') {
@@ -70,6 +104,11 @@ function start(): void {
       }
     },
   );
+  // Back online: try the renewal now instead of waiting for the next tick of
+  // the auto refresh (S17). A renewed session arrives as TOKEN_REFRESHED.
+  window.addEventListener('online', () => {
+    void supabase().auth.getSession();
+  });
 }
 
 function subscribe(listener: () => void): () => void {

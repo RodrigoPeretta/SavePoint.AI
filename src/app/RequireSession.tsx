@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { returnErrorSearch, useSessionState } from '@/data/auth';
-import { Message } from '@/ui/Message';
 import { PageShell } from '@/ui/PageShell';
+import { Loading } from './Loading';
 
 interface GuardProps {
   children: ReactNode;
@@ -12,7 +12,7 @@ interface GuardProps {
 function Restoring(): React.JSX.Element {
   return (
     <PageShell title="SavePoint">
-      <Message>Carregando…</Message>
+      <Loading />
     </PageShell>
   );
 }

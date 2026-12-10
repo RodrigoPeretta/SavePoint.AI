@@ -1,20 +1,69 @@
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
-import { HomePage } from '@/pages/home/HomePage';
-import { LoginPage } from '@/pages/login/LoginPage';
-import { SettingsPage } from '@/pages/settings/SettingsPage';
+import { PageShell } from '@/ui/PageShell';
+import { Loading } from './Loading';
 import { RedirectIfSignedIn, RequireSession } from './RequireSession';
+import { TabsLayout } from './TabsLayout';
+
+// Pages load on demand (S6, TD-F01-01): each one is its own chunk.
+const LoginPage = lazy(async () => {
+  const module = await import('@/pages/login/LoginPage');
+  return { default: module.LoginPage };
+});
+const HomePage = lazy(async () => {
+  const module = await import('@/pages/home/HomePage');
+  return { default: module.HomePage };
+});
+const MyGamesPage = lazy(async () => {
+  const module = await import('@/pages/my-games/MyGamesPage');
+  return { default: module.MyGamesPage };
+});
+const WatchingPage = lazy(async () => {
+  const module = await import('@/pages/watching/WatchingPage');
+  return { default: module.WatchingPage };
+});
+const CompletedPage = lazy(async () => {
+  const module = await import('@/pages/completed/CompletedPage');
+  return { default: module.CompletedPage };
+});
+const AddGamePage = lazy(async () => {
+  const module = await import('@/pages/add-game/AddGamePage');
+  return { default: module.AddGamePage };
+});
+const SettingsPage = lazy(async () => {
+  const module = await import('@/pages/settings/SettingsPage');
+  return { default: module.SettingsPage };
+});
+
+/** A whole screen loaded on demand, with "Carregando…" meanwhile. */
+function Screen({ children }: { children: ReactNode }): React.JSX.Element {
+  return (
+    <Suspense
+      fallback={
+        <PageShell title="SavePoint">
+          <Loading />
+        </PageShell>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
 
 /**
- * Routes of the app (F01 S7): `/entrar` is public; everything else needs a
- * session. An unknown route goes to `/` (and from there to `/entrar` without a
- * session). Bottom navigation and the other tabs arrive in F02.
+ * Routes of the app. `/entrar` is public; everything else needs a session
+ * (F01 S7, F02 S5). The four tabs share the tabs layout (bottom navigation,
+ * "+", settings gear); Configurações and Adicionar jogo are secondary screens
+ * without them. An unknown route (including `/painel`) goes to `/`.
  */
 export const router = createBrowserRouter([
   {
     path: '/entrar',
     element: (
       <RedirectIfSignedIn>
-        <LoginPage />
+        <Screen>
+          <LoginPage />
+        </Screen>
       </RedirectIfSignedIn>
     ),
   },
@@ -22,7 +71,23 @@ export const router = createBrowserRouter([
     path: '/',
     element: (
       <RequireSession>
-        <HomePage />
+        <TabsLayout />
+      </RequireSession>
+    ),
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'meus-jogos', element: <MyGamesPage /> },
+      { path: 'de-olho', element: <WatchingPage /> },
+      { path: 'zerados', element: <CompletedPage /> },
+    ],
+  },
+  {
+    path: '/adicionar',
+    element: (
+      <RequireSession>
+        <Screen>
+          <AddGamePage />
+        </Screen>
       </RequireSession>
     ),
   },
@@ -30,7 +95,9 @@ export const router = createBrowserRouter([
     path: '/configuracoes',
     element: (
       <RequireSession>
-        <SettingsPage />
+        <Screen>
+          <SettingsPage />
+        </Screen>
       </RequireSession>
     ),
   },
