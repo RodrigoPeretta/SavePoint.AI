@@ -2,7 +2,7 @@
 features: [F02]
 status: decided
 date: 2026-12-09
-scope: "Estrutura do app (F02): catálogo de plataformas e seleção da conta; fonte display e ícone da PWA"
+scope: "Estrutura do app (F02): catálogo de plataformas e seleção da conta; fonte display e ícone da PWA; sessão sem conexão"
 supersedes: []
 ---
 
@@ -42,9 +42,26 @@ supersedes: []
 **Reversibility:** easy.
 **ADR candidate:** no.
 
+## TD-03: Sessão mantida sem conexão
+
+**Layer:** frontend
+**Driver:** spec F02 S17 (o token vence sem internet e a sessão continua; renova quando a conexão volta); F01 S13 (sessão recusada pelo servidor = "Sua sessão expirou").
+**Context:** ruling da implementação (712804e), promovido no fechamento da F02. Toda feature que depende da sessão herda este comportamento.
+
+**Options:**
+- **A. Detectar a sessão "mantida offline" pela sessão guardada que sobrevive à falha de restauração**: se `INITIAL_SESSION` chega sem sessão mas a sessão guardada continua no storage (validada com Zod), o app fica logado com ela; um listener de `online` pede renovação. Funciona porque o supabase-js 2.120 remove a sessão guardada só quando o servidor recusa a renovação (`_callRefreshToken` → `_removeSession` → `SIGNED_OUT`), e `SIGNED_OUT` sem clique em Sair vira "expirada". Pros: nenhum estado próprio de sessão; recusa do servidor continua sendo expiração. Cons: depende de um comportamento interno da biblioteca.
+- **B. Guardar a sessão numa cópia própria e decidir offline/expirada por conta própria**: Cons: duplica o estado de sessão do supabase-js e arrisca divergir dele.
+
+**Recommendation:** A, porque cobre S17 e S13 sem duplicar o estado de sessão.
+**Decision:** A. Sessão guardada que sobrevive à falha de rede (decidido pelo usuário no fechamento da F02, 2026-12-10)
+**Trade-offs accepted:** uma mudança no supabase-js nessa regra quebra o comportamento; os testes `src/data/auth.offline.test.tsx` e `src/data/auth.reconnect.test.tsx` acusam a mudança ao atualizar a biblioteca. Uma renovação logo após voltar a conexão pode esperar o próximo tick do auto-refresh (cooldown de falha do supabase-js).
+**Reversibility:** moderate, a lógica fica isolada em `src/data/auth.ts`, mas outras features passam a contar com ela.
+**ADR candidate:** no, detalhe de comportamento da sessão dentro da escolha do Supabase Auth (ADR-0002), sem mudança estrutural.
+
 ## Summary
 
 | ID | Decision | Recommendation | Choice | Reversibility | ADR |
 |----|----------|----------------|--------|---------------|-----|
 | TD-01 | Catálogo de plataformas e seleção da conta | A | A. Catálogo no código + `my_platforms` | easy | no |
 | TD-02 | Fonte display e ícone | A | A. `@fontsource/chakra-petch` + assets-generator | easy | no |
+| TD-03 | Sessão mantida sem conexão | A | A. Sessão guardada que sobrevive à falha de rede | moderate | no |

@@ -1,5 +1,7 @@
 # Human check: F02 Estrutura do app
 
+**Aprovado por Rodrigo Peretta em 2026-12-10.** Achados contestados R-ARCH-01 e R-CODE-02 aceitos como contestados (sem mudança).
+
 **Status:** `verified` · **Branch:** `f02-estrutura-app` · **Contrato:** 28/28 automáticos passam, 5 manuais (eval-report-2026-12-10T02-10-00Z.md) · **Gate:** `npm run check` verde em 755e0de
 
 ## Como abrir

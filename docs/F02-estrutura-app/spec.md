@@ -236,3 +236,16 @@ Geral
 - A faixa de sem internet não bloqueia a tela: o conteúdo continua visível, e as consultas falham com os estados de erro de cada tela.
 - O service worker não entra no servidor de desenvolvimento (`devOptions` desligado): a instalação e a abertura sem internet são conferidas no build de produção e na preview.
 - Uma sessão que o servidor recusa ao renovar continua sendo "expirada", como na F01. Só a falha de rede deixa de contar.
+
+## As built
+
+- Configuração dos ícones em `pwa-assets.config.mjs`, não `.ts`: um `.ts` na raiz fica fora de todo tsconfig e a lint com tipos o rejeita (e2d7811).
+- `@vite-pwa/assets-generator` em ^1 (1.0.4), como pede TD-02, embora a 2.0.0 exista.
+- Páginas carregadas com `React.lazy` + `Suspense` (não a propriedade `lazy` da rota) e grupos de vendor (react, supabase) em `vite.config.ts`: só o lazy deixava um chunk de entrada de 653 kB; o maior agora tem 314 kB (b30eb8f; resolve TD-F01-01).
+- A lista das abas vive em `src/ui/BottomNav.tsx` (`MAIN_TABS`): `BottomNav` não recebe props e `ui` não importa `app` (b30eb8f).
+- `PlatformDot` repete as chaves do catálogo: a regra `ui-imports-ui-and-lib` do dependency-cruiser proíbe `ui` → `domain` (1f444d7; R-ARCH-01 contestado e aceito no human check).
+- Interruptor é um `button` com `role="switch"`, sem Radix; mostra o valor pendente enquanto grava e o guardado no resto, voltando sozinho na falha (94b9142).
+- O upsert de `account_preferences` não envia `user_id`: usa o default `auth.uid()` da coluna (d2e6753).
+- Tipo `Result` compartilhado em `src/domain/result.ts` (0ac89ab).
+- Sessão "mantida offline" (S17): detectada pela sessão guardada que sobrevive à falha de restauração, porque o supabase-js 2.120 só a remove quando o servidor recusa a renovação; um listener de `online` pede renovação (712804e). A recusa do servidor depois de voltar a conexão termina em "expirada", fixado por `src/data/auth.reconnect.test.tsx` (755e0de; R-CODE-02 contestado).
+- E2E-OFFLINE-01 compara a validade do token renovado com o relógio real do runner, não com o relógio da página adiantado (41e92ea).
