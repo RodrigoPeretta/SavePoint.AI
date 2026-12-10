@@ -72,7 +72,7 @@
       "depends_on": [
         "F03"
       ],
-      "status": "verified",
+      "status": "done",
       "lane": "full",
       "lane_reason": "irreversível (excluir jogo apaga dados do usuário); estrutura de dados (cadeados por campo, data de início, histórico de datas); tamanho (9 critérios no PRD)",
       "branch": "f04-detalhe-jogo",
@@ -80,8 +80,8 @@
       "report_path": "docs/F04-detalhe-jogo/eval-report-2026-12-10T21-45-00Z.md",
       "failure_reason": null,
       "started_at": "2026-12-10T14:25:00-03:00",
-      "updated_at": "2026-12-10T15:50:00-03:00",
-      "completed_at": null
+      "updated_at": "2026-12-10T16:00:00-03:00",
+      "completed_at": "2026-12-10T15:56:59-03:00"
     },
     "F05": {
       "name": "Atualizar: dados do IGDB e adiamento",
