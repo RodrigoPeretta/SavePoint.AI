@@ -1,24 +1,127 @@
+import { useState } from 'react';
 import { useSignOut } from '@/data/auth';
 import { useHealth } from '@/data/health';
+import {
+  useMyPlatforms,
+  usePreferences,
+  useSetMyPlatforms,
+  useSetSound,
+} from '@/data/preferences';
+import { PLATFORM_CATALOG, type PlatformKey } from '@/domain/platforms/catalog';
+import { togglePlatform } from '@/domain/platforms/my-platforms';
 import { BackLink } from '@/ui/BackLink';
 import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Message } from '@/ui/Message';
 import { PageShell } from '@/ui/PageShell';
+import { PlatformDot } from '@/ui/PlatformDot';
+import { Toggle } from '@/ui/Toggle';
 
 type HealthQuery = ReturnType<typeof useHealth>;
 
+const SAVE_FAILED = 'Não foi possível salvar. Tente de novo.';
+
 /**
- * Provisional Settings screen (F01 S14): "Sair" and the state of the environment
- * that the F00 home page used to show. F02 adds the other options.
+ * Configurações (S11): Minhas plataformas, Som, Dados (Importar and Exportar
+ * arrive in F14/F15), Conta ("Sair") and Ambiente (F01). Preferences are saved
+ * on every tap, with the switches disabled while saving (S13, S14); a failed
+ * save shows an error and the switch goes back (S15).
  */
 export function SettingsPage(): React.JSX.Element {
   const health = useHealth();
   const signOut = useSignOut();
+  const preferences = usePreferences();
+  const myPlatforms = useMyPlatforms();
+  const setPlatforms = useSetMyPlatforms();
+  const setSound = useSetSound();
+  const [lastRefused, setLastRefused] = useState(false);
+
+  const saving = setPlatforms.isPending || setSound.isPending;
+  const shownPlatforms = setPlatforms.isPending
+    ? setPlatforms.variables
+    : myPlatforms.data;
+  const shownSound = setSound.isPending
+    ? setSound.variables
+    : preferences.data?.soundEnabled;
+
+  const onPlatform = (key: PlatformKey, on: boolean): void => {
+    if (shownPlatforms === undefined) return;
+    const result = togglePlatform(shownPlatforms, key, on);
+    if (!result.ok) {
+      setLastRefused(true);
+      return;
+    }
+    setLastRefused(false);
+    setSound.reset();
+    setPlatforms.mutate(result.value);
+  };
+
+  const onSound = (enabled: boolean): void => {
+    setLastRefused(false);
+    setPlatforms.reset();
+    setSound.mutate(enabled);
+  };
+
+  const retry = (): void => {
+    void preferences.refetch();
+  };
 
   return (
     <PageShell title="Configurações" headerAction={<BackLink />}>
+      <Card title="Minhas plataformas">
+        {shownPlatforms === undefined ? (
+          <PreferencesState failed={preferences.isError} onRetry={retry} />
+        ) : (
+          <>
+            {PLATFORM_CATALOG.map((platform) => (
+              <Toggle
+                key={platform.key}
+                label={platform.name}
+                checked={shownPlatforms.includes(platform.key)}
+                disabled={saving}
+                leading={<PlatformDot platform={platform.key} />}
+                onChange={(on) => {
+                  onPlatform(platform.key, on);
+                }}
+              />
+            ))}
+            {lastRefused ? (
+              <Message tone="error">
+                Mantenha pelo menos uma plataforma.
+              </Message>
+            ) : null}
+            {setPlatforms.isError ? (
+              <Message tone="error">{SAVE_FAILED}</Message>
+            ) : null}
+          </>
+        )}
+      </Card>
+      <Card title="Som">
+        {shownSound === undefined ? (
+          <PreferencesState failed={preferences.isError} onRetry={retry} />
+        ) : (
+          <>
+            <Toggle
+              label="Som"
+              checked={shownSound}
+              disabled={saving}
+              onChange={onSound}
+            />
+            {setSound.isError ? (
+              <Message tone="error">{SAVE_FAILED}</Message>
+            ) : null}
+          </>
+        )}
+      </Card>
+      <Card title="Dados">
+        <Button variant="secondary" disabled>
+          Importar <Badge>Em breve</Badge>
+        </Button>
+        <Button variant="secondary" disabled>
+          Exportar <Badge>Em breve</Badge>
+        </Button>
+      </Card>
       <Card title="Conta">
         {signOut.isError ? (
           <Message tone="error">Não foi possível sair. Tente de novo.</Message>
@@ -37,6 +140,25 @@ export function SettingsPage(): React.JSX.Element {
         <HealthState health={health} />
       </Card>
     </PageShell>
+  );
+}
+
+/** Preferences not available yet: being read, or the read failed. */
+function PreferencesState({
+  failed,
+  onRetry,
+}: {
+  failed: boolean;
+  onRetry: () => void;
+}): React.JSX.Element {
+  if (!failed) return <Message>Buscando suas preferências…</Message>;
+  return (
+    <>
+      <Message tone="error">Não foi possível ler suas preferências.</Message>
+      <Button variant="secondary" onClick={onRetry}>
+        Tentar ler de novo
+      </Button>
+    </>
   );
 }
 
