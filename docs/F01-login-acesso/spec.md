@@ -114,3 +114,14 @@ Testes e nuvem
 - A lista e o hook ficam no schema `private`, para não cair na regra "toda tabela de `public` tem dono" e não serem expostos pela API.
 - Se a Supabase CLI 3.5 não ligar o hook `before_user_created` na pilha local, a fase 1 para e o desenvolvedor pergunta (TD-11, alternativa B), em vez de contornar.
 - A F01 só pode ir para `done` depois que o usuário rodar o roteiro de nuvem e conferir os itens MAN-CLOUD-*.
+
+## As built
+
+- Plano seguido em 5 fases (c86ae30, 2cc5578, d9f835f, eb1c3bb, 56c5c81); nenhum ciclo de correção depois da avaliação e da revisão.
+- 62ef900: as telas usam o componente novo `src/ui/TextLink.tsx` em vez de classes Tailwind cruas (exigência do CLI-REPO-06 no gate completo).
+- O hook `before_user_created` funcionou na pilha local (403 `not_authorized`) e na nuvem, no plano gratuito, como função do schema `private`; TD-11 validada na alternativa A.
+- Ruling: chave de sessão fixa `sb-savepoint-auth-token` (`src/data/supabase.ts`), para detectar "sessão expirada" lendo o armazenamento antes de o cliente restaurar; trocar a chave desloga as sessões existentes uma vez.
+- Ruling: "expirada" = havia sessão guardada e `INITIAL_SESSION` veio vazia, ou `SIGNED_OUT` sem clicar em "Sair"; uma sessão guardada corrompida também mostra a mensagem de expirada.
+- Ruling: a guarda repassa a `/entrar` só `error`, `error_code` e `error_description`; os outros parâmetros da volta do OAuth caem nesse redirecionamento.
+- Dívida: TD-F01-01 (bundle de 660 kB, scheduled F02); TD-F01-02 (`readReturnError` sem teste unitário direto, accepted).
+- Verificação humana: aprovada em 2026-12-09 com MAN-CLOUD-01..04 conferidos na preview; o roteiro `cloud-setup.md` foi corrigido com os tropeços do setup (`db push --remote`, tipo de chave, Redeploy das `VITE_*`, Vercel Toolbar).

@@ -84,6 +84,9 @@ Every shell command that is not on the allow list stops the work for a human app
 - Test user (seed, local only): `dev@savepoint.local` / `savepoint-dev`.
 - Requires Docker running. Ports and local keys live in `.env.local` (generated, not versioned); defaults in `.env.example`. The generated Supabase config is in `.local/supabase/` (use `--workdir .local/supabase` with the Supabase CLI).
 - Run the Supabase CLI only through the env scripts (`npm run env:start`, `npm run env:reset`, `npm run env:status`) or from `.local/supabase` (`--workdir`): from the project root it reads `.env.local`, aborts on any invalid line and treats `SUPABASE_*` values as config overrides (F00: env:start failures and stale ports).
+- Changes under `[auth]` in `supabase/config.toml` (hooks, providers) apply only after `npm run env:stop` then `npm run env:start`; `env:reset` does not restart Auth (F01: sign-up hook not active).
+- Cloud (owner runs it): `npx supabase db push` targets the local stack by default; push to the linked cloud project with `npx supabase db push --remote` (F01: push reported "up to date" and the cloud had no schema).
+- Vercel: `VITE_*` variables are baked in at build time; after creating or changing one, Redeploy the deployment of the right branch (F01: preview built without them failed with a ZodError).
 - Machine-specific settings (ports, paths) live in untracked env files, never in decisions or tracked files.
 
 ## Quality gates

@@ -6,14 +6,14 @@ O repositório é público. **Nenhum e-mail, chave secreta ou id de projeto entr
 
 Marcadores usados no roteiro:
 - `<ref>`: o id do projeto Supabase (aparece na URL do painel e em `https://<ref>.supabase.co`).
-- `<app>`: o domínio de produção na Vercel (ex.: `savepoint.vercel.app`).
+- `<app>`: o domínio de produção na Vercel, como aparece em **Settings > Domains** do projeto (não use um nome inventado: um `*.vercel.app` que não é seu pode ser o projeto de outra pessoa).
 - `<slug>`: o sufixo das URLs de preview da Vercel (o nome da conta ou do time; uma preview tem a forma `https://<projeto>-<hash>-<slug>.vercel.app`).
 - `<seu e-mail>`: o e-mail da conta Google do dono.
 
 ## 1. Projeto Supabase
 
 1. Em https://supabase.com/dashboard, crie um projeto (plano gratuito, região mais próxima). Guarde a senha do banco num gerenciador de senhas.
-2. Em **Project Settings > API**, anote a **Project URL** (`https://<ref>.supabase.co`) e a chave **anon / public**. A chave `service_role` não é usada em lugar nenhum (architecture/TD-13).
+2. Em **Project Settings > API Keys**, anote a **Project URL** (`https://<ref>.supabase.co`) e a chave pública: a **anon / public** (aba *Legacy API Keys*, começa com `eyJ`) ou a **Publishable key** (`sb_publishable_...`). Nunca a `service_role` nem a **Secret key** (`sb_secret_...`): não são usadas em lugar nenhum (architecture/TD-13), e o Supabase recusa chave secreta vinda do navegador com 401 na troca do código do login.
 3. Em **Project Settings > API > Data API**, confira que **Exposed schemas** tem só `public` e `graphql_public`. O schema `private` **não** pode estar na lista (S1).
 
 ## 2. Migrações
@@ -23,8 +23,11 @@ No terminal, na raiz do repositório, com a branch `f01-login-acesso` (ou a de i
 ```sh
 npx supabase login
 npx supabase link --project-ref <ref>
-npx supabase db push
+npx supabase db push --remote
 ```
+
+- `<ref>` é só o id (20 letras), sem `https://` nem `.supabase.co`.
+- Sem `--remote`, o `db push` vai para o banco **local** ("Target: local stack") e responde "Local database is up to date" sem tocar na nuvem.
 
 - `db push` aplica `supabase/migrations/` (saúde, lista de contas autorizadas e `account_preferences`).
 - **Não** use `--include-seed`: o seed cria o usuário de teste `dev@savepoint.local` com senha e só vale para o ambiente local.
@@ -104,7 +107,10 @@ O hook só age na criação da conta: tirar um e-mail da lista impede uma conta 
    | `SUPABASE_ANON_KEY` | chave anon do passo 1 |
 
    **Não** defina `VITE_LOCAL_PASSWORD_LOGIN` (sem ela, a tela de entrada não tem o formulário de senha).
-3. Faça push da branch `f01-login-acesso` e abra o deploy de preview (`PREVIEW_URL`). `https://<preview>/api/health` deve responder `{"app":"ok","db":"ok"}`.
+
+   As `VITE_*` entram no código no build: depois de criar ou mudar qualquer uma, faça **Redeploy** do deploy da branch certa (confira a branch no cartão do Redeploy). Sintomas de variável errada: tela "Unexpected Application Error" com `ZodError` (variável ausente), login indo para um domínio que não é `<ref>.supabase.co` (URL errada), `token?grant_type=pkce` com 401 (chave errada).
+3. Opcional: em **Settings > General > Vercel Toolbar**, desligue a barra nas previews. Ela injeta `vercel.live/.../feedback.js` e fontes que a CSP bloqueia; esses erros no console não são do app.
+4. Faça push da branch `f01-login-acesso` e abra o deploy de preview (`PREVIEW_URL`, a forma fixa é `https://<projeto>-git-f01-login-acesso-<slug>.vercel.app`). A produção sai da branch padrão do GitHub e ainda não tem login. `https://<preview>/api/health` deve responder `{"app":"ok","db":"ok"}`.
 
 ## 10. Conferência (itens MAN-CLOUD)
 

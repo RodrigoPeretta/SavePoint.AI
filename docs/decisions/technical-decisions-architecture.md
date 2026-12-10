@@ -194,6 +194,7 @@ supersedes: []
 **Trade-offs accepted:** a lista é mantida por SQL ou migração, sem tela de administração (fora da v1).
 **Reversibility:** moderate, trocar A por B é mudar a política, sem migrar dados.
 **ADR candidate:** no, mecanismo com validação pendente na F01; não muda a estrutura além de TD-10.
+**Validation (F01, 2026-12-09):** confirmada a alternativa A. O hook "Before User Created" como função Postgres do schema `private` (`private.before_user_created_hook`) foi aceito pelo painel no plano gratuito e barrou contas fora da lista (MAN-CLOUD-02); a alternativa B não é necessária.
 
 ## TD-12: Assincronia
 
