@@ -39,10 +39,10 @@ const FORM = {
 type Form = Parameters<typeof validateGameEdit>[1];
 
 function validate(
-  extra: Record<string, unknown>,
+  extra: Partial<Form>,
   game: ReturnType<typeof makeGame> = GAME,
 ): ReturnType<typeof validateGameEdit> {
-  const form: Form = { ...FORM, ...extra } as Form;
+  const form: Form = { ...FORM, ...extra };
   return validateGameEdit(game, form, MY_PLATFORMS, TODAY);
 }
 

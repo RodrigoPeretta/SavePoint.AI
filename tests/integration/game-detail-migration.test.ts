@@ -99,18 +99,19 @@ describe('tabelas novas seguem a convenção de dono e RLS', () => {
     open.push(db);
     const id = randomUUID();
 
-    const complete = db.asAnon((run) =>
-      run(
-        `select public.complete_game($1::uuid, '2026-11-01'::date, null, null)`,
-        [id],
-      ),
-    );
-    const undo = db.asAnon((run) =>
-      run(`select public.undo_completion($1::uuid)`, [id]),
-    );
+    const complete = (): Promise<unknown> =>
+      db.asAnon((run) =>
+        run(
+          `select public.complete_game($1::uuid, '2026-11-01'::date, null, null)`,
+          [id],
+        ),
+      );
+    const undo = (): Promise<unknown> =>
+      db.asAnon((run) => run(`select public.undo_completion($1::uuid)`, [id]));
 
-    await expect(complete).rejects.toThrow(/permission denied/i);
-    await expect(undo).rejects.toThrow(/permission denied/i);
+    // one after the other: both share one connection
+    await expect(complete()).rejects.toThrow(/permission denied/i);
+    await expect(undo()).rejects.toThrow(/permission denied/i);
   });
 
   it('S14: as funções rodam sob o RLS de quem chama (security invoker)', async () => {

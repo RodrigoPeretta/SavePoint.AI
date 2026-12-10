@@ -512,7 +512,7 @@ test.describe('Adicionar jogo: cadastrar sem IGDB', () => {
     await save(page).click();
 
     await expect(page).toHaveURL(gameUrl());
-    await expect(page.getByText('T3 2027')).toBeVisible();
+    await expect(page.getByText('T3 2027').first()).toBeVisible();
     const rows = await readGames(account);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
@@ -750,7 +750,7 @@ test.describe('Detalhe provisório do jogo', () => {
     await expect(page.getByText('Assinatura · Game Pass')).toBeVisible();
     await expect(page.getByText('Na fila')).toBeVisible();
     await expect(page.getByText('Roguelike')).toBeVisible();
-    await expect(page.getByText('mai/2027')).toBeVisible();
+    await expect(page.getByText('mai/2027').first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Voltar' })).toBeVisible();
   });
 
