@@ -1,0 +1,50 @@
+---
+features: [F02]
+status: decided
+date: 2026-12-09
+scope: "Estrutura do app (F02): catálogo de plataformas e seleção da conta; fonte display e ícone da PWA"
+supersedes: []
+---
+
+# Technical decisions: Estrutura do app
+
+## TD-01: Catálogo de plataformas no código e seleção guardada na conta
+
+**Layer:** cross-layer
+**Driver:** PRD F02 (Minhas plataformas, padrão Switch, Switch 2, PS5, PC, 3DS; cor por plataforma), F03 (escolha de plataforma só entre Minhas plataformas; busca no IGDB com filtro de plataforma); architecture/TD-07 (escolhas do usuário como dados da conta, "combinados com dados de referência").
+**Context:** architecture/TD-07 deixou para a spec da F02 como a lista padrão chega a cada conta. A F03 precisa do id de plataforma do IGDB e as telas precisam de uma cor por plataforma.
+
+**Options:**
+- **A. Catálogo fixo no código (`src/domain/platforms/`: chave estável, nome; cor por chave no tema; id do IGDB acrescentado na F03) e, na conta, só a seleção: `account_preferences.my_platforms text[]`, nulo = nunca escolheu, vale o padrão do domínio**: Pros: nada a semear por conta; a regra do padrão fica no domínio, testável; cor e id do IGDB ficam junto da plataforma; jogos guardam a chave, então remover da seleção não toca neles. Cons: plataforma nova exige mudar o código; o usuário não cria plataformas.
+- **B. Tabela `account_platforms` com uma linha por plataforma da conta, semeada no primeiro acesso**: Pros: o usuário poderia criar plataformas. Cons: semeadura por conta, cor e id do IGDB para plataformas livres, mais casos na F03.
+- **C. Catálogo de referência numa tabela sem dono**: Cons: foge da convenção "toda tabela de `public` tem dono" (login-acesso/TD-01) ou exige schema à parte lido pelo app.
+
+**Recommendation:** A, porque cobre o PRD sem semeadura e deixa a cor e o mapeamento do IGDB num lugar só.
+**Decision:** A. Catálogo fixo no código + seleção em `account_preferences.my_platforms` (decidido pelo usuário em 2026-12-09)
+**Trade-offs accepted:** sem plataformas criadas pelo usuário na v1; acrescentar uma plataforma é uma mudança de código. Chaves desconhecidas guardadas (plataforma retirada do catálogo) são ignoradas na leitura.
+**Reversibility:** easy, migrar a seleção para uma tabela própria é uma migração pequena.
+**ADR candidate:** no, detalha architecture/TD-07 sem escolha estrutural nova.
+
+## TD-02: Fonte display e ícone da PWA
+
+**Layer:** frontend
+**Driver:** PRD F02 (fonte display nos títulos, "cara de menu de console"; PWA instalável com nome e ícone SavePoint); CSP do `vercel.json` (`font-src 'self'`).
+**Context:** project-base/TD-09 deixou a identidade visual para a F02. A CSP impede fontes de CDN.
+
+**Options:**
+- **A. Chakra Petch servida pelo app via `@fontsource/chakra-petch` (só os pesos usados); fonte do sistema no corpo; ícone provisório em SVG com os PNGs gerados por `@vite-pwa/assets-generator`, gerados por script e versionados em `public/`**: Pros: sem dependência de CDN, compatível com a CSP; trocar o ícone é trocar o SVG e rodar o script. Cons: duas dependências de desenvolvimento/fonte a mais.
+- **B. Fontes e PNGs copiados à mão para `public/`**: Cons: sem versão nem licença rastreadas; regerar o ícone é trabalho manual.
+
+**Recommendation:** A. Fonte e gerador escolhidos pelo usuário em 2026-12-09 (Chakra Petch; ícone provisório gerado).
+**Decision:** A. `@fontsource/chakra-petch` + `@vite-pwa/assets-generator`
+**Libraries:** @fontsource/chakra-petch@^5, @vite-pwa/assets-generator@^1, vite-plugin-pwa@^2.0 (architecture/TD-03)
+**Trade-offs accepted:** o ícone é provisório; a arte final pode substituir o SVG depois.
+**Reversibility:** easy.
+**ADR candidate:** no.
+
+## Summary
+
+| ID | Decision | Recommendation | Choice | Reversibility | ADR |
+|----|----------|----------------|--------|---------------|-----|
+| TD-01 | Catálogo de plataformas e seleção da conta | A | A. Catálogo no código + `my_platforms` | easy | no |
+| TD-02 | Fonte display e ícone | A | A. `@fontsource/chakra-petch` + assets-generator | easy | no |
