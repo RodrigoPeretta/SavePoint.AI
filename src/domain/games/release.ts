@@ -1,3 +1,4 @@
+import { MONTH_ABBREVIATIONS } from '../dates';
 import type { Result } from '../result';
 
 /**
@@ -14,21 +15,6 @@ export interface Release {
 export type ReleaseRefusal = 'release-invalid';
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-const MONTHS_PT = [
-  'jan',
-  'fev',
-  'mar',
-  'abr',
-  'mai',
-  'jun',
-  'jul',
-  'ago',
-  'set',
-  'out',
-  'nov',
-  'dez',
-] as const;
 
 interface DateParts {
   readonly year: number;
@@ -108,7 +94,7 @@ export function formatRelease(release: Readonly<Release>): string {
     case 'day':
       return `${String(date.day).padStart(2, '0')}/${String(date.month).padStart(2, '0')}/${year}`;
     case 'month':
-      return `${MONTHS_PT[date.month - 1] ?? ''}/${year}`;
+      return `${MONTH_ABBREVIATIONS[date.month - 1] ?? ''}/${year}`;
     case 'quarter':
       return `T${String(Math.floor((date.month - 1) / 3) + 1)} ${year}`;
     case 'year':
