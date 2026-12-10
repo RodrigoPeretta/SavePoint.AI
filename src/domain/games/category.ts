@@ -8,7 +8,7 @@ export function suggestCategory(
   return genreKeysFromIgdb(igdbGenreIds)[0] ?? null;
 }
 
-export const CATEGORY_NAME_MAX = 40;
+const CATEGORY_NAME_MAX = 40;
 
 /** The key two category names are compared by (R12): same as a normalized title. */
 export function categoryNameKey(name: string): string {
@@ -20,7 +20,7 @@ export interface AccountCategoryRef {
   readonly name: string;
 }
 
-export type ExistingCategory =
+type ExistingCategory =
   | { readonly kind: 'genre'; readonly key: GenreKey }
   | { readonly kind: 'account'; readonly id: string };
 

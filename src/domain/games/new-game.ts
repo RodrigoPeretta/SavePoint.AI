@@ -75,8 +75,8 @@ export type NewGameRefusal =
   | 'service-name-required'
   | 'watch-year-out-of-range';
 
-export const TITLE_MAX = 200;
-export const SERVICE_NAME_MAX = 40;
+const TITLE_MAX = 200;
+const SERVICE_NAME_MAX = 40;
 export const WATCH_YEAR_MIN = 2000;
 /** How many years after the current one the watch-list year may be. */
 export const WATCH_YEAR_AHEAD = 10;

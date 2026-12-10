@@ -1,0 +1,53 @@
+import * as RadixDialog from '@radix-ui/react-dialog';
+import type { ReactNode, RefObject } from 'react';
+
+interface DialogProps {
+  open: boolean;
+  /** Called with `false` on Esc, on a click outside, or by the page. */
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: ReactNode;
+  /** The actions (buttons) of the dialog. */
+  children: ReactNode;
+  /** Element to focus when the dialog closes (by default, the one focused before). */
+  returnFocusTo?: RefObject<HTMLElement | null>;
+}
+
+/**
+ * Modal dialog over the Radix primitive (S20): focus trapped inside, Esc and a
+ * click outside close it, focus goes back when it closes. Pages never import
+ * Radix directly.
+ */
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  returnFocusTo,
+}: DialogProps): React.JSX.Element {
+  return (
+    <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
+      <RadixDialog.Portal>
+        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-bg/80" />
+        <RadixDialog.Content
+          onCloseAutoFocus={(event) => {
+            const target = returnFocusTo?.current;
+            if (target === null || target === undefined) return;
+            event.preventDefault();
+            target.focus();
+          }}
+          className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-border bg-surface-raised p-5 shadow-card focus-visible:outline-none"
+        >
+          <RadixDialog.Title className="font-display text-xl font-semibold text-text">
+            {title}
+          </RadixDialog.Title>
+          <RadixDialog.Description className="text-sm text-text">
+            {description}
+          </RadixDialog.Description>
+          <div className="flex flex-col gap-2">{children}</div>
+        </RadixDialog.Content>
+      </RadixDialog.Portal>
+    </RadixDialog.Root>
+  );
+}

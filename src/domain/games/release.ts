@@ -121,3 +121,68 @@ export function quarterStart(year: number, quarter: number): string {
   const month = String((quarter - 1) * 3 + 1).padStart(2, '0');
   return `${String(year)}-${month}-01`;
 }
+
+export const RELEASE_YEAR_MIN = 1970;
+/** How many years after the current one a typed release year may be (S10). */
+export const RELEASE_YEAR_AHEAD = 10;
+
+/** What the manual form holds for the release (S10), as typed. */
+export interface ReleaseFields {
+  /** `YYYY-MM-DD` of a date input (precision day). */
+  readonly date: string;
+  /** Month 1 to 12 (precision month). */
+  readonly month: string;
+  /** Quarter 1 to 4 (precision quarter). */
+  readonly quarter: string;
+  /** Four-digit year (precisions month, quarter and year). */
+  readonly year: string;
+}
+
+export type ReleaseFieldsRefusal =
+  'release-required' | 'release-year-out-of-range';
+
+function typedYear(text: string): number | null {
+  return /^\d{4}$/.test(text.trim()) ? Number(text.trim()) : null;
+}
+
+/**
+ * S10: the release typed on the manual form. A missing kind or an incomplete
+ * value is `release-required`; a year outside 1970 to the current year + 10 is
+ * `release-year-out-of-range`.
+ */
+export function releaseFromFields(
+  precision: ReleasePrecision | null,
+  fields: Readonly<ReleaseFields>,
+  today: string,
+): Result<Release, ReleaseFieldsRefusal> {
+  if (precision === null) return { ok: false, reason: 'release-required' };
+  if (precision === 'tbd')
+    return { ok: true, value: { precision, date: null } };
+  const year =
+    precision === 'day'
+      ? typedYear(fields.date.slice(0, 4))
+      : typedYear(fields.year);
+  if (year === null) return { ok: false, reason: 'release-required' };
+  const max = Number(today.slice(0, 4)) + RELEASE_YEAR_AHEAD;
+  if (year < RELEASE_YEAR_MIN || year > max) {
+    return { ok: false, reason: 'release-year-out-of-range' };
+  }
+  let date: string | null = null;
+  if (precision === 'day') date = fields.date;
+  if (precision === 'year') date = `${String(year)}-01-01`;
+  if (precision === 'month') {
+    const month = Number(fields.month);
+    if (Number.isInteger(month) && month >= 1 && month <= 12) {
+      date = `${String(year)}-${String(month).padStart(2, '0')}-01`;
+    }
+  }
+  if (precision === 'quarter') {
+    const quarter = Number(fields.quarter);
+    if (Number.isInteger(quarter) && quarter >= 1 && quarter <= 4) {
+      date = quarterStart(year, quarter);
+    }
+  }
+  if (date === null) return { ok: false, reason: 'release-required' };
+  const valid = validateRelease({ precision, date });
+  return valid.ok ? valid : { ok: false, reason: 'release-required' };
+}

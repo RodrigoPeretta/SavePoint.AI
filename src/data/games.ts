@@ -110,18 +110,18 @@ async function fetchGames(): Promise<Game[]> {
   return z.array(rowSchema).parse(data).map(toGame);
 }
 
-/** The account's whole game collection, newest first (architecture/TD-15). */
-export function useGames(): UseQueryResult<Game[]> {
-  return useQuery({ queryKey: GAMES_KEY, queryFn: fetchGames });
+/**
+ * The account's whole game collection, newest first (architecture/TD-15),
+ * through `select`. Exported as `useGames()` by the first list screen (F07 to
+ * F09); until then only `useGame` reads it (knip refuses unused exports).
+ */
+function useGames<T>(select: (games: Game[]) => T): UseQueryResult<T> {
+  return useQuery({ queryKey: GAMES_KEY, queryFn: fetchGames, select });
 }
 
 /** One game of the collection, or `null` when the account has no game with that id. */
 export function useGame(id: string): UseQueryResult<Game | null> {
-  return useQuery({
-    queryKey: GAMES_KEY,
-    queryFn: fetchGames,
-    select: (games) => games.find((game) => game.id === id) ?? null,
-  });
+  return useGames((games) => games.find((game) => game.id === id) ?? null);
 }
 
 export interface AddGameRequest {
