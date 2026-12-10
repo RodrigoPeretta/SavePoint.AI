@@ -6,25 +6,37 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { z } from 'zod';
+import type { BacklogPatch } from '@/domain/games/backlog';
+import type { CompletionInput } from '@/domain/games/completion';
 import { findDuplicate } from '@/domain/games/duplicate';
+import type { GameEdit } from '@/domain/games/edit-game';
+import type { Completion, GameState } from '@/domain/games/game';
 import type { GenreKey } from '@/domain/games/genres';
-import type {
-  BacklogStatus,
-  NewGame,
-  Ownership,
-  SubscriptionService,
-} from '@/domain/games/new-game';
+import type { IgdbLinkPatch } from '@/domain/games/link-igdb';
+import { unlock, type LockableField } from '@/domain/games/locks';
+import type { NewGame } from '@/domain/games/new-game';
+import type { OwnershipPatch } from '@/domain/games/ownership';
 import type { Release } from '@/domain/games/release';
 import type { PlatformKey } from '@/domain/platforms/catalog';
 import type { Database } from './database.types';
 import { supabase } from './supabase';
 
 /**
- * Games of the signed-in account (`games`, RLS: only its own). The whole
- * collection is read in one query and every screen derives from it
- * (architecture/TD-15); every write goes through a mutation hook here that
- * invalidates the collection.
+ * Games of the signed-in account (`games`, RLS: only its own), with their
+ * completions embedded (detalhe-jogo/TD-03). The whole collection is read in
+ * one query and every screen derives from it (architecture/TD-15); every write
+ * goes through a mutation hook here that invalidates the collection, which
+ * also refreshes the release history of every game (its key starts with
+ * `['games']`).
  */
+
+const completionRowSchema = z.object({
+  id: z.string(),
+  completed_month: z.string(),
+  rating: z.number().nullable(),
+  comment: z.string().nullable(),
+  created_at: z.string(),
+});
 
 const rowSchema = z.object({
   id: z.string(),
@@ -39,6 +51,7 @@ const rowSchema = z.object({
     .enum(['PS_PLUS', 'GAME_PASS', 'NSO', 'OUTRO'])
     .nullable(),
   subscription_service_name: z.string().nullable(),
+  subscription_ends_on: z.string().nullable(),
   watch_year: z.number().nullable(),
   purchase_planned: z.boolean().nullable(),
   purchased_on: z.string().nullable(),
@@ -48,30 +61,25 @@ const rowSchema = z.object({
   backlog_added_at: z.string().nullable(),
   category_genre: z.string().nullable(),
   account_category_id: z.string().nullable(),
+  locked_fields: z.array(z.enum(['release', 'cover', 'category'])),
+  started_on: z.string().nullable(),
+  abandoned_month: z.string().nullable(),
+  pre_completion_status: z
+    .enum(['FORA', 'NA_FILA', 'JOGANDO', 'ABANDONADO'])
+    .nullable(),
+  game_completions: z.array(completionRowSchema),
   created_at: z.string(),
 });
 
 type GameRow = z.infer<typeof rowSchema>;
 
-export interface Game {
-  readonly id: string;
-  readonly title: string;
-  /** Catalog key; kept as stored even if the catalog no longer has it. */
-  readonly platform: string;
-  readonly igdbId: number | null;
-  readonly coverUrl: string | null;
-  readonly release: Release;
-  readonly ownership: Ownership;
-  readonly subscriptionService: SubscriptionService | null;
-  readonly subscriptionServiceName: string | null;
-  readonly watchYear: number | null;
-  readonly purchasePlanned: boolean | null;
-  readonly purchasedOn: string | null;
-  readonly backlogStatus: BacklogStatus | null;
-  readonly backlogAddedAt: string | null;
-  readonly categoryGenre: string | null;
-  readonly accountCategoryId: string | null;
-  readonly createdAt: string;
+/** A game of the collection (the domain's `GameState`, spec 4.3). */
+export type Game = GameState;
+
+/** Newest first; two completions of the same instant by id, newest id first. */
+function newestFirst(a: Completion, b: Completion): number {
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
+  return a.id < b.id ? 1 : -1;
 }
 
 function toGame(row: GameRow): Game {
@@ -85,6 +93,7 @@ function toGame(row: GameRow): Game {
     ownership: row.ownership,
     subscriptionService: row.subscription_service,
     subscriptionServiceName: row.subscription_service_name,
+    subscriptionEndsOn: row.subscription_ends_on,
     watchYear: row.watch_year,
     purchasePlanned: row.purchase_planned,
     purchasedOn: row.purchased_on,
@@ -92,12 +101,25 @@ function toGame(row: GameRow): Game {
     backlogAddedAt: row.backlog_added_at,
     categoryGenre: row.category_genre,
     accountCategoryId: row.account_category_id,
+    lockedFields: row.locked_fields,
+    startedOn: row.started_on,
+    abandonedMonth: row.abandoned_month,
+    preCompletionStatus: row.pre_completion_status,
+    completions: row.game_completions
+      .map((completion) => ({
+        id: completion.id,
+        completedMonth: completion.completed_month,
+        rating: completion.rating,
+        comment: completion.comment,
+        createdAt: completion.created_at,
+      }))
+      .toSorted(newestFirst),
     createdAt: row.created_at,
   };
 }
 
 const COLUMNS =
-  'id, title, platform, igdb_id, cover_url, release_precision, release_date, ownership, subscription_service, subscription_service_name, watch_year, purchase_planned, purchased_on, backlog_status, backlog_added_at, category_genre, account_category_id, created_at';
+  'id, title, platform, igdb_id, cover_url, release_precision, release_date, ownership, subscription_service, subscription_service_name, subscription_ends_on, watch_year, purchase_planned, purchased_on, backlog_status, backlog_added_at, category_genre, account_category_id, locked_fields, started_on, abandoned_month, pre_completion_status, game_completions(id, completed_month, rating, comment, created_at), created_at';
 
 const GAMES_KEY = ['games'] as const;
 
@@ -175,6 +197,7 @@ async function findSavedDuplicate(
 }
 
 type GameInsert = Database['public']['Tables']['games']['Insert'];
+type GameUpdate = Database['public']['Tables']['games']['Update'];
 
 function toInsert(game: NewGame, now: string): GameInsert {
   return {
@@ -227,5 +250,197 @@ export function useAddGame(): UseMutationResult<
         await queryClient.invalidateQueries({ queryKey: GAMES_KEY });
       }
     },
+  });
+}
+
+/** Any set of game fields a detail write changes (camelCase, as the domain returns them). */
+type GameFields = Partial<{
+  title: string;
+  platform: string;
+  igdbId: number;
+  coverUrl: string | null;
+  release: Release;
+  categoryGenre: string | null;
+  accountCategoryId: string | null;
+  lockedFields: readonly LockableField[];
+  startedOn: string | null;
+  abandonedMonth: string | null;
+  preCompletionStatus: GameState['preCompletionStatus'];
+  backlogStatus: GameState['backlogStatus'];
+  backlogAddedAt: string | null;
+  ownership: GameState['ownership'];
+  watchYear: number | null;
+  purchasePlanned: boolean | null;
+  purchasedOn: string | null;
+  subscriptionService: GameState['subscriptionService'];
+  subscriptionServiceName: string | null;
+  subscriptionEndsOn: string | null;
+}>;
+
+const COLUMN_OF = {
+  title: 'title',
+  platform: 'platform',
+  igdbId: 'igdb_id',
+  coverUrl: 'cover_url',
+  categoryGenre: 'category_genre',
+  accountCategoryId: 'account_category_id',
+  startedOn: 'started_on',
+  abandonedMonth: 'abandoned_month',
+  preCompletionStatus: 'pre_completion_status',
+  backlogStatus: 'backlog_status',
+  backlogAddedAt: 'backlog_added_at',
+  ownership: 'ownership',
+  watchYear: 'watch_year',
+  purchasePlanned: 'purchase_planned',
+  purchasedOn: 'purchased_on',
+  subscriptionService: 'subscription_service',
+  subscriptionServiceName: 'subscription_service_name',
+  subscriptionEndsOn: 'subscription_ends_on',
+} as const satisfies Record<
+  Exclude<keyof GameFields, 'release' | 'lockedFields'>,
+  keyof GameUpdate
+>;
+
+/** The `games` columns of a set of fields; fields absent from it stay as they are. */
+function toUpdate(fields: Readonly<GameFields>): GameUpdate {
+  const update: Record<string, unknown> = {};
+  for (const [key, column] of Object.entries(COLUMN_OF)) {
+    const value: unknown = fields[key as keyof typeof COLUMN_OF];
+    if (value !== undefined) update[column] = value;
+  }
+  if (fields.release !== undefined) {
+    update.release_precision = fields.release.precision;
+    update.release_date = fields.release.date;
+  }
+  if (fields.lockedFields !== undefined) {
+    update.locked_fields = [...fields.lockedFields];
+  }
+  return { ...update, updated_at: new Date().toISOString() };
+}
+
+async function updateGame(id: string, fields: GameFields): Promise<void> {
+  const { error } = await supabase()
+    .from('games')
+    .update(toUpdate(fields))
+    .eq('id', id);
+  if (error !== null) throw error;
+}
+
+/** A mutation that writes and then refreshes the collection (and the release histories). */
+function useGamesMutation<V>(
+  write: (variables: V) => Promise<void>,
+): UseMutationResult<void, Error, V> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: write,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: GAMES_KEY });
+    },
+  });
+}
+
+/** S4: saves the "Editar" form as validated by the domain (locks included, R17). */
+export function useUpdateGame(): UseMutationResult<
+  void,
+  Error,
+  { readonly id: string; readonly edit: GameEdit }
+> {
+  return useGamesMutation(async ({ id, edit }) => updateGame(id, edit));
+}
+
+/** S6, R17: removes the lock of one field; the value stays. */
+export function useUnlockField(): UseMutationResult<
+  void,
+  Error,
+  { readonly game: Game; readonly field: LockableField }
+> {
+  return useGamesMutation(async ({ game, field }) =>
+    updateGame(game.id, { lockedFields: unlock(game.lockedFields, field) }),
+  );
+}
+
+/** S7, R18: links the game to an IGDB result. */
+export function useLinkIgdb(): UseMutationResult<
+  void,
+  Error,
+  { readonly id: string; readonly patch: IgdbLinkPatch }
+> {
+  return useGamesMutation(async ({ id, patch }) => updateGame(id, patch));
+}
+
+/** S8, R23: writes the new ownership. */
+export function useChangeOwnership(): UseMutationResult<
+  void,
+  Error,
+  { readonly id: string; readonly patch: OwnershipPatch }
+> {
+  return useGamesMutation(async ({ id, patch }) => updateGame(id, patch));
+}
+
+/** S9, R19, R22: writes a backlog action other than Zerei and Desfazer Zerei. */
+export function useBacklogAction(): UseMutationResult<
+  void,
+  Error,
+  { readonly id: string; readonly patch: BacklogPatch }
+> {
+  return useGamesMutation(async ({ id, patch }) => updateGame(id, patch));
+}
+
+type CompleteArgs = Database['public']['Functions']['complete_game']['Args'];
+
+/** R20: Zerei through `complete_game` (completion and status together, TD-03). */
+export function useCompleteGame(): UseMutationResult<
+  void,
+  Error,
+  { readonly id: string; readonly completion: CompletionInput }
+> {
+  return useGamesMutation(async ({ id, completion }) => {
+    // The generated types mark the arguments as non-null, but the function
+    // takes null for "no rating" and "no comment" (R20).
+    const args = {
+      p_game_id: id,
+      p_month: completion.month,
+      p_rating: completion.rating,
+      p_comment: completion.comment,
+    } as unknown as CompleteArgs;
+    const { error } = await supabase().rpc('complete_game', args);
+    if (error !== null) throw error;
+  });
+}
+
+/** R21: Desfazer Zerei through `undo_completion`. */
+export function useUndoCompletion(): UseMutationResult<void, Error, string> {
+  return useGamesMutation(async (id) => {
+    const { error } = await supabase().rpc('undo_completion', {
+      p_game_id: id,
+    });
+    if (error !== null) throw error;
+  });
+}
+
+/** S2: saves the edit of one completion (same rules as Zerei, R20). */
+export function useUpdateCompletion(): UseMutationResult<
+  void,
+  Error,
+  { readonly id: string; readonly completion: CompletionInput }
+> {
+  return useGamesMutation(async ({ id, completion }) => {
+    const { error } = await supabase()
+      .from('game_completions')
+      .update({
+        completed_month: completion.month,
+        rating: completion.rating,
+        comment: completion.comment,
+      })
+      .eq('id', id);
+    if (error !== null) throw error;
+  });
+}
+
+/** R24: deletes the game; the database takes its history and completions with it. */
+export function useDeleteGame(): UseMutationResult<void, Error, string> {
+  return useGamesMutation(async (id) => {
+    const { error } = await supabase().from('games').delete().eq('id', id);
+    if (error !== null) throw error;
   });
 }
