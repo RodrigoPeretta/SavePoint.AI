@@ -5,8 +5,8 @@
 |---|---|
 | **Now** | Step 8 done: verified, waiting for the human check |
 | **Branch** | f04-detalhe-jogo (from develop @ e631830) · lane: full |
-| **Cycle** | 1 of 3 · lane: full (9 files, 189 lines) |
-| **Contract** | 45/45 automated pass + 1 manual (full run at 5a0ccfb) |
+| **Cycle** | 2 of 3 · lane: full (migration) |
+| **Contract** | 45/45 automated pass + 1 manual (full run at f143293) |
 | **Review** | blocking 0 · fix-now 0 (3 fixed in cycle 1) · debt 0 · 1 disputed half (R-CODE-03) |
 | **Started** | 2026-12-10 · active 0m · waiting for human 0m |
 <!-- /STATUS PANEL -->
@@ -25,6 +25,9 @@
 | 6 Sync | orchestrator | develop has no new commits; nothing to merge | 0m | - |
 | 7 Confirm | orchestrator | no product change since the clean full run at 5a0ccfb | 0m | - |
 | 8 Debt + human check | orchestrator | TD-F04-01, TD-F04-02 in docs/tech-debt.md; health 200; human-check-20261210-2130.md | 3m | - |
+| Human check | owner | H-01: one-line `delete` with `destructive-approved` marker instead of the split line; "siga" | - | - |
+| 5 Fix 2 | fixer (`Fixer F04 cycle 2 — H-01`) | f143293: new forward migration redefining undo_completion (identical body, one-line delete, marker); SVC-HIST-02 setup excludes F04 and later migrations (assertions unchanged); full gate + db:check-migrations green | 4m | 57k |
+| 5 Re-verify 2 | evaluator scope=full + general + security fix-diff | contract clean 45/45 + MAN; both reviews clean | 6m | 108k |
 
 ## Log
 - preflight: on f04-detalhe-jogo, spec/plan/contract at 33401dc; lock created
