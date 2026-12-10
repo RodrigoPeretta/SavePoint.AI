@@ -24,14 +24,14 @@
       "depends_on": [
         "F00"
       ],
-      "status": "verified",
+      "status": "done",
       "branch": "f01-login-acesso",
       "cycles": 0,
       "report_path": "docs/F01-login-acesso/eval-report-2026-12-09T20-30-00Z.md",
       "failure_reason": null,
       "started_at": "2026-12-09T20:00:00.000Z",
-      "updated_at": "2026-12-09T20:31:00.000Z",
-      "completed_at": null
+      "updated_at": "2026-12-10T01:50:00.000Z",
+      "completed_at": "2026-12-10T01:50:00.000Z"
     },
     "F02": {
       "name": "Estrutura do app",
