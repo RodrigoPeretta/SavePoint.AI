@@ -15,7 +15,7 @@ export type Health = z.infer<typeof healthSchema>;
  */
 async function fetchHealth(signal: AbortSignal): Promise<Health> {
   try {
-    return healthSchema.parse(await apiGet('health', signal));
+    return healthSchema.parse(await apiGet('health', { signal }));
   } catch (error) {
     if (error instanceof ApiError && error.status === 503) {
       return healthSchema.parse(error.body);
