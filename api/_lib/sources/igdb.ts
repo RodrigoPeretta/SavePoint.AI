@@ -123,8 +123,16 @@ async function twitchToken(
   }
 }
 
+/**
+ * Makes the search text safe inside an Apicalypse string literal: each run of
+ * control characters (newlines, tabs, NUL...) becomes one space, then `\` and
+ * `"` are escaped (review R-SEC-01).
+ */
 function escapeQuery(text: string): string {
-  return text.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return text
+    .replace(/\p{Cc}+/gu, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"');
 }
 
 function queryBody(text: string, platform: PlatformKey | null): string {
