@@ -1,5 +1,6 @@
 import { useSignOut } from '@/data/auth';
 import { useHealth } from '@/data/health';
+import { BackLink } from '@/ui/BackLink';
 import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -17,7 +18,7 @@ export function SettingsPage(): React.JSX.Element {
   const signOut = useSignOut();
 
   return (
-    <PageShell title="Configurações">
+    <PageShell title="Configurações" headerAction={<BackLink />}>
       <Card title="Conta">
         {signOut.isError ? (
           <Message tone="error">Não foi possível sair. Tente de novo.</Message>

@@ -3,29 +3,28 @@ import type { ReactNode } from 'react';
 interface PageShellProps {
   title: string;
   children: ReactNode;
-  /** Slot for the bottom navigation that arrives in F02. */
-  bottomNav?: ReactNode;
+  /** Action at the right of the title: the settings gear or "Voltar". */
+  headerAction?: ReactNode;
 }
 
-/** Page frame: header with the title, content area and room for the bottom navigation. */
+/**
+ * Page frame: header with the title (and an optional action) and the content
+ * area. The bottom navigation belongs to the tabs layout route, not here.
+ */
 export function PageShell({
   title,
   children,
-  bottomNav,
+  headerAction,
 }: PageShellProps): React.JSX.Element {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col">
-      <header className="px-4 pt-6 pb-4">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-text">
+      <header className="flex items-center justify-between gap-4 px-4 pt-6 pb-4">
+        <h1 className="min-w-0 font-display text-3xl font-bold tracking-tight text-text">
           {title}
         </h1>
+        {headerAction}
       </header>
       <main className="flex flex-1 flex-col gap-4 px-4 pb-6">{children}</main>
-      {bottomNav === undefined ? null : (
-        <nav className="sticky bottom-0 border-t border-border bg-surface">
-          {bottomNav}
-        </nav>
-      )}
     </div>
   );
 }

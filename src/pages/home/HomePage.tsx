@@ -1,19 +1,15 @@
-import { Card } from '@/ui/Card';
-import { Message } from '@/ui/Message';
-import { PageShell } from '@/ui/PageShell';
-import { TextLink } from '@/ui/TextLink';
+import { EmptyState } from '@/ui/EmptyState';
 
 /**
- * Provisional Backlog screen (F01 S11): where the app opens after the login.
- * F02 replaces it with the real navigation and F03 onwards fill the list.
+ * Backlog tab (`/`): where the app opens after the login. The title, the
+ * settings gear, the bottom navigation and the "+" belong to the tabs layout.
+ * Empty in F02 (there is no games table yet); F07 fills the list.
  */
 export function HomePage(): React.JSX.Element {
   return (
-    <PageShell title="Backlog">
-      <Card>
-        <Message>Nenhum jogo ainda.</Message>
-      </Card>
-      <TextLink to="/configuracoes">Configurações</TextLink>
-    </PageShell>
+    <EmptyState
+      title="Nenhum jogo ainda."
+      hint="Toque em + e escolha Backlog para colocar um jogo na fila."
+    />
   );
 }
