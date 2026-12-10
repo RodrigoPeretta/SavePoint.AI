@@ -20,6 +20,7 @@ supersedes: []
 
 **Recommendation:** A, porque é o único caminho em que nenhuma gravação de data escapa do histórico.
 **Decision:** A. Trigger no banco (decidido pelo usuário em 2026-12-10)
+**ADR:** ADR-0008 (docs/adrs/ADR-0008-historico-de-datas-por-trigger.md)
 **Trade-offs accepted:** R13 é aplicada pelo banco; o domínio só formata e ordena as entradas. Jogos já cadastrados recebem, na migração, uma entrada com o instante do cadastro. O guideline ("caminho definido na spec da F05") passa a apontar para esta TD (`/guideline update`).
 **Reversibility:** moderate, trocar o trigger por outro caminho exige reescrever as gravações de F04 e F05.
 **ADR candidate:** yes. Resolve o ponto que architecture/TD-02 deixou aberto, põe uma regra numerada no banco e vai ser perguntado ("por que trigger?").
@@ -52,6 +53,7 @@ supersedes: []
 
 **Recommendation:** A.
 **Decision:** A. Tabela `game_completions` + funções atômicas (modelo decidido pelo usuário em 2026-12-10; funções SQL escolhidas na spec pela atomicidade)
+**ADR:** ADR-0009 (docs/adrs/ADR-0009-zeradas-como-registros-com-funcoes-sql.md)
 **Trade-offs accepted:** as validações de R20 e R21 ficam no domínio (mensagens) e no banco (`check` e as funções); "mês não pode ser futuro" só no app, porque depende do fuso do aparelho (architecture/TD-08). F10 e F11 contam linhas de `game_completions`, não jogos com status `ZERADO`.
 **Reversibility:** moderate, mudar a forma exige migrar as zeradas.
 **ADR candidate:** yes. Muda o que "zerado" significa para F10, F11, F14 e F15 e cria o primeiro caminho de gravação por função SQL.

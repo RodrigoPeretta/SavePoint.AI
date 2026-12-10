@@ -178,3 +178,17 @@ Depois de migrar: `npm run db:types`.
 - `add-game` e `game` juntas em `src/pages/games/`, em vez de mover componentes com dados para `src/ui/` ou duplicá-los: é o único arranjo que reusa sem quebrar as regras de camada.
 - A tela volta ao Backlog depois de excluir, porque o jogo não existe mais.
 - O texto de cada entrada do histórico ("data, texto" do R13) é derivado da precisão + data por `formatRelease`; nada de texto livre gravado.
+
+## As built
+
+- Tipo do jogo no domínio: `GameState` em `src/domain/games/game.ts`; `Game` da camada de dados é esse tipo (o domínio não importa `src/data`). Mais um módulo: `src/domain/games/month-range.ts` (faixa jan/1970 até o mês atual).
+- `Result` aceita uma lista de motivos (`src/domain/result.ts`), porque `validateGameEdit` devolve todas as recusas (4.1).
+- `applyBacklogAction` só cobre as ações gravadas por `update` (`PatchBacklogAction`); Zerei e Desfazer Zerei existem só nas funções SQL (R-CODE-01, ciclo 1).
+- Datas de compra e de saída do catálogo conferidas com `isCalendarDate` (`src/domain/dates.ts`), recusa `date-invalid` com "Data inválida." no diálogo Mudar posse (R-CODE-02, ciclo 1; mensagem fora da S8 original).
+- Argumentos de `complete_game` tipados por `NullableArgs<CompleteArgs>`: o tipo gerado marca os parâmetros como não nulos, embora a função aceite nota e comentário nulos (R-CODE-03).
+- `check` de `pre_completion_status` escrito com `is not distinct from 'ZERADO'`, mais estrito que o texto da 4.2 (nulo não deixa passar status anterior solto).
+- `undo_completion` redefinida pela migração `20261210183128_undo_completion_one_line_delete.sql`, com o `delete` numa linha e a marcação `destructive-approved` do dono (H-01, check humano); a primeira versão quebrava a linha para o `db:check-migrations` não acusar.
+- O formulário Editar substitui todo o conteúdo do Detalhe enquanto aberto (evita dois campos ou botões com o mesmo nome); a mutação de excluir fica em `GamePage`, porque o detalhe é desmontado ao sumir o jogo.
+- `src/ui/Dialog.tsx` devolve o foco ao botão que abriu o diálogo (o Radix só faz isso com o próprio `Trigger`); vale para todas as telas. Novo `src/ui/TextArea.tsx` com contador.
+- Dois e2e da F03 (`add-game.spec.ts`) passaram a usar `.first()`, porque o lançamento aparece na leitura e na linha do tempo (S1, S3).
+- Dívida: TD-F04-01 (`startedOn` comparado como texto; campo `type="date"`) e TD-F04-02 (commit 7326ef2 não compila sozinho), ambas accepted.
