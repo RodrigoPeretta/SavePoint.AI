@@ -1,8 +1,8 @@
 /*
  * SavePoint design tokens (project-base/TD-09). The only file where raw colors
  * are allowed: everything else uses the utilities these tokens generate.
- * The final identity (display font, gradient values) comes in F02 by changing
- * values here, without touching components.
+ * Identity (F02): display font Chakra Petch (served by the app, @fontsource,
+ * estrutura-app/TD-02), one gradient per tab, one accent color per platform.
  */
 /* Scan only src/ for classes: docs/ and other files must not add CSS to the build. */
 @import 'tailwindcss' source('..');
@@ -29,15 +29,17 @@
   --color-warning: #f3b745;
   --color-error: #ff6b6b;
 
-  /* Platform accent (PRD F02: Switch/Switch 2 red, PS5 blue, PC green, 3DS blue-gray) */
+  /* Platform accent (PRD F02: Switch/Switch 2 red, PS5 blue, PC green, 3DS
+     blue-gray); every other catalog platform uses the neutral "other" (S8). */
   --color-platform-switch: #e60012;
   --color-platform-switch2: #ff3b47;
   --color-platform-ps5: #2f7bf5;
   --color-platform-pc: #3fb950;
   --color-platform-3ds: #8a9bb4;
+  --color-platform-other: #6b7686;
 
   /* Typography */
-  --font-display: 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
   --font-body: system-ui, 'Segoe UI', Roboto, sans-serif;
 
   /* Spacing base unit (p-4 = 4 x --spacing) */
@@ -53,25 +55,60 @@
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.25);
 }
 
-/* Background gradient per tab: variables, final values in F02. */
+/* Background gradient per tab (S7): one tone per tab, applied by the
+   `data-tab` of the tabs layout; secondary screens use the neutral one. */
 :root {
-  --gradient-tab-default: linear-gradient(
+  --gradient-neutral: linear-gradient(
     180deg,
     var(--color-surface) 0%,
     var(--color-bg) 60%
   );
-  --gradient-tab-backlog: var(--gradient-tab-default);
-  --gradient-tab-de-olho: var(--gradient-tab-default);
-  --gradient-tab-biblioteca: var(--gradient-tab-default);
+  --gradient-tab-backlog: linear-gradient(
+    180deg,
+    #1d2346 0%,
+    var(--color-bg) 65%
+  );
+  --gradient-tab-meus-jogos: linear-gradient(
+    180deg,
+    #123232 0%,
+    var(--color-bg) 65%
+  );
+  --gradient-tab-de-olho: linear-gradient(
+    180deg,
+    #3a2a12 0%,
+    var(--color-bg) 65%
+  );
+  --gradient-tab-zerados: linear-gradient(
+    180deg,
+    #2f1530 0%,
+    var(--color-bg) 65%
+  );
   color-scheme: dark;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background:
-    var(--gradient-tab-default) fixed,
-    var(--color-bg);
+  background-color: var(--color-bg);
+  background-image: var(--gradient-neutral);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-body);
+}
+
+[data-tab] {
+  background-color: var(--color-bg);
+  background-attachment: fixed;
+}
+[data-tab='backlog'] {
+  background-image: var(--gradient-tab-backlog);
+}
+[data-tab='meus-jogos'] {
+  background-image: var(--gradient-tab-meus-jogos);
+}
+[data-tab='de-olho'] {
+  background-image: var(--gradient-tab-de-olho);
+}
+[data-tab='zerados'] {
+  background-image: var(--gradient-tab-zerados);
 }
