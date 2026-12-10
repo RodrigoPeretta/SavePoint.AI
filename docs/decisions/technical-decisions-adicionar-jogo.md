@@ -59,6 +59,23 @@ supersedes: []
 **Reversibility:** moderate, mudar a forma exige migrar os jogos.
 **ADR candidate:** no, detalha architecture/TD-08 e TD-09 sem uma escolha estrutural nova.
 
+## TD-04: Plataforma 6 do IGDB é PC, nunca Steam Deck
+
+**Layer:** domain
+**Driver:** implementação da F03 (ruling em e39aa79 e 77e5385); F05 (atualizar dados do IGDB) e F14 (importação) convertem plataformas do IGDB da mesma forma.
+**Context:** o catálogo de plataformas (estrutura-app/TD-01) ganhou `igdbIds` por plataforma. O IGDB não distingue Steam Deck de PC: as duas apontam para o id 6, então a conversão do IGDB para a chave do catálogo é ambígua.
+
+**Options:**
+- **A. O id 6 volta como `pc` (a primeira chave do catálogo vence); Steam Deck usa o lançamento do PC e conta como PC ao escolher a plataforma padrão de um resultado**: Prós: um jogo de PC não é tratado como pronto para o Deck; regra única e simples. Contras: quem joga no Deck escolhe "Steam Deck" à mão; um lançamento do Deck diferente do PC mostra a data do PC.
+- **B. O id 6 volta como `pc` e `steam-deck`**: Contras: resultados duplicados e plataforma padrão ambígua.
+- **C. Escolher pelo "Minhas plataformas" da conta**: Contras: a conversão deixa de ser pura e muda conforme a configuração.
+
+**Recommendation:** A.
+**Decision:** A. Id 6 → `pc`; Steam Deck pega emprestado o lançamento do PC (decidido pelo usuário em 2026-12-10, no fechamento da F03)
+**Trade-offs accepted:** o dono de Steam Deck troca a plataforma à mão ao adicionar.
+**Reversibility:** easy, a conversão fica em `src/domain/platforms/catalog.ts` e `src/domain/games/search-choice.ts`.
+**ADR candidate:** no. Detalhe de mapeamento, fácil de reverter.
+
 ## Summary
 
 | ID | Decision | Recommendation | Choice | Reversibility | ADR |
@@ -66,3 +83,4 @@ supersedes: []
 | TD-01 | Funções `/api` com fonte externa exigem sessão | A | A | easy | yes |
 | TD-02 | Categorias: gêneros no código, criadas na conta, jogo guarda a chave | A | A | moderate | no |
 | TD-03 | Modelo do jogo cadastrado | A | A | moderate | no |
+| TD-04 | Plataforma 6 do IGDB é PC, nunca Steam Deck | A | A | easy | no |

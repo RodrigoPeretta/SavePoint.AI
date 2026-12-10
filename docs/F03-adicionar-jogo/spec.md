@@ -342,3 +342,17 @@ As aspas de `q` são escapadas. Token: `POST https://id.twitch.tv/oauth2/token?c
 - **Faixas de ano:** ano da lista De olho de 2000 ao ano atual + 10; lançamento manual de 1970 ao ano atual + 10.
 - **Categoria obrigatória no app, opcional no banco:** a F14 (importação) pode trazer jogos sem categoria.
 - **Detalhe provisório só de leitura:** a F04 substitui o conteúdo, como a F02 fez com `/adicionar`.
+
+## As built
+
+- Id de plataforma 6 do IGDB volta como `pc`, nunca `steam-deck`; o Deck usa o lançamento do PC e conta como PC na plataforma padrão de um resultado (virou adicionar-jogo/TD-04).
+- Numa plataforma, um lançamento com data vence uma entrada TBD; entre datas, a mais cedo (`src/domain/games/search-choice.ts`).
+- A faixa do ano do De olho (2000 a ano atual + 10) vale também para o ano sugerido.
+- Auth fora do ar responde 401 `unauthorized`, não 503 (`requireUser` tem uma só recusa; TD-01 aceita os dois).
+- Depois de salvar ou de "Abrir o existente", o detalhe substitui `/adicionar` no histórico.
+- `useGame` deriva da coleção `useGames` (architecture/TD-15); `useGames` fica interno ao módulo até a primeira feature de lista (F07–F09) exportá-lo.
+- Nova dependência `@radix-ui/react-dialog` (diálogo de duplicado); `src/ui/Button.tsx` passou a aceitar `ref` para devolver o foco a "Salvar".
+- Revisão: o texto da busca troca caracteres de controle por espaço antes de ir ao IGDB (R-SEC-01, 0c22548).
+- Revisão: chips de plataforma com roving tabindex e setas, como `div role="radio"` (R-CODE-01, b0593c3).
+- Testes: 4 defeitos dos testes apontados pelo developer foram corrigidos pelo tester (c00704c); nenhum teste de regra foi enfraquecido.
+- Check humano aprovado sem problemas; a busca real no IGDB (MAN-CLOUD-09/10) depende das credenciais Twitch no preview.

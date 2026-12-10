@@ -116,6 +116,8 @@ Every shell command that is not on the allow list stops the work for a human app
 - External sources (IGDB, HLTB, scores) are mocked with MSW in tests; never called for real in the gates.
 - MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame`; the old name fails `tsc` and is silently ignored at runtime (unmocked requests reach the network).
 - An e2e that moves `page.clock` past the JWT lifetime sees freshly renewed tokens as expired: the server issues `exp` from its real clock (local `jwt_expiry` 3600). Compare `expires_at` with the runner's `Date.now()`, not the page's (F02: E2E-OFFLINE-01 dispute).
+- A spec or helper that does not compile (e.g. a SyntaxError in `tests/support/`) makes Playwright print "No tests found" instead of failing; check the test count when proving red (F03: `games-db.ts` redeclared `row` and the whole add-game suite never loaded).
+- The UI-LAYOUT-03 Tab audit (`auditControls` in `tests/e2e/add-game.spec.ts`) requires every visible `button` to be reachable by Tab; a composite widget with roving tabindex uses `div` with a `role`, not `button` (F03: platform chips).
 
 ## Gotchas
 
