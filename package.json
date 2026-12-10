@@ -20,6 +20,7 @@
     "test:e2e": "playwright test",
     "browser:shot": "node tools/browser-shot.mjs",
     "db:types": "node tools/env/db-types.mjs",
+    "db:check-migrations": "node tools/db/check-migrations.mjs",
     "prepare": "husky",
     "pwa:icons": "pwa-assets-generator"
   },
