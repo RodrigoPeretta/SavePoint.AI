@@ -73,7 +73,9 @@
         "F03"
       ],
       "status": "pending",
-      "branch": null,
+      "lane": "full",
+      "lane_reason": "irreversível (excluir jogo apaga dados do usuário); estrutura de dados (cadeados por campo, data de início, histórico de datas); tamanho (9 critérios no PRD)",
+      "branch": "f04-detalhe-jogo",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
