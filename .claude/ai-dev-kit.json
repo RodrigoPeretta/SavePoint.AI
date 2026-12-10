@@ -1,8 +1,8 @@
 {
   "kit": "ai-dev-kit",
-  "kit_version": "ce93ebb",
+  "kit_version": "1d4a205",
   "adopted": false,
-  "installed_at": "2026-12-09T16:49:03.544Z",
+  "installed_at": "2026-12-10T12:32:15.490Z",
   "files": [
     ".claude/agents/checker.md",
     ".claude/agents/decisions-correlator.md",
@@ -22,6 +22,7 @@
     ".claude/hooks/ecc/hooks/post-edit-typecheck.js",
     ".claude/hooks/ecc/lib/hooks/recovery-hints.js",
     ".claude/hooks/harness-protection.js",
+    ".claude/hooks/language-reminder.js",
     ".claude/hooks/package.json",
     ".claude/hooks/role-write-guard.js",
     ".claude/rules.mjs",

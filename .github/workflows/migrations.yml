@@ -1,0 +1,38 @@
+# Applies supabase/migrations to the cloud database, so neither the owner nor an
+# agent runs `supabase db push` by hand. One cloud project (one user): every push
+# that changes the migrations applies them, feature branches included, so the
+# Vercel preview of the feature already has its schema. Migrations stay additive;
+# one that can lose data needs the owner's marker (tools/db/check-migrations.mjs).
+# Secret (stored once by the owner): SUPABASE_DB_URL, the Session pooler
+# connection string from Supabase > Connect (IPv4, works on GitHub runners).
+name: migrations
+
+on:
+  push:
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrations
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run db:check-migrations
+      - run: npx supabase db push --db-url "$SUPABASE_DB_URL"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
