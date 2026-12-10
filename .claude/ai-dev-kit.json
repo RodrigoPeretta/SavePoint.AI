@@ -2,7 +2,7 @@
   "kit": "ai-dev-kit",
   "kit_version": "70ab536",
   "adopted": false,
-  "installed_at": "2026-12-10T15:03:20.961Z",
+  "installed_at": "2026-12-10T18:56:18.970Z",
   "files": [
     ".claude/agents/checker.md",
     ".claude/agents/decisions-correlator.md",
