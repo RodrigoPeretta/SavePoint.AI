@@ -91,7 +91,7 @@ function GameDetail({
       <ReleaseTimeline gameId={game.id} />
       <ExternalLinks title={game.title} platform={game.platform} />
       <Button
-        variant="secondary"
+        variant="danger"
         className="self-start"
         onClick={() => {
           remove.reset();

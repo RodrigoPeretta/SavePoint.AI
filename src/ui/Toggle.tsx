@@ -6,7 +6,7 @@ interface ToggleProps {
   checked: boolean;
   disabled?: boolean;
   onChange: (next: boolean) => void;
-  /** Shown before the label, in the same row (for example, a PlatformDot). */
+  /** Shown before the label, in the same row (for example, a PlatformLogo). */
   leading?: ReactNode;
 }
 

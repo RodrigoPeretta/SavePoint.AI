@@ -3,8 +3,9 @@ import { useGameSearch } from '@/data/games-search';
 import { platformByKey, type PlatformKey } from '@/domain/platforms/catalog';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { Button } from '@/ui/Button';
-import { ChipGroup } from '@/ui/ChipGroup';
+import { ChipGroup, type ChipOption } from '@/ui/ChipGroup';
 import { Message } from '@/ui/Message';
+import { PlatformLogo } from '@/ui/PlatformLogo';
 import { TextField } from '@/ui/TextField';
 import { ResultCard } from './ResultCard';
 
@@ -76,11 +77,21 @@ export function SearchPanel({
 }: SearchPanelProps): React.JSX.Element {
   const debounced = useDebouncedValue(text, TYPING_PAUSE_MS);
   const search = useGameSearch(debounced, filter);
-  const chips = [
+  const chips: ChipOption[] = [
     { value: ALL, label: 'Todas' },
     ...myPlatforms.map((key) => ({
       value: key,
       label: platformByKey(key).name,
+      // The 3DS has no symbol and its name is already the abbreviation.
+      leading:
+        key === '3ds'
+          ? undefined
+          : (checked: boolean) => (
+              <PlatformLogo
+                platform={key}
+                tone={checked ? 'inherit' : 'platform'}
+              />
+            ),
     })),
   ];
 

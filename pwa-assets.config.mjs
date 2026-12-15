@@ -4,7 +4,7 @@ import {
 } from '@vite-pwa/assets-generator/config';
 
 // PWA icons (S20, estrutura-app/TD-02): `npm run pwa:icons` generates the PNGs
-// from the provisional SVG into public/, where they are versioned. The padding
+// from the simplified logo (F17 S13) into public/, where they are versioned. The padding
 // of the maskable and Apple icons is filled with the theme background.
 const THEME_BACKGROUND = '#0b0e14';
 

@@ -7,7 +7,7 @@ import {
   type BacklogAction,
 } from '@/domain/games/backlog';
 import { canUndoCompletion } from '@/domain/games/completion';
-import { Button } from '@/ui/Button';
+import { Button, type ButtonVariant } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Dialog } from '@/ui/Dialog';
 import { Message } from '@/ui/Message';
@@ -15,6 +15,12 @@ import { AbandonDialog } from './AbandonDialog';
 import { CompleteDialog, type CompleteTarget } from './CompleteDialog';
 import { ACTION_NAMES } from './detail-texts';
 import { SAVE_FAILED } from './messages';
+
+/** Zerei is green and Abandonei red (F17 S22); the others are neutral. */
+function variantOf(action: BacklogAction): ButtonVariant {
+  if (action === 'complete') return 'success';
+  return action === 'abandon' ? 'danger' : 'secondary';
+}
 
 type OpenDialog = 'complete' | 'abandon' | 'undo' | null;
 
@@ -98,7 +104,7 @@ export function BacklogActions({ game }: { game: Game }): React.JSX.Element {
         {availableActions(game.backlogStatus).map((action) => (
           <Button
             key={action}
-            variant={action === 'complete' ? 'primary' : 'secondary'}
+            variant={variantOf(action)}
             disabled={backlog.isPending}
             onClick={() => {
               run(action);

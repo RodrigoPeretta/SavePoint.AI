@@ -1,25 +1,24 @@
 import type { GameSearchResult } from '@shared/games-search';
-import { PLATFORM_CATALOG } from '@/domain/platforms/catalog';
+import { PLATFORM_CATALOG, type Platform } from '@/domain/platforms/catalog';
+import { PlatformBadge } from '@/ui/PlatformBadge';
 
 interface ResultCardProps {
   result: GameSearchResult;
   onPick: (result: GameSearchResult) => void;
 }
 
-/** Names of the result's platforms, in catalog order, joined by " · " (S6). */
-function platformNames(keys: readonly string[]): string {
+/** The result's platforms, in catalog order (S6). */
+function platformsOf(keys: readonly string[]): readonly Platform[] {
   const known = new Set(keys);
-  return PLATFORM_CATALOG.filter((platform) => known.has(platform.key))
-    .map((platform) => platform.name)
-    .join(' · ');
+  return PLATFORM_CATALOG.filter((platform) => known.has(platform.key));
 }
 
-/** One search result (S6): cover or initial, title, year or "Sem data", platforms. */
+/** One search result (S6): cover or initial, title, year or "Sem data", short platform badges. */
 export function ResultCard({
   result,
   onPick,
 }: ResultCardProps): React.JSX.Element {
-  const platforms = platformNames(result.platforms);
+  const platforms = platformsOf(result.platforms);
   return (
     <button
       type="button"
@@ -52,8 +51,17 @@ export function ResultCard({
         <span className="text-sm text-text-muted">
           {result.year === null ? 'Sem data' : String(result.year)}
         </span>
-        {platforms === '' ? null : (
-          <span className="text-xs text-text-muted">{platforms}</span>
+        {platforms.length === 0 ? null : (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {platforms.map((platform) => (
+              <PlatformBadge
+                key={platform.key}
+                platform={platform.key}
+                name={platform.name}
+                short
+              />
+            ))}
+          </span>
         )}
       </span>
     </button>

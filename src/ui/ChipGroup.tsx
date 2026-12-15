@@ -1,8 +1,10 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 
 export interface ChipOption {
   value: string;
   label: string;
+  /** Decorative mark before the label; gets whether the chip is checked. */
+  leading?: (checked: boolean) => ReactNode;
 }
 
 interface ChipGroupProps {
@@ -87,12 +89,13 @@ export function ChipGroup({
               event.preventDefault();
               select(next);
             }}
-            className={`cursor-pointer rounded-full border px-3 py-1 text-sm font-semibold transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               checked
                 ? 'border-accent bg-accent text-text-inverse'
                 : 'border-border bg-surface text-text hover:bg-surface-raised'
             }`}
           >
+            {option.leading?.(checked)}
             {option.label}
           </div>
         );

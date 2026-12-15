@@ -26,17 +26,28 @@
   --color-accent: #7c9cff;
   --color-accent-strong: #a5bbff;
   --color-success: #4ccf8a;
+  --color-success-strong: #7fe0ac;
   --color-warning: #f3b745;
   --color-error: #ff6b6b;
+  --color-error-soft: #2c1519;
+  --color-error-soft-strong: #3f1b20;
 
   /* Platform accent (PRD F02: Switch/Switch 2 red, PS5 blue, PC green, 3DS
-     blue-gray); every other catalog platform uses the neutral "other" (S8). */
-  --color-platform-switch: #e60012;
-  --color-platform-switch2: #ff3b47;
-  --color-platform-ps5: #2f7bf5;
+     blue-gray); every other catalog platform uses the neutral "other" (S8).
+     Each accent reads at 4.5:1 or more on its own "soft" badge background and
+     on the surfaces (F17 S23). */
+  --color-platform-switch: #ff5a63;
+  --color-platform-switch2: #ff737a;
+  --color-platform-ps5: #5b9bff;
   --color-platform-pc: #3fb950;
-  --color-platform-3ds: #8a9bb4;
-  --color-platform-other: #6b7686;
+  --color-platform-3ds: #8fa6c4;
+  --color-platform-other: #a8adb5;
+  --color-platform-switch-soft: #32171e;
+  --color-platform-switch2-soft: #321a21;
+  --color-platform-ps5-soft: #172539;
+  --color-platform-pc-soft: #13291e;
+  --color-platform-3ds-soft: #202630;
+  --color-platform-other-soft: #24272e;
 
   /* Typography */
   --font-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
@@ -55,60 +66,50 @@
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.25);
 }
 
-/* Background gradient per tab (S7): one tone per tab, applied by the
-   `data-tab` of the tabs layout; secondary screens use the neutral one. */
+/* Background gradient (F02 S7, F17 S19): one tone per tab, set by `data-tab`;
+   screens without it use the neutral tone of the body. The stops ease out, so the
+   tone reaches exactly the background color without a visible line. */
 :root {
-  --gradient-neutral: linear-gradient(
-    180deg,
-    var(--color-surface) 0%,
-    var(--color-bg) 60%
-  );
-  --gradient-tab-backlog: linear-gradient(
-    180deg,
-    #1d2346 0%,
-    var(--color-bg) 65%
-  );
-  --gradient-tab-meus-jogos: linear-gradient(
-    180deg,
-    #123232 0%,
-    var(--color-bg) 65%
-  );
-  --gradient-tab-de-olho: linear-gradient(
-    180deg,
-    #3a2a12 0%,
-    var(--color-bg) 65%
-  );
-  --gradient-tab-zerados: linear-gradient(
-    180deg,
-    #2f1530 0%,
-    var(--color-bg) 65%
-  );
+  --tone-neutral: var(--color-surface);
+  --tone-backlog: #1d2346;
+  --tone-meus-jogos: #123232;
+  --tone-de-olho: #3a2a12;
+  --tone-zerados: #2f1530;
   color-scheme: dark;
 }
 
+body,
+[data-tab] {
+  background-color: var(--color-bg);
+  background-image: linear-gradient(
+    180deg,
+    var(--tone) 0%,
+    color-mix(in srgb, var(--tone) 74%, var(--color-bg)) 14%,
+    color-mix(in srgb, var(--tone) 46%, var(--color-bg)) 28%,
+    color-mix(in srgb, var(--tone) 21%, var(--color-bg)) 43%,
+    color-mix(in srgb, var(--tone) 6%, var(--color-bg)) 57%,
+    var(--color-bg) 70%
+  );
+  background-attachment: fixed;
+}
+
 body {
+  --tone: var(--tone-neutral);
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--color-bg);
-  background-image: var(--gradient-neutral);
-  background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-body);
 }
 
-[data-tab] {
-  background-color: var(--color-bg);
-  background-attachment: fixed;
-}
 [data-tab='backlog'] {
-  background-image: var(--gradient-tab-backlog);
+  --tone: var(--tone-backlog);
 }
 [data-tab='meus-jogos'] {
-  background-image: var(--gradient-tab-meus-jogos);
+  --tone: var(--tone-meus-jogos);
 }
 [data-tab='de-olho'] {
-  background-image: var(--gradient-tab-de-olho);
+  --tone: var(--tone-de-olho);
 }
 [data-tab='zerados'] {
-  background-image: var(--gradient-tab-zerados);
+  --tone: var(--tone-zerados);
 }

@@ -4,7 +4,7 @@ import type { Game } from '@/data/games';
 import { formatRelease } from '@/domain/games/release';
 import { isPlatformKey } from '@/domain/platforms/catalog';
 import { Card } from '@/ui/Card';
-import { PlatformDot } from '@/ui/PlatformDot';
+import { PlatformBadge } from '@/ui/PlatformBadge';
 import {
   backlogText,
   categoryText,
@@ -36,7 +36,7 @@ function Row({
 }
 
 /**
- * Read view of the game (S1): cover (or initial), platform with its color,
+ * Read view of the game (S1): cover (or initial), platform badge,
  * ownership, backlog, category, release and the IGDB link state; every locked
  * field shows its lock button.
  */
@@ -69,8 +69,14 @@ export function GameView({
         </div>
         <dl className="grid min-w-0 flex-1 grid-cols-1 gap-2">
           <Row label="Plataforma">
-            {platform === null ? null : <PlatformDot platform={platform} />}
-            <span>{platformName(game.platform)}</span>
+            {platform === null ? (
+              <span>{platformName(game.platform)}</span>
+            ) : (
+              <PlatformBadge
+                platform={platform}
+                name={platformName(platform)}
+              />
+            )}
           </Row>
           <Row label="Posse">
             <span>{ownershipText(game)}</span>

@@ -15,7 +15,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Message } from '@/ui/Message';
 import { PageShell } from '@/ui/PageShell';
-import { PlatformDot } from '@/ui/PlatformDot';
+import { PlatformLogo } from '@/ui/PlatformLogo';
 import { Toggle } from '@/ui/Toggle';
 
 type HealthQuery = ReturnType<typeof useHealth>;
@@ -80,7 +80,7 @@ export function SettingsPage(): React.JSX.Element {
                 label={platform.name}
                 checked={shownPlatforms.includes(platform.key)}
                 disabled={saving}
-                leading={<PlatformDot platform={platform.key} />}
+                leading={<PlatformLogo platform={platform.key} />}
                 onChange={(on) => {
                   onPlatform(platform.key, on);
                 }}
@@ -127,7 +127,7 @@ export function SettingsPage(): React.JSX.Element {
           <Message tone="error">Não foi possível sair. Tente de novo.</Message>
         ) : null}
         <Button
-          variant="secondary"
+          variant="danger"
           disabled={signOut.isPending}
           onClick={() => {
             signOut.mutate();
