@@ -2,7 +2,7 @@
 
 ## 1. Resumo
 
-O SavePoint é um app pessoal, instalável no celular, para controlar os jogos que estou de olho a cada ano, os que tenho, o backlog e os que zerei. Cada jogo em cada plataforma é cadastrado uma vez só, e as telas são visões desse cadastro, mudando conforme a posse e o status do backlog. Nota, tempo de jogo, capa e data de lançamento vêm de fontes externas sob demanda (botão Atualizar), e a edição manual sempre vence. Substitui a planilha anual (abas "Zerados AAAA" e "Compras AAAA").
+O SavePoint é um app pessoal para celular e computador, usado no navegador ou instalado (PWA), para controlar os jogos que estou de olho a cada ano, os que tenho, o backlog e os que zerei. Cada jogo em cada plataforma é cadastrado uma vez só, e as telas são visões desse cadastro, mudando conforme a posse e o status do backlog. Nota, tempo de jogo, capa e data de lançamento vêm de fontes externas sob demanda (botão Atualizar), e a edição manual sempre vence. Substitui a planilha anual (abas "Zerados AAAA" e "Compras AAAA").
 
 Documento de origem: `PEDIDO.md` (especificação v1 do usuário). Este PRD prevalece onde os dois divergem.
 
@@ -19,6 +19,7 @@ No fim de cada ano o usuário monta a lista dos lançamentos do ano seguinte que
 ## 3. Usuários
 
 - **v1: uma pessoa só**, o dono do app, que joga em várias plataformas (Switch, Switch 2, PS5, PC, 3DS). Monta a lista de olho do ano, acompanha datas e adiamentos, compra parte dos jogos, tem jogos por assinatura (PS Plus, Game Pass) e mantém uma fila do que quer jogar.
+- Usa o app no celular e no computador, com os mesmos dados e as mesmas funções nos dois.
 - Acesso só com a conta Google do dono (lista de contas autorizadas que começa só com ele).
 - **Preparado para várias contas:** todo dado pertence à conta que o cadastrou, e a regra de acesso é "cada um só vê e altera o seu". Abrir para mais pessoas fica fora da v1.
 
@@ -50,6 +51,10 @@ Exemplos: FF VI pelo PS Plus, quero jogar → `ASSINATURA` + `NA_FILA`. Advance 
 - Data que só fica mais precisa ("2026" → 15/03/2026) não é adiamento.
 - O contador n× soma cada adiamento. O selo "Adiado (n×)" continua enquanto o jogo não lança, mesmo que seja antecipado depois.
 
+**Regra geral de telas** (da F17 em diante, em toda feature com tela): funcionam no celular (390×844) e no computador (1280×800), sem rolagem lateral e sem conteúdo cortado, conferidas nos dois tamanhos. No computador, tudo funciona por teclado, com foco visível.
+
+**Referência visual** (F17 e F07 a F10): duas imagens aprovadas pelo dono, celular e computador, guardadas só na máquina dele (`docs/design/`, fora do repositório). Onde uma imagem divergir deste PRD, vale o PRD.
+
 ### F00. Base do projeto
 Ferramentas do repositório, ambiente local, quality gates e infraestrutura de testes, como aprovado em `docs/project-base-proposal.md`. Toda feature de produto depende dela.
 
@@ -61,11 +66,11 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 **Provê:** identidade da conta, usada por todas as features para ligar e filtrar dados.
 
 ### F02. Estrutura do app
-**Story:** Como usuário, quero um app instalável no celular, com navegação simples e cara de menu de console, e configurar as minhas plataformas.
+**Story:** Como usuário, quero um app para celular e computador, no navegador ou instalado, com navegação simples e cara de menu de console, e configurar as minhas plataformas.
 **Capacidades:**
-- PWA instalável (nome e ícone SavePoint).
-- Navegação inferior: Backlog · Meus jogos · De olho · Zerados · Painel. A aba Painel fica escondida até a F11 existir. Botão flutuante "+" abre Adicionar jogo.
-- Tema: escuro por padrão; fundo em degradê suave que muda de tom por aba; cor de destaque por plataforma (Switch/Switch 2 vermelho, PS5 azul, PC verde, 3DS cinza-azulado; só cor, sem logotipos); fonte display nos títulos e fonte legível no resto.
+- PWA instalável no celular e no computador (nome e ícone SavePoint; o ícone é o disquete, F17).
+- Abas: Backlog · Meus jogos · De olho · Zerados · Painel. A aba Painel fica escondida até a F11 existir. No celular, navegação inferior e botão flutuante "+", que abre Adicionar jogo; no computador, navegação lateral (F17).
+- Tema: escuro por padrão; fundo em degradê suave que muda de tom por aba e se dissolve no fundo; cor de destaque por plataforma (Switch/Switch 2 vermelho, PS5 azul, PC verde, 3DS cinza-azulado) e logotipo da plataforma (F17); fonte display nos títulos e fonte legível no resto.
 - Telas vazias com orientação em todas as listas.
 - Configurações: **Minhas plataformas** (padrão: Switch, Switch 2, PS5, PC, 3DS); **Som** (desligado por padrão); **Importar** e **Exportar** (entradas para F14 e F15); **Sair**.
 - Sem internet: mensagem clara (o app depende de conexão na v1).
@@ -144,6 +149,7 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 - Topo: "5 de 17 comprados · 3 adiados".
 - Bloco final "Comprados fora da lista neste ano" (compras não planejadas com data de compra no ano).
 - Sugere atualizar jogos atualizados há mais de 30 dias. Botão Atualizar tudo.
+- Visual: esta tela não foi desenhada; segue o mesmo estilo das imagens de referência.
 
 ### F08. Meus jogos
 **Story:** Como usuário, quero ver minha biblioteca e mandar jogos para o backlog.
@@ -153,6 +159,7 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 - Ação principal: **Adicionar ao backlog** (quando fora dele) → `NA_FILA`.
 - Filtros: plataforma, categoria, "fora do backlog", "não zerados". Busca por título.
 - Botão Atualizar tudo.
+- Visual: esta tela não foi desenhada; segue o mesmo estilo das imagens de referência.
 
 ### F09. Backlog
 **Story:** Como usuário, quero ver o que estou jogando e o que vem na fila, e mover os jogos entre os status com um toque.
@@ -160,17 +167,19 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 - Jogos `NA_FILA` e `JOGANDO`; os `JOGANDO` primeiro, em destaque.
 - Cartão: capa, título, plataforma, categoria, nota, horas, status.
 - Ações rápidas: Começar a jogar · Zerei · Abandonei · Tirar do backlog (fluxos da F04).
-- Filtros: plataforma, categoria, status; chips extras para ver `ZERADO` e `ABANDONADO`.
-- Ordenação: manual (arrastar; a ordem fica salva), nota, menor tempo, maior tempo, data de inclusão.
+- Filtros: plataforma, categoria, status; chips extras para ver `ZERADO` e `ABANDONADO`. Busca por título, combinada com os filtros.
+- Ordenação: manual (arrastar ou, no computador, também por teclado; a ordem fica salva), nota, menor tempo, maior tempo, data de inclusão.
 - Rodapé: total de jogos e soma de horas da fila; jogos sem tempo contados à parte ("3 sem tempo").
-- Botão Atualizar tudo.
+- Botão Atualizar tudo (a busca conta como filtro da lista em tela).
+- Visual conforme as imagens de referência (celular e computador).
 
 ### F10. Zerados
 **Story:** Como usuário, quero ver o histórico do que zerei em cada ano.
 **Capacidades:**
 - Filtro por ano (padrão: ano atual) e "Todos os anos"; filtro por plataforma.
 - Lista por mês, do mais recente ao mais antigo: título, plataforma, nota da crítica, nota pessoal, comentário.
-- Topo: "9 zerados em 2026" (sem meta na v1). Abandonados não aparecem.
+- Topo: "9 zerados em 2026" (sem meta na v1) e a média da nota pessoal do período filtrado, sem contar os sem nota. Cada zerada entra com a sua nota, inclusive as de um jogo rejogado; sem nenhuma nota no período, a média não aparece. Abandonados não aparecem.
+- Visual conforme as imagens de referência (celular e computador), mas agrupado por mês, não por ano.
 
 ### F11. Painel do ano
 **Story:** Como usuário, quero um resumo visual do meu ano de jogos.
@@ -243,6 +252,20 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 - Som opcional (cliques estilo menu de console), conforme a chave das Configurações.
 - **D1** Animar só `transform` e `opacity`. **D2** 200–350 ms; comemorações até ~1,5 s, sempre puláveis com um toque. **D3** Respeitar `prefers-reduced-motion` (fades simples, sem confete e parallax). **D4** Vibração com `navigator.vibrate` (Android; no iPhone só visual). **D5** Nenhuma animação bloqueia o uso.
 
+### F17. Layout para computador e novo visual
+**Story:** Como usuário, quero usar o SavePoint com conforto também no computador, com o novo visual aprovado nos dois tamanhos.
+**Capacidades:**
+- Adapta só o que já existe (F01 a F04): entrada, navegação, listas vazias, Adicionar jogo, Detalhe, Configurações e sem conexão. Não antecipa as listas da F07 a F10.
+- **Computador:** navegação lateral em todas as telas com a conta logada, com as abas, Adicionar jogo, Configurações e o nome e a foto da conta Google (sem foto, a inicial do nome). O conteúdo aproveita a largura. Tudo funciona por teclado, com foco visível.
+- **Celular:** mantém a navegação inferior e o botão "+", nas mesmas telas de hoje.
+- O degradê continua mudando de tom por aba e se dissolve no fundo, sem corte seco.
+- **Logotipo único do app**, nos dois tamanhos e no ícone: o disquete.
+- **Logotipo das plataformas**, além da cor de destaque: símbolo simples, de uma cor só, vindo de um conjunto de ícones com licença conferida. Sem ícone disponível, a sigla da plataforma (ex.: "3DS") no mesmo formato.
+- O nome da plataforma aparece junto do logotipo. Onde não couber, fica disponível para leitor de tela; se outra plataforma usa o mesmo símbolo (ex.: Switch e Switch 2), uma sigla curta aparece junto para diferenciar.
+- Os textos de orientação das listas vazias citam o botão que existe na tela: "+" no celular, "Adicionar jogo" no computador.
+- Fora essas mudanças visuais, nenhum comportamento da F01 a F04 muda.
+**Provê:** navegação, layout nos dois tamanhos e logotipos de plataforma usados por todas as telas seguintes.
+
 ## 6. Fora do escopo
 
 Na v1 o SavePoint não terá:
@@ -253,6 +276,8 @@ Na v1 o SavePoint não terá:
 - Aviso automático de saída do catálogo de assinaturas (na v1 a data é manual).
 - Notificações push.
 - Uso offline (o app depende de internet na v1).
+- App nativo (celular ou computador): o app é web, instalável como PWA.
+- Estúdio do jogo (aparece nas imagens de referência, mas não entra).
 - Mais de um usuário (os dados já ficam separados por conta).
 - Tela para gerenciar a lista de contas autorizadas (na v1 ela é mantida fora do app).
 
@@ -265,33 +290,40 @@ Na v1 o SavePoint não terá:
 | F02 | Estrutura do app | 1 | F01 |
 | F03 | Adicionar jogo | 1 | F02 |
 | F04 | Detalhe do jogo | 1 | F03 |
-| F05 | Atualizar: dados do IGDB e adiamento | 1 | F04 |
+| F05 | Atualizar: dados do IGDB e adiamento | 1 | F04, F17 |
 | F06 | Nota e tempo de jogo | 1 | F05 |
 | F07 | De olho | 1 | F05 |
 | F08 | Meus jogos | 1 | F05 |
 | F09 | Backlog | 1 | F05 |
-| F10 | Zerados | 1 | F04 |
+| F10 | Zerados | 1 | F04, F17 |
 | F11 | Painel do ano | 2 | F06, F07, F09, F10 |
 | F12 | Qual jogo agora? | 2 | F06, F09 |
 | F13 | Recursos com IA | 3 | F05, F12 |
 | F14 | Importação | 1 | F05, F07 |
-| F15 | Exportar dados | 1 | F03 |
+| F15 | Exportar dados | 1 | F03, F17 |
 | F16 | Transições e comemorações | 3 | F07, F08, F09, F10, F11, F12 |
+| F17 | Layout para computador e novo visual | 1 | F04 |
 
 - **Ondas:**
   - Onda 0: F00
   - Onda 1: F01
   - Onda 2: F02
   - Onda 3: F03
-  - Onda 4: F04, F15
-  - Onda 5: F05, F10
-  - Onda 6: F06, F07, F08, F09
-  - Onda 7: F11, F12, F14
-  - Onda 8: F13, F16
+  - Onda 4: F04
+  - Onda 5: F17
+  - Onda 6: F05, F10, F15
+  - Onda 7: F06, F07, F08, F09
+  - Onda 8: F11, F12, F14
+  - Onda 9: F13, F16
 - **Prioridade:** 1 essencial, 2 importante, 3 desejável.
 - As listas F07–F09 dependem da F05 porque cada uma oferece o seu "Atualizar tudo". Com uma pessoa construindo, as ondas são a ordem de execução.
+- F05, F10 e F15 dependem da F17 para já nascerem no novo layout, nos dois tamanhos.
 
 ## 8. Critérios de aceite
+
+### Todas as telas (da F17 em diante)
+- Toda tela nova ou alterada funciona em 390×844 e em 1280×800, sem rolagem lateral e sem conteúdo cortado, conferida nos dois tamanhos.
+- No computador, toda ação da tela pode ser feita por teclado, com foco visível.
 
 ### F00. Base do projeto
 - O ambiente sobe de um clone novo com um comando (`npm run env:start`), mesmo com a porta padrão ocupada (escolhe outra e informa).
@@ -315,9 +347,9 @@ Na v1 o SavePoint não terá:
 - Todo dado gravado fica ligado à conta que o cadastrou; uma conta não consegue ler nem alterar dados de outra, nem por chamada direta ao banco.
 
 ### F02. Estrutura do app
-- O app pode ser instalado no celular (Android e iPhone) com nome e ícone SavePoint.
-- A navegação inferior mostra Backlog · Meus jogos · De olho · Zerados; a aba Painel não aparece enquanto a F11 não existir. O botão "+" abre Adicionar jogo.
-- Tema escuro por padrão; o degradê do fundo muda de tom ao trocar de aba; cada plataforma tem sua cor de destaque; títulos usam a fonte display.
+- O app pode ser instalado no celular (Android e iPhone) e no computador com nome e ícone SavePoint.
+- A navegação (inferior no celular; lateral no computador, F17) mostra Backlog · Meus jogos · De olho · Zerados; a aba Painel não aparece enquanto a F11 não existir. No celular, o botão "+" abre Adicionar jogo.
+- Tema escuro por padrão; o degradê do fundo muda de tom ao trocar de aba; cada plataforma tem sua cor de destaque e seu logotipo (F17); títulos usam a fonte display.
 - Cada lista vazia mostra uma orientação de como adicionar jogos.
 - Configurações mostra Minhas plataformas (padrão Switch, Switch 2, PS5, PC, 3DS), Som (desligado), Importar, Exportar e Sair.
 - Plataforma removida de Minhas plataformas deixa de aparecer na escolha de plataforma ao adicionar jogo; jogos já cadastrados nela continuam nas listas e estatísticas.
@@ -391,13 +423,15 @@ Na v1 o SavePoint não terá:
 - A lista mostra Na fila e Jogando, com os Jogando primeiro e em destaque.
 - As ações rápidas aplicam os mesmos fluxos e regras do Detalhe.
 - Os chips mostram também Zerados e Abandonados quando ligados.
-- A ordem manual por arrastar fica salva entre aberturas; as outras ordenações (nota, menor tempo, maior tempo, data de inclusão) funcionam.
+- A busca por título se combina com os filtros; o Atualizar tudo processa só os jogos que a busca e os filtros deixam na lista.
+- A ordem manual, por arrastar ou por teclado no computador, fica salva entre aberturas; as outras ordenações (nota, menor tempo, maior tempo, data de inclusão) funcionam.
 - O rodapé mostra o total de jogos e a soma de horas da fila, e quantos estão sem tempo.
 
 ### F10. Zerados
 - A lista abre no ano atual, agrupada por mês do mais recente ao mais antigo, com título, plataforma, nota da crítica, nota pessoal e comentário.
 - "Todos os anos" mostra o histórico completo; o filtro de plataforma restringe a lista.
 - O topo mostra "N zerados em AAAA"; nenhuma meta aparece.
+- O topo mostra a média da nota pessoal das zeradas do período e da plataforma filtrados: zeradas sem nota não contam (8, 10 e uma sem nota dão média 9); sem nenhuma nota, a média não aparece.
 - Abandonados não aparecem.
 
 ### F11. Painel do ano
@@ -440,6 +474,20 @@ Na v1 o SavePoint não terá:
 - Durante qualquer transição é possível tocar no próximo item.
 - Com Som ligado nas Configurações, os toques fazem sons curtos; desligado, nenhum som.
 
+### F17. Layout para computador e novo visual
+- Em 1280×800, as telas com a conta logada mostram a navegação lateral com as abas, Adicionar jogo, Configurações e o nome e a foto da conta Google; a navegação inferior e o "+" não aparecem.
+- Conta sem foto, ou cuja foto não carrega, mostra a inicial do nome.
+- Em 390×844, a navegação inferior e o "+" aparecem nas mesmas telas de antes; a navegação lateral não aparece.
+- Entrada, listas vazias, Adicionar jogo, Detalhe, Configurações e o aviso de sem conexão funcionam nos dois tamanhos, sem rolagem lateral e sem conteúdo cortado; em 1280×800 o conteúdo aproveita a largura.
+- O degradê tem um tom por aba e se dissolve no fundo, sem linha de corte visível, nos dois tamanhos.
+- O disquete é o logotipo do app nos dois tamanhos e o ícone do app instalado.
+- Toda plataforma do catálogo aparece com cor de destaque e logotipo de uma cor só, ou com a sigla no mesmo formato quando não há ícone.
+- A licença do conjunto de ícones está conferida e registrada.
+- Onde o nome da plataforma não aparece, o leitor de tela o anuncia; plataformas com o mesmo símbolo mostram uma sigla que as diferencia.
+- Em 1280×800, dá para entrar, navegar, adicionar um jogo, editar e mudar o status no Detalhe e alterar as Configurações só com o teclado, sempre com o foco visível.
+- A orientação de cada lista vazia cita o botão que existe naquele tamanho de tela.
+- Os demais critérios da F01 à F04 continuam valendo sem mudança de comportamento.
+
 ### Cross-feature
 - Um jogo muda de tela quando muda de posse ou status, sem ser cadastrado de novo (dono: F09).
 - Um jogo Zerado continua em Meus jogos com o selo "Zerado" e aparece em Zerados (dono: F10).
@@ -450,7 +498,7 @@ Na v1 o SavePoint não terá:
 
 | Marco | Objetivo | Features | Versão |
 |-----------|------|----------|---------|
-| MVP | Substituir a planilha: as três listas, o Atualizar com nota, tempo e adiamento, os zerados e a importação do histórico | F00, F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F14, F15 | v0.1.0 |
+| MVP | Substituir a planilha: as três listas, o Atualizar com nota, tempo e adiamento, os zerados e a importação do histórico, no celular e no computador | F00, F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F14, F15, F17 | v0.1.0 |
 | Encanto | Visão do ano, ajuda para escolher o próximo jogo, IA e efeitos | F11, F12, F13, F16 | v0.2.0 |
 
 O MVP já permite largar a planilha. Painel, "Qual jogo agora?", IA e efeitos ficam para a v0.2: dão encanto, mas não substituem a planilha; a IA tem o provedor em aberto e os efeitos são caros de polir.
@@ -467,9 +515,14 @@ O MVP já permite largar a planilha. Painel, "Qual jogo agora?", IA e efeitos fi
 | A importação liga um título ao jogo errado | médio | Tela de confirmação para baixa confiança; importar sem IGDB |
 | Perda de dados ou o app parar de funcionar (o plano gratuito do Supabase não tem backups) | médio | Exportar CSV/JSON (F15) |
 | Animações pesadas no celular | baixo | Regras D1–D5; efeitos só na v0.2 |
+| O conjunto de ícones escolhido não tem alguma plataforma, ou a licença não permite o uso | baixo | Sigla da plataforma no mesmo formato (F17) |
 
 ### Respondidas pela arquitetura
 As entradas desta seção (PWA com React + Vite, funções da Vercel em `/api`, Supabase, login com Google e lista de contas autorizadas, dados por conta também contra chamada direta ao banco, pausa do Supabase) estão decididas em `docs/architecture.md` e `docs/decisions/technical-decisions-architecture.md`. Continua pendente o teste da função publicada contra Metacritic e HowLongToBeat antes da F06 (Q1).
+
+### Entradas para a pesquisa da F17
+- Qual conjunto de ícones usar para as plataformas e qual é a licença dele.
+- De onde vêm o nome e a foto da conta Google; nenhuma decisão técnica trata disso ainda.
 
 ## 11. Papéis
 
@@ -479,11 +532,12 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 
 | # | Pergunta | Afeta | Responder até | Status |
 |---|----------|---------|---------------------|--------|
-| Q1 | Fonte da nota: Metacritic lido da página ou OpenCritic API (nota diferente). Responder com o resultado do teste da função publicada contra Metacritic e HowLongToBeat | F06 | onda 6 | aberta |
-| Q2 | Provedor de IA (precisa buscar na web para o "Por que adiou?") | F13 | onda 8 | aberta |
+| Q1 | Fonte da nota: Metacritic lido da página ou OpenCritic API (nota diferente). Responder com o resultado do teste da função publicada contra Metacritic e HowLongToBeat | F06 | onda 7 | aberta |
+| Q2 | Provedor de IA (precisa buscar na web para o "Por que adiou?") | F13 | onda 9 | aberta |
 
 ## 13. Histórico
 - 2026-12-09: criado a partir do `PEDIDO.md`, com as mudanças da entrevista: sem meta na v1; "Compras" vira "De olho" (lista anual de lançamentos de interesse); regra de adiamento por último dia possível; "Esperando promoção"; Minhas plataformas; dados por conta; nome SavePoint.
 - 2026-12-09: F14 corrigida: jogo da fila com "Adiado" ou vazio só vira De olho se ainda não lançou (ano de lançamento); já lançado entra como Não tenho + Na fila.
 - 2026-12-09: F00 com critérios de aceite após a aprovação da proposta da base do projeto.
 - 2026-12-09: refinado após a arquitetura: F01 com lista de contas autorizadas mantida fora do app (tela de gestão fora do escopo); F05 com fechar o app no meio do Atualizar tudo equivalendo a Cancelar; riscos de pausa do Supabase e de perda de dados atualizados; entradas para a arquitetura marcadas como respondidas.
+- 2026-12-15: refinado após a aprovação do novo visual e da versão para computador: app para celular e computador; nova F17 (onda 5, MVP), da qual F05, F10 e F15 passam a depender; ondas seguintes e prazos de Q1 e Q2 deslocados em uma; critério geral de dois tamanhos e teclado; F02 (concluída) com navegação lateral e logotipos de plataforma, pedido de mudança entregue pela F17; F09 com busca por título e ordem manual também por teclado; F10 com média da nota pessoal; app nativo e estúdio do jogo fora do escopo.
