@@ -253,6 +253,7 @@ begin
     raise exception 'not completed' using errcode = 'P0001';
   end if;
 
+-- destructive-approved: desfazer Zerei apaga só a última zerada
   delete
     from public.game_completions c
    where c.id = (
