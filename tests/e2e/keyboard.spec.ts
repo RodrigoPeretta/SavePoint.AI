@@ -6,6 +6,7 @@ import {
   DESKTOP,
   focusIsVisible,
   routeCovers,
+  resetFocusStart,
   routeSearch,
   sideNav,
   tabTo,
@@ -262,6 +263,7 @@ test.describe('fluxos só com o teclado', () => {
     account,
   }) => {
     await loginWithPassword(page, account);
+    await resetFocusStart(page);
 
     await tabTo(
       page,

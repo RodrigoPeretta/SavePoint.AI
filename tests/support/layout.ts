@@ -548,9 +548,7 @@ export async function walkWithTab(page: Page): Promise<TabWalk> {
   );
   const order: number[] = [];
   const problems: string[] = [];
-  await page.evaluate(() => {
-    (document.activeElement as HTMLElement | null)?.blur();
-  });
+  await resetFocusStart(page);
   for (let step = 0; step < total * 2 + 12; step += 1) {
     await page.keyboard.press('Tab');
     const index = await page.evaluate(() => {
@@ -567,4 +565,19 @@ export async function walkWithTab(page: Page): Promise<TabWalk> {
     (i) => !order.includes(i),
   );
   return { order, unreached, problems, info };
+}
+
+/**
+ * Moves Chromium's sequential focus starting point to the top of the page:
+ * `blur()` does not, so a Tab walk would start where the last focus was. A
+ * temporary element first in the body is focused and removed.
+ */
+export async function resetFocusStart(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const marker = document.createElement('div');
+    marker.setAttribute('tabindex', '-1');
+    document.body.prepend(marker);
+    marker.focus();
+    marker.remove();
+  });
 }

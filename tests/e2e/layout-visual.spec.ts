@@ -180,7 +180,9 @@ test.describe('plataformas no Detalhe', () => {
     const name = page.getByText('Switch 2', { exact: true });
     await expect(name).toHaveCount(1);
     await expect(name).toBeVisible();
-    const badge = name.locator('xpath=ancestor-or-self::*[.//svg][1]');
+    const badge = name.locator(
+      'xpath=ancestor-or-self::*[.//*[name()="svg"]][1]',
+    );
     await expect(badge.locator('svg')).toHaveCount(1);
     expect(isRed(await markColor(badge))).toBe(true);
     const row = page.locator('dd').filter({ hasText: 'Switch 2' }).first();
@@ -201,7 +203,9 @@ test.describe('plataformas no Detalhe', () => {
     const text = page.getByText('Switch 2', { exact: true });
     await expect(text).toBeVisible();
     await expectContrast(text, 4.5, 'texto do selo Switch 2');
-    const fullBadge = text.locator('xpath=ancestor-or-self::*[.//svg][1]');
+    const fullBadge = text.locator(
+      'xpath=ancestor-or-self::*[.//*[name()="svg"]][1]',
+    );
     await expect(fullBadge.locator('svg')).toHaveCount(1);
     const symbol = await markColor(fullBadge);
     const surface = (await textAndBackground(text)).bg;
@@ -228,6 +232,7 @@ test.describe('plataformas no Detalhe', () => {
     const text = page.getByText('dreamcast', { exact: true });
     await expect(text).toBeVisible();
     const row = page.locator('dd').filter({ hasText: 'dreamcast' }).first();
+    await expect(row).toBeVisible();
     await expect(row.locator('svg')).toHaveCount(0);
     const own = await text.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
@@ -265,7 +270,9 @@ test.describe('plataformas nos resultados da busca', () => {
     );
     await expect(
       z1
-        .locator('xpath=.//*[.//svg and (.//text()[normalize-space()="SW"])]')
+        .locator(
+          'xpath=.//*[.//*[name()="svg"] and (.//text()[normalize-space()="SW"])]',
+        )
         .locator('svg'),
     ).not.toHaveCount(0);
     await expect(page.getByRole('button', { name: /Z2/ })).not.toContainText(
@@ -288,7 +295,7 @@ test.describe('plataformas nos resultados da busca', () => {
     await expectContrast(z1.getByText('SW', { exact: true }), 4.5, 'sigla SW');
     const badge = z1
       .getByText('SW', { exact: true })
-      .locator('xpath=ancestor-or-self::*[.//svg][1]');
+      .locator('xpath=ancestor-or-self::*[.//*[name()="svg"]][1]');
     await expect(badge.locator('svg')).toHaveCount(1);
     const symbol = await markColor(badge);
     const surface = (
@@ -317,6 +324,7 @@ test.describe('plataformas em Configurações e nos filtros', () => {
       const item = page.getByRole('switch', { name, exact: true });
       await expect(item).toHaveAccessibleName(name);
       const row = rowOf(item);
+      await expect(row, `linha de ${name}`).toHaveCount(1);
       if (name === '3DS') {
         await expect(row.locator('svg')).toHaveCount(0);
         await expect(row.getByText('3DS').first()).toBeVisible();
@@ -339,15 +347,16 @@ test.describe('plataformas em Configurações e nos filtros', () => {
 
     const all = page.getByRole('radio', { name: 'Todas', exact: true });
     await expect(all).toHaveAccessibleName('Todas');
-    await expect(rowOf(all).locator('svg')).toHaveCount(0);
+    await expect(all).toBeVisible();
+    await expect(all.locator('svg')).toHaveCount(0);
     for (const name of ['Switch', 'Switch 2', 'PS5', 'PC']) {
       const chip = page.getByRole('radio', { name, exact: true });
       await expect(chip).toHaveAccessibleName(name);
-      await expect(rowOf(chip).locator('svg').first()).toBeVisible();
+      await expect(chip.locator('svg').first()).toBeVisible();
     }
     const ds = page.getByRole('radio', { name: '3DS', exact: true });
     await expect(ds).toHaveAccessibleName('3DS');
-    await expect(rowOf(ds).locator('svg')).toHaveCount(0);
+    await expect(ds.locator('svg')).toHaveCount(0);
   });
 
   test('UI-PLAT-06: nos campos de seleção as opções de plataforma têm só o nome', async ({

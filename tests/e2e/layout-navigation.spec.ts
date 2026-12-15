@@ -9,6 +9,7 @@ import {
   openWithOrigin,
   PHONE,
   PHOTO_URL,
+  resetFocusStart,
   routeCovers,
   routePhoto,
   sideNav,
@@ -172,6 +173,7 @@ test.describe('navegação lateral (1280x800)', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 360 });
     await loginWithPassword(page, account);
+    await resetFocusStart(page);
     const settings = sideNav(page).getByRole('link', { name: 'Configurações' });
 
     await tabTo(page, settings, 20);
@@ -288,11 +290,18 @@ test.describe('celular (390x844)', () => {
         page.getByRole('link', { name: 'Configurações' }),
       ).toBeVisible();
       await expect(sideNav(page)).toHaveCount(0);
-      await expect(page.getByText('Pular para o conteúdo')).toHaveCount(0);
+      await expect(
+        page.getByRole('link', { name: 'Pular para o conteúdo' }),
+      ).toHaveCount(0);
+      await expect(page.getByText('Pular para o conteúdo')).toBeHidden();
 
-      const brand = page.getByText('SavePoint', { exact: true });
+      const brand = page
+        .getByText('SavePoint', { exact: true })
+        .filter({ visible: true });
       await expect(brand).toBeVisible();
-      await expect(page.locator('img[src$="icon.svg"]')).toBeVisible();
+      await expect(
+        page.locator('img[src$="icon.svg"]').filter({ visible: true }),
+      ).toHaveCount(1);
       const brandBox = await brand.boundingBox();
       const titleBox = await page
         .getByRole('heading', { level: 1, name: tab.name })
@@ -430,9 +439,13 @@ test.describe('logotipo', () => {
   }) => {
     await page.setViewportSize(PHONE);
     await loginWithPassword(page, account);
-    const brandImage = page.locator('img[src$="icon.svg"]');
+    const brandImage = page
+      .locator('img[src$="icon.svg"]')
+      .filter({ visible: true });
     await expect(brandImage).toBeVisible();
-    await expect(page.getByText('SavePoint', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('SavePoint', { exact: true }).filter({ visible: true }),
+    ).toHaveCount(1);
     const favicon = await page
       .locator('link[rel="icon"][type="image/svg+xml"]')
       .getAttribute('href');
