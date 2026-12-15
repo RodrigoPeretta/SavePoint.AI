@@ -114,6 +114,9 @@ for (const [label, size] of [
       ).toBe(true);
 
       await page.goto('/');
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Backlog' }),
+      ).toBeVisible();
       const brandScope =
         size === DESKTOP ? sideNav(page) : page.locator('body');
       const brand = brandScope
@@ -147,13 +150,18 @@ test.describe('o que continua em Chakra Petch', () => {
     expect((await typeface(empty)).family).toMatch(/^Chakra Petch/);
 
     await page.goto(`/jogos/${id}`);
-    const gameTitle = page.getByRole('heading', { level: 1 });
+    const gameTitle = page.getByRole('heading', {
+      level: 1,
+      name: /^Titulo muito longo/,
+    });
     await expect(gameTitle).toBeVisible();
     expect((await typeface(gameTitle)).family, 'nome do jogo').toMatch(
       /^Chakra Petch/,
     );
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Zeradas' }),
+    ).toBeVisible();
     const cards = page.getByRole('heading', { level: 2 });
-    await expect(cards.first()).toBeVisible();
     for (const card of await cards.all()) {
       expect((await typeface(card)).family, 'título de cartão').toMatch(
         /^Chakra Petch/,
