@@ -44,11 +44,11 @@ Logotipo
 - **S13** O simplificado (`logo-simplificado.svg` desta pasta) aparece no cabeçalho das abas no celular, na lateral, no favicon e nos ícones da PWA (inclusive o mascarável e o da Apple, sobre o fundo do tema). O ícone provisório da F02 sai.
 
 Plataformas
-- **S14** O selo de plataforma tem fundo cheio na cor da plataforma e o nome completo em branco, sem símbolo e sem sigla. As dez plataformas têm cores diferentes entre si, as de layout-visual/TD-03.
+- **S14** O selo de plataforma tem fundo cheio na cor da plataforma e o nome completo em branco, sem símbolo e sem sigla, num retângulo de cantos levemente arredondados (os chips de filtro são em pílula). As dez plataformas têm cores diferentes entre si, as de layout-visual/TD-03.
 - **S15** O nome está sempre escrito, e o leitor de tela o anuncia uma vez só. O selo tem uma forma só: não há versão curta.
 - **S16** Onde aparece: no Detalhe; nos resultados da busca, um por plataforma na ordem do catálogo, quebrando linha quando não cabem; em Minhas plataformas, no lugar do nome ao lado da chave; nos chips de filtro, que têm o mesmo fundo e texto. O chip escolhido, "Todas" incluído, é marcado por um contorno claro além do estado para o leitor de tela. Nos campos de seleção nativos fica só o nome.
 - **S17** Plataforma guardada num jogo que não está no catálogo aparece só com o texto, sem selo e sem erro.
-- **S18** Os ícones de interface do Bootstrap Icons têm o aviso de copyright e a licença MIT publicados com o app em `/licenses/bootstrap-icons.txt`. O arquivo não cita mais símbolos de plataforma.
+- **S18** Os ícones de interface do Bootstrap Icons têm o aviso de copyright e a licença MIT publicados com o app em `/licenses/bootstrap-icons.txt`. O arquivo não cita mais símbolos de plataforma. As licenças OFL das duas fontes ficam em `/licenses/jersey-10.txt` e `/licenses/chakra-petch.txt`.
 
 Visual
 - **S19** O degradê tem um tom por aba e chega exatamente à cor de fundo, sem linha visível, nos dois tamanhos e com a página rolada. Adicionar jogo, Configurações e o Detalhe no computador usam o neutro.
