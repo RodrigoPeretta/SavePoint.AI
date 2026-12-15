@@ -1,23 +1,29 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../support/e2e-fixtures';
 import {
+  clippedHorizontally,
   colorDistance,
   contrastRatio,
+  cssToRgba,
   coverPng,
   createGameFull,
   createGamePlain,
   createGameUnknown,
   DESKTOP,
+  expectNoHorizontalScroll,
+  focusIsVisible,
   hideScrollbars,
   largestStep,
-  markColor,
+  luminance,
   mainNav,
   openWithOrigin,
   PHONE,
   pixelColumn,
+  resetFocusStart,
   routeCovers,
   routeSearch,
   sideNav,
+  tabTo,
   textAndBackground,
   themeBackground,
   topSample,
@@ -76,6 +82,77 @@ function rowOf(item: Locator): Locator {
   return item.locator(
     'xpath=ancestor-or-self::*[count(.//*[@role="switch" or @role="radio" or (self::input and @type="radio")])=1][last()]',
   );
+}
+
+/** Background and text colors of each platform's badge (layout-visual/TD-03). */
+const PLATFORM_COLORS: Record<(typeof NAMES)[number], string> = {
+  Switch: '#d9222e',
+  'Switch 2': '#a3123f',
+  PS5: '#1f62d8',
+  PS4: '#1c3f94',
+  'Xbox Series': '#107c10',
+  'Xbox One': '#4c6b12',
+  PC: '#0b7a68',
+  'Steam Deck': '#6b3fd0',
+  '3DS': '#4d6584',
+  Celular: '#a35200',
+};
+
+function hexToRgb(hex: string): Rgb {
+  return [
+    Number.parseInt(hex.slice(1, 3), 16),
+    Number.parseInt(hex.slice(3, 5), 16),
+    Number.parseInt(hex.slice(5, 7), 16),
+  ];
+}
+
+/** The badge (or chip) has the exact TD-03 background and white text. */
+async function expectBadgeColors(
+  badge: Locator,
+  name: (typeof NAMES)[number],
+): Promise<void> {
+  const colors = await textAndBackground(badge);
+  expect(
+    colorDistance(colors.bg, hexToRgb(PLATFORM_COLORS[name])),
+    `fundo de ${name}: ${colors.bg.join(',')}`,
+  ).toBeLessThanOrEqual(1);
+  expect(
+    colorDistance(colors.fg, [255, 255, 255]),
+    `texto de ${name}: ${colors.fg.join(',')}`,
+  ).toBeLessThanOrEqual(1);
+}
+
+/**
+ * What marks a chip apart: outline, shadow and border, as one string, and the
+ * luminance of the first light-giving color among them.
+ */
+async function chipMarker(
+  chip: Locator,
+): Promise<{ signature: string; luminance: number }> {
+  const raw = await chip.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const outlined =
+      style.outlineStyle !== 'none' &&
+      Number.parseFloat(style.outlineWidth) > 0;
+    const colorOf = (css: string): string | null =>
+      /rgba?\([^)]*\)/.exec(css)?.[0] ?? null;
+    const shadowColor = colorOf(style.boxShadow);
+    return {
+      signature: JSON.stringify([
+        outlined
+          ? [style.outlineStyle, style.outlineWidth, style.outlineColor]
+          : null,
+        style.boxShadow,
+        style.borderTopWidth,
+        style.borderTopColor,
+      ]),
+      color: outlined
+        ? style.outlineColor
+        : (shadowColor ?? style.borderTopColor),
+    };
+  });
+  const [r, g, b] = await cssToRgba(chip.page(), raw.color);
+  return { signature: raw.signature, luminance: luminance([r, g, b]) };
 }
 
 async function expectContrast(
@@ -164,11 +241,11 @@ test.describe('cor dos botões', () => {
   });
 });
 
-// covers UI-PLAT-01, UI-PLAT-07, UI-PLAT-08 (S14, S16, S17, S23)
+// covers UI-PLAT-01, UI-PLAT-07, UI-PLAT-08 (S14, S15, S17, S23)
 test.describe('plataformas no Detalhe', () => {
   test.use({ viewport: DESKTOP });
 
-  test('UI-PLAT-01: o selo completo mostra o símbolo e "Switch 2" na cor da plataforma, e o leitor de tela recebe o nome uma vez só', async ({
+  test('UI-PLAT-01: o selo tem fundo cheio na cor da plataforma e "Switch 2" em branco, sem símbolo, e o leitor de tela recebe o nome uma vez só', async ({
     page,
     account,
   }) => {
@@ -180,17 +257,15 @@ test.describe('plataformas no Detalhe', () => {
     const name = page.getByText('Switch 2', { exact: true });
     await expect(name).toHaveCount(1);
     await expect(name).toBeVisible();
-    const badge = name.locator(
-      'xpath=ancestor-or-self::*[.//*[name()="svg"]][1]',
-    );
-    await expect(badge.locator('svg')).toHaveCount(1);
-    expect(isRed(await markColor(badge))).toBe(true);
+    await expectBadgeColors(name, 'Switch 2');
     const row = page.locator('dd').filter({ hasText: 'Switch 2' }).first();
+    await expect(row).toBeVisible();
+    await expect(row.locator('svg')).toHaveCount(0);
     const snapshot = await row.ariaSnapshot();
     expect(snapshot.split('Switch 2').length - 1).toBe(1);
   });
 
-  test('UI-PLAT-07: texto e símbolo do selo completo têm 4,5:1 com o fundo do selo', async ({
+  test('UI-PLAT-07: o texto do selo no Detalhe tem 4,5:1 com o fundo (Switch 2 e 3DS)', async ({
     page,
     account,
   }) => {
@@ -202,25 +277,17 @@ test.describe('plataformas no Detalhe', () => {
     await page.goto(`/jogos/${full}`);
     const text = page.getByText('Switch 2', { exact: true });
     await expect(text).toBeVisible();
-    await expectContrast(text, 4.5, 'texto do selo Switch 2');
-    const fullBadge = text.locator(
-      'xpath=ancestor-or-self::*[.//*[name()="svg"]][1]',
-    );
-    await expect(fullBadge.locator('svg')).toHaveCount(1);
-    const symbol = await markColor(fullBadge);
-    const surface = (await textAndBackground(text)).bg;
-    expect(
-      contrastRatio(symbol, surface),
-      'símbolo do selo Switch 2',
-    ).toBeGreaterThanOrEqual(4.5);
+    await expectContrast(text, 4.5, 'selo Switch 2');
 
     await page.goto(`/jogos/${plain}`);
-    const sigla = page.getByText('3DS', { exact: true }).first();
-    await expect(sigla).toBeVisible();
-    await expectContrast(sigla, 4.5, 'sigla do selo 3DS');
+    const ds = page.getByText('3DS', { exact: true });
+    await expect(ds).toHaveCount(1);
+    await expect(ds).toBeVisible();
+    await expectContrast(ds, 4.5, 'selo 3DS');
+    await expectBadgeColors(ds, '3DS');
   });
 
-  test('UI-PLAT-08: plataforma fora do catálogo aparece só como texto, sem símbolo nem erro no console', async ({
+  test('UI-PLAT-08: plataforma fora do catálogo aparece só como texto, sem selo nem erro no console', async ({
     page,
     account,
   }) => {
@@ -233,7 +300,6 @@ test.describe('plataformas no Detalhe', () => {
     await expect(text).toBeVisible();
     const row = page.locator('dd').filter({ hasText: 'dreamcast' }).first();
     await expect(row).toBeVisible();
-    await expect(row.locator('svg')).toHaveCount(0);
     const own = await text.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     );
@@ -242,77 +308,124 @@ test.describe('plataformas no Detalhe', () => {
   });
 });
 
-// covers UI-PLAT-02 (S15, S16)
-test.describe('plataformas nos resultados da busca', () => {
-  test.use({ viewport: DESKTOP });
+// covers UI-PLAT-02, UI-PLAT-07 (S14, S15, S16, S23)
+for (const [label, size] of [
+  ['celular', PHONE],
+  ['computador', DESKTOP],
+] as const) {
+  test.describe(`plataformas nos resultados da busca (${label})`, () => {
+    test.use({ viewport: size });
 
-  test('UI-PLAT-02: um selo curto por plataforma, na ordem do catálogo, e o nome acessível do resultado traz os nomes e não as siglas', async ({
-    page,
-    account,
-  }) => {
-    await routeSearch(page);
-    await loginWithPassword(page, account);
-    await page.goto('/adicionar');
-    await page.getByLabel('Buscar jogo').fill('zelda');
+    test('UI-PLAT-02: um selo por plataforma, na ordem do catálogo, só com o nome, e o nome acessível do resultado traz os nomes', async ({
+      page,
+      account,
+    }) => {
+      await routeSearch(page);
+      await loginWithPassword(page, account);
+      await page.goto('/adicionar');
+      await page.getByLabel('Buscar jogo').fill('zelda');
 
-    const z1 = page.getByRole('button', { name: /Z1/ });
-    await expect(z1).toBeVisible();
+      const z1 = page.getByRole('button', { name: /Z1/ });
+      await expect(z1).toBeVisible();
 
-    await expect(z1).toHaveAccessibleName(/Switch/);
-    await expect(z1).toHaveAccessibleName(/PS5/);
-    await expect(z1).not.toHaveAccessibleName(/SW/);
-    const switchBadge = z1.getByText('SW', { exact: true });
-    const ps5Badge = z1.getByText('PS5', { exact: true }).first();
-    await expect(switchBadge).toBeVisible();
-    await expect(ps5Badge).toBeVisible();
-    expect((await switchBadge.boundingBox())?.x ?? 9999).toBeLessThan(
-      (await ps5Badge.boundingBox())?.x ?? 0,
-    );
-    await expect(
-      z1
-        .locator(
-          'xpath=.//*[.//*[name()="svg"] and (.//text()[normalize-space()="SW"])]',
-        )
-        .locator('svg'),
-    ).not.toHaveCount(0);
-    await expect(page.getByRole('button', { name: /Z2/ })).not.toContainText(
-      'SW',
-    );
-    expect(await z1.innerText()).not.toContain('Switch · PS5');
+      await expect(z1).toHaveAccessibleName(/Switch/);
+      await expect(z1).toHaveAccessibleName(/PS5/);
+      const switchBadge = z1.getByText('Switch', { exact: true });
+      const ps5Badge = z1.getByText('PS5', { exact: true });
+      await expect(switchBadge).toHaveCount(1);
+      await expect(ps5Badge).toHaveCount(1);
+      await expect(switchBadge).toBeVisible();
+      await expect(ps5Badge).toBeVisible();
+      expect((await switchBadge.boundingBox())?.x ?? 9999).toBeLessThan(
+        (await ps5Badge.boundingBox())?.x ?? 0,
+      );
+      await expectBadgeColors(switchBadge, 'Switch');
+      await expectBadgeColors(ps5Badge, 'PS5');
+      await expect(z1.locator('svg')).toHaveCount(0);
+      await expect(z1.getByText('SW', { exact: true })).toHaveCount(0);
+      expect(await z1.innerText()).not.toContain('Switch · PS5');
+      await expect(page.getByRole('button', { name: /Z2/ })).toBeVisible();
+    });
+
+    test('UI-PLAT-02: um resultado com as dez plataformas quebra linha dentro do cartão, na ordem do catálogo, sem corte nem rolagem lateral', async ({
+      page,
+      account,
+    }) => {
+      await routeSearch(page, 'all-platforms.json');
+      await loginWithPassword(page, account);
+      await page.goto('/adicionar');
+      await page.getByLabel('Buscar jogo').fill('dez');
+
+      const card = page.getByRole('button', { name: /Dez Plataformas/ });
+      await expect(card).toBeVisible();
+      const cardBox = await card.boundingBox();
+      expect(cardBox).not.toBeNull();
+      const boxes: { x: number; y: number; width: number; height: number }[] =
+        [];
+      for (const name of NAMES) {
+        const badge = card.getByText(name, { exact: true });
+        await expect(badge, `selo ${name}`).toHaveCount(1);
+        await expect(badge).toBeVisible();
+        const box = await badge.boundingBox();
+        expect(box, `caixa de ${name}`).not.toBeNull();
+        if (box === null || cardBox === null) continue;
+        expect(box.x, `${name} dentro do cartão`).toBeGreaterThanOrEqual(
+          cardBox.x - 1,
+        );
+        expect(
+          box.x + box.width,
+          `${name} dentro do cartão`,
+        ).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
+        boxes.push(box);
+      }
+      // catalog order is the reading order: row by row, left to right
+      for (let i = 1; i < boxes.length; i += 1) {
+        const a = boxes[i - 1];
+        const b = boxes[i];
+        if (a === undefined || b === undefined) continue;
+        const sameRow = Math.abs(a.y - b.y) < a.height / 2;
+        expect(
+          sameRow ? b.x > a.x : b.y > a.y,
+          `ordem do catálogo no selo ${NAMES[i] ?? ''}`,
+        ).toBe(true);
+      }
+      if (size === PHONE) {
+        const rows = new Set(boxes.map((box) => Math.round(box.y / 10)));
+        expect(rows.size, 'quebra de linha no celular').toBeGreaterThanOrEqual(
+          2,
+        );
+      }
+      await expect(card.locator('svg')).toHaveCount(0);
+      await expectNoHorizontalScroll(page);
+      expect(await clippedHorizontally(page)).toEqual([]);
+    });
+
+    test('UI-PLAT-07: o texto do selo no resultado tem 4,5:1 com o fundo', async ({
+      page,
+      account,
+    }) => {
+      await routeSearch(page);
+      await loginWithPassword(page, account);
+      await page.goto('/adicionar');
+      await page.getByLabel('Buscar jogo').fill('zelda');
+      const z1 = page.getByRole('button', { name: /Z1/ });
+      await expect(z1).toBeVisible();
+
+      await expectContrast(
+        z1.getByText('Switch', { exact: true }),
+        4.5,
+        'Switch',
+      );
+      await expectContrast(z1.getByText('PS5', { exact: true }), 4.5, 'PS5');
+    });
   });
+}
 
-  test('UI-PLAT-07: texto e símbolo do selo curto têm 4,5:1 com o fundo do selo', async ({
-    page,
-    account,
-  }) => {
-    await routeSearch(page);
-    await loginWithPassword(page, account);
-    await page.goto('/adicionar');
-    await page.getByLabel('Buscar jogo').fill('zelda');
-    const z1 = page.getByRole('button', { name: /Z1/ });
-    await expect(z1).toBeVisible();
-
-    await expectContrast(z1.getByText('SW', { exact: true }), 4.5, 'sigla SW');
-    const badge = z1
-      .getByText('SW', { exact: true })
-      .locator('xpath=ancestor-or-self::*[.//*[name()="svg"]][1]');
-    await expect(badge.locator('svg')).toHaveCount(1);
-    const symbol = await markColor(badge);
-    const surface = (
-      await textAndBackground(z1.getByText('SW', { exact: true }))
-    ).bg;
-    expect(
-      contrastRatio(symbol, surface),
-      'símbolo do selo curto',
-    ).toBeGreaterThanOrEqual(4.5);
-  });
-});
-
-// covers UI-PLAT-03, UI-PLAT-06, UI-PLAT-07 (S16, S23)
+// covers UI-PLAT-03, UI-PLAT-04, UI-PLAT-05, UI-PLAT-06, UI-PLAT-07 (S14, S16, S23)
 test.describe('plataformas em Configurações e nos filtros', () => {
   test.use({ viewport: DESKTOP });
 
-  test('UI-PLAT-03: as dez plataformas têm símbolo (o 3DS, a sigla) ao lado do nome, e o nome acessível é só o nome', async ({
+  test('UI-PLAT-03: as dez plataformas aparecem como selo ao lado da chave, e o nome acessível da chave é só o nome', async ({
     page,
     account,
   }) => {
@@ -325,19 +438,35 @@ test.describe('plataformas em Configurações e nos filtros', () => {
       await expect(item).toHaveAccessibleName(name);
       const row = rowOf(item);
       await expect(row, `linha de ${name}`).toHaveCount(1);
-      if (name === '3DS') {
-        await expect(row.locator('svg')).toHaveCount(0);
-        await expect(row.getByText('3DS').first()).toBeVisible();
-      } else {
-        await expect(
-          row.locator('svg').first(),
-          `símbolo de ${name}`,
-        ).toBeVisible();
-      }
+      const badge = row.getByText(name, { exact: true });
+      await expect(badge, `selo de ${name}`).toHaveCount(1);
+      await expect(badge).toBeVisible();
+      await expect(row.locator('svg')).toHaveCount(0);
+      await expectBadgeColors(badge, name);
+      await expectContrast(badge, 4.5, `selo de ${name}`);
     }
   });
 
-  test('UI-PLAT-03: cada chip de plataforma tem símbolo e nome, "Todas" só o texto, e o nome acessível é só o nome', async ({
+  test('UI-PLAT-04: as dez cores de fundo são diferentes entre si e são as do TD-03', async ({
+    page,
+    account,
+  }) => {
+    await loginWithPassword(page, account);
+    await page.goto('/configuracoes');
+    await expect(page.getByRole('switch', { name: 'PS5' })).toBeVisible();
+
+    const backgrounds = new Set<string>();
+    for (const name of NAMES) {
+      const badge = rowOf(
+        page.getByRole('switch', { name, exact: true }),
+      ).getByText(name, { exact: true });
+      await expect(badge).toBeVisible();
+      backgrounds.add((await textAndBackground(badge)).bg.join());
+    }
+    expect(backgrounds.size).toBe(10);
+  });
+
+  test('UI-PLAT-03: cada chip de plataforma tem fundo cheio na cor dela e só o nome, "Todas" só o texto, e o nome acessível é só o nome', async ({
     page,
     account,
   }) => {
@@ -349,14 +478,61 @@ test.describe('plataformas em Configurações e nos filtros', () => {
     await expect(all).toHaveAccessibleName('Todas');
     await expect(all).toBeVisible();
     await expect(all.locator('svg')).toHaveCount(0);
-    for (const name of ['Switch', 'Switch 2', 'PS5', 'PC']) {
+    for (const name of ['Switch', 'Switch 2', 'PS5', 'PC', '3DS'] as const) {
       const chip = page.getByRole('radio', { name, exact: true });
       await expect(chip).toHaveAccessibleName(name);
-      await expect(chip.locator('svg').first()).toBeVisible();
+      await expect(chip).toBeVisible();
+      await expect(chip.locator('svg')).toHaveCount(0);
+      expect(await chip.innerText()).toBe(name);
+      await expectBadgeColors(chip, name);
+      await expectContrast(chip, 4.5, `chip ${name}`);
     }
-    const ds = page.getByRole('radio', { name: '3DS', exact: true });
-    await expect(ds).toHaveAccessibleName('3DS');
-    await expect(ds.locator('svg')).toHaveCount(0);
+  });
+
+  test('UI-PLAT-05: o chip escolhido ganha um contorno claro, "Todas" o perde, o leitor de tela é avisado e o foco aparece além do contorno', async ({
+    page,
+    account,
+  }) => {
+    await routeSearch(page);
+    await loginWithPassword(page, account);
+    await page.goto('/adicionar');
+    const all = page.getByRole('radio', { name: 'Todas', exact: true });
+    const ps5 = page.getByRole('radio', { name: 'PS5', exact: true });
+    const pc = page.getByRole('radio', { name: 'PC', exact: true });
+    await expect(all).toBeChecked();
+    const allOn = await chipMarker(all);
+    const ps5Off = await chipMarker(ps5);
+    const pcOff = await chipMarker(pc);
+
+    await ps5.click();
+    await expect(ps5).toBeChecked();
+    await expect(all).not.toBeChecked();
+    await page.evaluate(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+
+    const ps5On = await chipMarker(ps5);
+    expect(ps5On.signature, 'PS5 escolhido ganha contorno').not.toBe(
+      ps5Off.signature,
+    );
+    expect(
+      (await chipMarker(all)).signature,
+      'Todas perde o contorno',
+    ).not.toBe(allOn.signature);
+    expect((await chipMarker(pc)).signature, 'os outros chips não mudam').toBe(
+      pcOff.signature,
+    );
+    expect(ps5On.luminance, 'contorno claro').toBeGreaterThan(0.5);
+
+    await resetFocusStart(page);
+    await tabTo(page, ps5);
+    const ps5Focused = await chipMarker(ps5);
+    expect(await focusIsVisible(page)).toBeNull();
+    expect(
+      ps5Focused.signature,
+      'foco aparece além do contorno do escolhido',
+    ).not.toBe(ps5On.signature);
+    await expect(ps5).toBeChecked();
   });
 
   test('UI-PLAT-06: nos campos de seleção as opções de plataforma têm só o nome', async ({
@@ -382,84 +558,6 @@ test.describe('plataformas em Configurações e nos filtros', () => {
     for (const option of options) {
       expect(NAMES as readonly string[], `opção "${option}"`).toContain(option);
     }
-    await expect(
-      page.getByLabel('Plataforma', { exact: true }).locator('svg'),
-    ).toHaveCount(0);
-  });
-
-  test('UI-PLAT-07: o símbolo de cada plataforma, fora de selo, tem 3:1 com a superfície', async ({
-    page,
-    account,
-  }) => {
-    await loginWithPassword(page, account);
-    await page.goto('/configuracoes');
-    await expect(page.getByRole('switch', { name: 'PS5' })).toBeVisible();
-
-    for (const name of NAMES) {
-      const row = rowOf(page.getByRole('switch', { name, exact: true }));
-      if (name !== '3DS') {
-        await expect(
-          row.locator('svg').first(),
-          `símbolo de ${name}`,
-        ).toBeVisible();
-      }
-      const mark = row
-        .locator(name === '3DS' ? 'span:has-text("3DS")' : 'svg')
-        .first();
-      const color =
-        name === '3DS'
-          ? (await textAndBackground(mark)).fg
-          : await markColor(row);
-      const surface = (await textAndBackground(row)).bg;
-      expect(
-        contrastRatio(color, surface),
-        `símbolo de ${name}`,
-      ).toBeGreaterThanOrEqual(3);
-    }
-  });
-
-  test('UI-PLAT-04: Switch e Switch 2 vermelhos, PS5 azul, PC verde, 3DS cinza-azulado e as demais com a mesma cor neutra', async ({
-    page,
-    account,
-  }) => {
-    await loginWithPassword(page, account);
-    await page.goto('/configuracoes');
-    await expect(page.getByRole('switch', { name: 'PS5' })).toBeVisible();
-
-    const color = async (name: string): Promise<Rgb> => {
-      const row = rowOf(page.getByRole('switch', { name, exact: true }));
-      return name === '3DS'
-        ? (await textAndBackground(row.getByText('3DS').first())).fg
-        : markColor(row);
-    };
-    const switch1 = await color('Switch');
-    const switch2 = await color('Switch 2');
-    const ps5 = await color('PS5');
-    const pc = await color('PC');
-    const ds3 = await color('3DS');
-
-    expect(isRed(switch1)).toBe(true);
-    expect(isRed(switch2)).toBe(true);
-    expect(ps5[2]).toBeGreaterThan(ps5[0] + 40);
-    expect(ps5[2]).toBeGreaterThan(ps5[1]);
-    expect(pc[1]).toBeGreaterThan(pc[0] + 25);
-    expect(pc[1]).toBeGreaterThan(pc[2] + 15);
-    expect(ds3[2]).toBeGreaterThanOrEqual(ds3[0]);
-    expect(spread(ds3)).toBeLessThan(60);
-    expect(new Set([switch1, ps5, pc, ds3].map((rgb) => rgb.join())).size).toBe(
-      4,
-    );
-    const others = new Set<string>();
-    for (const name of [
-      'PS4',
-      'Xbox Series',
-      'Xbox One',
-      'Steam Deck',
-      'Celular',
-    ]) {
-      others.add((await color(name)).join());
-    }
-    expect(others.size).toBe(1);
   });
 });
 

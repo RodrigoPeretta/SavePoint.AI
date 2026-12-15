@@ -79,10 +79,13 @@ export async function routePhoto(
   return seen;
 }
 
-/** Answers `/api/games-search` with the F03 fixture. */
-export async function routeSearch(page: Page): Promise<void> {
+/** Answers `/api/games-search` with a fixture of tests/fixtures/games-search (the F03 one by default). */
+export async function routeSearch(
+  page: Page,
+  fixture = 'zelda.json',
+): Promise<void> {
   const body = readFileSync(
-    resolve(process.cwd(), 'tests/fixtures/games-search/zelda.json'),
+    resolve(process.cwd(), `tests/fixtures/games-search/${fixture}`),
     'utf8',
   );
   await page.route('**/api/games-search*', (route) =>
@@ -243,21 +246,6 @@ export async function textAndBackground(
     if (a > 0) return { fg: [fr, fg, fb], bg: [r, g, b] };
   }
   return { fg: [fr, fg, fb], bg: [0, 0, 0] };
-}
-
-/** Color of the first drawn mark inside the element: the fill of an svg shape, else the text color. */
-export async function markColor(locator: Locator): Promise<Rgb> {
-  const page = locator.page();
-  const css = await locator.evaluate((element) => {
-    const shape = element.querySelector('svg path, svg circle, svg rect');
-    if (shape !== null) {
-      const fill = getComputedStyle(shape).fill;
-      if (fill !== 'none') return fill;
-    }
-    return getComputedStyle(element).color;
-  });
-  const [r, g, b] = await cssToRgba(page, css);
-  return [r, g, b];
 }
 
 /** RGBA pixels of a screenshot region, decoded inside the page. */

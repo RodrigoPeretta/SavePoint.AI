@@ -3,7 +3,7 @@ import { appUrl } from '../support/local-env';
 
 // covers API-LIC-01 (S18); needs the app of `npm run env:start`
 describe('licença dos desenhos', () => {
-  it('API-LIC-01: /licenses/bootstrap-icons.txt traz o aviso, a licença MIT e a origem do Steam Deck', async () => {
+  it('API-LIC-01: /licenses/bootstrap-icons.txt traz o aviso e a licença MIT e não cita símbolos de plataforma', async () => {
     const response = await fetch(`${appUrl()}/licenses/bootstrap-icons.txt`);
     const body = await response.text();
 
@@ -13,7 +13,6 @@ describe('licença dos desenhos', () => {
     expect(body).toContain('The Bootstrap Authors');
     expect(body).toContain('MIT');
     expect(body).toContain('Permission is hereby granted, free of charge');
-    expect(body).toContain('Simple Icons');
-    expect(body.toLowerCase()).toContain('steam deck');
+    expect(body).not.toMatch(/simple icons|steam|playstation|xbox|nintendo/i);
   });
 });
