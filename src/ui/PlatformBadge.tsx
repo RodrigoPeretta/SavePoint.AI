@@ -13,7 +13,7 @@ export function PlatformBadge({
 }: PlatformBadgeProps): React.JSX.Element {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${PLATFORM_FILL[platform]}`}
+      className={`inline-flex items-center rounded-sm px-2.25 py-0.75 text-xs font-semibold whitespace-nowrap ${PLATFORM_FILL[platform]}`}
     >
       {name}
     </span>
