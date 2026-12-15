@@ -185,7 +185,7 @@ export function GamePage(): React.JSX.Element {
   }
 
   return (
-    <PageShell title={title} headerAction={<BackLink />}>
+    <PageShell title={title} top={<BackLink />}>
       {content}
     </PageShell>
   );

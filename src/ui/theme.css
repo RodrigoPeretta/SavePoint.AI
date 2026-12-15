@@ -76,6 +76,21 @@
   --tone-de-olho: #3a2a12;
   --tone-zerados: #2f1530;
   color-scheme: dark;
+
+  /* Room the offline notice takes at the top: 0 while there is none (F17 S8).
+     The page scrolls a focused control clear of it (S27). */
+  --offline-notice-height: 0rem;
+  scroll-padding-block: calc(var(--offline-notice-height) + 0.5rem) 0.5rem;
+}
+
+:root:has([data-offline-notice]) {
+  --offline-notice-height: 3.75rem;
+}
+
+@media (width >= 64rem) {
+  :root:has([data-offline-notice]) {
+    --offline-notice-height: 2.5rem;
+  }
 }
 
 body,

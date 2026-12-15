@@ -68,7 +68,7 @@ export function SettingsPage(): React.JSX.Element {
   };
 
   return (
-    <PageShell title="Configurações" headerAction={<BackLink />}>
+    <PageShell title="Configurações" top={<BackLink />}>
       <Card title="Minhas plataformas">
         {shownPlatforms === undefined ? (
           <PreferencesState failed={preferences.isError} onRetry={retry} />

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { MAIN_TABS } from './BottomNav';
+import { MAIN_TABS, type MainTab } from './BottomNav';
 
 /** Router state the tab screens pass when opening a secondary screen. */
 export interface BackState {
@@ -7,13 +7,13 @@ export interface BackState {
 }
 
 /** The tab the screen was opened from (router state), or Backlog. */
-function backTarget(state: unknown): string {
+export function originTab(state: unknown): MainTab {
   if (typeof state === 'object' && state !== null && 'from' in state) {
     const from = state.from;
     const tab = MAIN_TABS.find((item) => item.path === from);
-    if (tab !== undefined) return tab.path;
+    if (tab !== undefined) return tab;
   }
-  return '/';
+  return MAIN_TABS[0];
 }
 
 /** "Voltar" of the secondary screens: back to the tab they came from (S3, S4). */
@@ -21,8 +21,8 @@ export function BackLink(): React.JSX.Element {
   const location = useLocation();
   return (
     <Link
-      to={backTarget(location.state)}
-      className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      to={originTab(location.state).path}
+      className="inline-flex items-center gap-1 self-start rounded-md py-1 pr-2 text-sm font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <svg
         aria-hidden="true"

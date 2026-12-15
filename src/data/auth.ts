@@ -128,6 +128,60 @@ export function useSessionState(): SessionState {
   return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 
+/** Name and photo of the account, for display only (layout-visual/TD-02). */
+export interface Account {
+  name: string;
+  /** An `https:` link, or `null` when there is no photo to show. */
+  photoUrl: string | null;
+}
+
+/** A text of the session, or `null` when absent, blank or of another type. */
+const sessionText = z.string().trim().min(1).nullable().catch(null);
+const sessionPhoto = z
+  .url({ protocol: /^https$/ })
+  .nullable()
+  .catch(null);
+
+/**
+ * What the app reads of the session's user. `user_metadata` can be edited by the
+ * account itself, so it is never used for permission, and anything unexpected in
+ * it becomes `null` instead of an error (S11).
+ */
+const accountSchema = z.object({
+  email: sessionText,
+  user_metadata: z
+    .object({
+      full_name: sessionText,
+      name: sessionText,
+      avatar_url: sessionPhoto,
+      picture: sessionPhoto,
+    })
+    .nullable()
+    .catch(null),
+});
+
+/** Name and photo out of the session's user (S9, S10). */
+export function readAccount(user: unknown): Account {
+  const parsed = accountSchema.safeParse(user);
+  const metadata = parsed.data?.user_metadata;
+  return {
+    name:
+      metadata?.full_name ??
+      metadata?.name ??
+      parsed.data?.email?.split('@')[0] ??
+      'Conta',
+    photoUrl: metadata?.avatar_url ?? metadata?.picture ?? null,
+  };
+}
+
+/** The account of the current session. */
+export function useAccount(): Account {
+  const session = useSessionState();
+  return readAccount(
+    session.status === 'signed-in' ? session.session.user : null,
+  );
+}
+
 /** Starts the Google OAuth (PKCE), coming back to the app's origin (S8). */
 export function useGoogleSignIn(): UseMutationResult<void, Error, void> {
   return useMutation({

@@ -2,7 +2,8 @@ Desenhos de terceiros usados no SavePoint
 
 1. Bootstrap Icons 1.13 (https://icons.getbootstrap.com)
    Símbolos: Nintendo Switch, PlayStation, Xbox, monitor (PC) e telefone
-   (Celular). Copiados para src/ui/PlatformLogo.tsx.
+   (Celular), em src/ui/PlatformLogo.tsx; ícones das abas, Configurações e
+   Adicionar, em src/ui/icons.tsx.
 
 2. Símbolo do Steam Deck: Simple Icons 16.41 (https://simpleicons.org),
    ícone "steamdeck". O conjunto é publicado em CC0, mas este ícone não tem

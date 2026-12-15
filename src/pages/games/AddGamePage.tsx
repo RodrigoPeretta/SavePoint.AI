@@ -71,7 +71,7 @@ export function AddGamePage(): React.JSX.Element {
   }
 
   return (
-    <PageShell title="Adicionar jogo" headerAction={<BackLink />}>
+    <PageShell title="Adicionar jogo" top={<BackLink />}>
       {content}
     </PageShell>
   );
