@@ -4,6 +4,10 @@ interface ToggleProps {
   /** Visible label and accessible name of the switch. */
   label: string;
   checked: boolean;
+  /**
+   * Ignores clicks for now (a save is running). The switch keeps the focus: a
+   * native `disabled` would drop it in the middle of the keyboard flow (F17 S27).
+   */
   disabled?: boolean;
   onChange: (next: boolean) => void;
   /** Shown before the label, in the same row (for example, a PlatformLogo). */
@@ -30,11 +34,11 @@ export function Toggle({
         role="switch"
         aria-checked={checked}
         aria-labelledby={labelId}
-        disabled={disabled}
+        aria-disabled={disabled}
         onClick={() => {
-          onChange(!checked);
+          if (!disabled) onChange(!checked);
         }}
-        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${
           checked
             ? 'border-accent bg-accent'
             : 'border-border bg-surface-raised'

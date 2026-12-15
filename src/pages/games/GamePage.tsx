@@ -4,6 +4,7 @@ import { useCategories } from '@/data/categories';
 import { useDeleteGame, useGame, type Game } from '@/data/games';
 import { useMyPlatforms } from '@/data/preferences';
 import type { PlatformKey } from '@/domain/platforms/catalog';
+import { useContentFocus } from '@/lib/use-content-focus';
 import { BackLink, originTab } from '@/ui/BackLink';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -40,6 +41,7 @@ function GameDetail({
   const categories = useCategories();
   const [editing, setEditing] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  useContentFocus(editing ? 'edit' : 'read');
   const close = (): void => {
     setDialog(null);
   };

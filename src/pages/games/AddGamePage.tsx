@@ -2,6 +2,7 @@ import type { GameSearchResult } from '@shared/games-search';
 import { useState } from 'react';
 import { useMyPlatforms } from '@/data/preferences';
 import type { PlatformKey } from '@/domain/platforms/catalog';
+import { useContentFocus } from '@/lib/use-content-focus';
 import { BackLink } from '@/ui/BackLink';
 import { Button } from '@/ui/Button';
 import { Message } from '@/ui/Message';
@@ -19,6 +20,7 @@ export function AddGamePage(): React.JSX.Element {
   const [text, setText] = useState('');
   const [filter, setFilter] = useState<PlatformKey | null>(null);
   const [form, setForm] = useState<FormSource | null>(null);
+  useContentFocus(form === null ? 'search' : 'form');
 
   let content: React.JSX.Element;
   if (myPlatforms.data === undefined) {

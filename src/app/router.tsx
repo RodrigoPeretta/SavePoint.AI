@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
+import { BackLink } from '@/ui/BackLink';
 import { PageShell } from '@/ui/PageShell';
 import { AppLayout } from './AppLayout';
 import { Loading } from './Loading';
@@ -41,11 +42,18 @@ const SettingsPage = lazy(async () => {
 });
 
 /** A whole screen loaded on demand, with "Carregando…" meanwhile. */
-function Screen({ children }: { children: ReactNode }): React.JSX.Element {
+function Screen({
+  children,
+  top,
+}: {
+  children: ReactNode;
+  /** Row above the title while it loads ("Voltar" of the secondary screens). */
+  top?: ReactNode;
+}): React.JSX.Element {
   return (
     <Suspense
       fallback={
-        <PageShell title="SavePoint">
+        <PageShell title="SavePoint" top={top}>
           <Loading />
         </PageShell>
       }
@@ -94,7 +102,7 @@ export const router = createBrowserRouter([
       {
         path: 'adicionar',
         element: (
-          <Screen>
+          <Screen top={<BackLink />}>
             <AddGamePage />
           </Screen>
         ),
@@ -102,7 +110,7 @@ export const router = createBrowserRouter([
       {
         path: 'jogos/:id',
         element: (
-          <Screen>
+          <Screen top={<BackLink />}>
             <GamePage />
           </Screen>
         ),
@@ -110,7 +118,7 @@ export const router = createBrowserRouter([
       {
         path: 'configuracoes',
         element: (
-          <Screen>
+          <Screen top={<BackLink />}>
             <SettingsPage />
           </Screen>
         ),

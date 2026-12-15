@@ -1,6 +1,11 @@
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { useAccount } from '@/data/auth';
-import { focusMainContent, MAIN_CONTENT_ID } from '@/lib/main-content';
+import {
+  focusMainContent,
+  MAIN_CONTENT_ID,
+  SCREEN_AREA_ID,
+} from '@/lib/main-content';
+import { useContentFocus } from '@/lib/use-content-focus';
 import { SideNav } from '@/ui/SideNav';
 
 /**
@@ -10,6 +15,7 @@ import { SideNav } from '@/ui/SideNav';
  */
 export function AppLayout(): React.JSX.Element {
   const account = useAccount();
+  useContentFocus(useLocation().pathname, SCREEN_AREA_ID);
   return (
     <div className="lg:flex">
       <a
@@ -24,7 +30,11 @@ export function AppLayout(): React.JSX.Element {
         Pular para o conteúdo
       </a>
       <SideNav account={account} />
-      <div className="min-w-0 flex-1">
+      <div
+        id={SCREEN_AREA_ID}
+        tabIndex={-1}
+        className="min-w-0 flex-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+      >
         <Outlet />
       </div>
     </div>
