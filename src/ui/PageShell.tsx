@@ -7,6 +7,8 @@ interface PageShellProps {
   children: ReactNode;
   /** Row above the title: "Voltar", or the logo and the settings gear. */
   top?: ReactNode;
+  /** Centered narrow column on the desktop: the entry screen (S24). */
+  narrow?: boolean;
 }
 
 /**
@@ -18,10 +20,13 @@ export function PageShell({
   title,
   children,
   top,
+  narrow = false,
 }: PageShellProps): React.JSX.Element {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col">
-      <header className="flex flex-col gap-3 px-4 pt-6 pb-4">
+    <div
+      className={`mx-auto flex min-h-dvh w-full max-w-3xl flex-col ${narrow ? 'lg:max-w-md lg:justify-center' : 'lg:max-w-6xl'}`}
+    >
+      <header className="flex flex-col gap-3 px-4 pt-6 pb-4 lg:px-8">
         {top}
         <h1 className="font-display text-3xl font-bold tracking-tight wrap-anywhere text-text">
           {title}
@@ -30,7 +35,7 @@ export function PageShell({
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}
-        className="flex flex-1 flex-col gap-4 px-4 pb-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        className={`flex flex-col gap-4 px-4 pb-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent lg:px-8 ${narrow ? 'flex-1 lg:flex-none' : 'flex-1'}`}
       >
         {children}
       </main>

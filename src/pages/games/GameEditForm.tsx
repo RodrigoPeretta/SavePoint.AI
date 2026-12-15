@@ -118,7 +118,7 @@ export function GameEditForm({
 
   return (
     <Card title="Editar">
-      <div className="flex w-full flex-col gap-3">
+      <div className="grid w-full items-start gap-3 lg:grid-cols-2 lg:gap-x-6">
         <TextField
           label="Título"
           value={title}

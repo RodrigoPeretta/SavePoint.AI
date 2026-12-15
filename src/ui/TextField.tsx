@@ -9,7 +9,11 @@ interface TextFieldProps extends Omit<
   error?: string;
 }
 
-/** Text input with label, optional help text and error message. */
+/**
+ * Text input with label, optional help text and error message. The ring follows
+ * `:focus`: the calendar button of a date input has the focus without matching
+ * `:focus-visible` on the input (F17 S27).
+ */
 export function TextField({
   label,
   help,
@@ -34,7 +38,7 @@ export function TextField({
         id={id}
         aria-invalid={error === undefined ? undefined : true}
         aria-describedby={describedBy}
-        className="rounded-md border border-border bg-surface px-3 py-2 text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-accent aria-invalid:border-error"
+        className="rounded-md border border-border bg-surface px-3 py-2 text-text placeholder:text-text-muted focus:outline-2 focus:outline-accent aria-invalid:border-error"
         {...props}
       />
       {help === undefined ? null : (

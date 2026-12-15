@@ -45,7 +45,7 @@ export function LoginPage(): React.JSX.Element {
   }, [hasErrorParams, location.pathname, navigate]);
 
   return (
-    <PageShell title={<FullLogo />}>
+    <PageShell title={<FullLogo />} narrow>
       {returnError === 'not-authorized' ? (
         <Message tone="error">Acesso não autorizado</Message>
       ) : null}

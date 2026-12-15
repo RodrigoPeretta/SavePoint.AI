@@ -74,18 +74,20 @@ export function SettingsPage(): React.JSX.Element {
           <PreferencesState failed={preferences.isError} onRetry={retry} />
         ) : (
           <>
-            {PLATFORM_CATALOG.map((platform) => (
-              <Toggle
-                key={platform.key}
-                label={platform.name}
-                checked={shownPlatforms.includes(platform.key)}
-                disabled={saving}
-                leading={<PlatformLogo platform={platform.key} />}
-                onChange={(on) => {
-                  onPlatform(platform.key, on);
-                }}
-              />
-            ))}
+            <div className="grid w-full gap-3 lg:grid-cols-2 lg:gap-x-12">
+              {PLATFORM_CATALOG.map((platform) => (
+                <Toggle
+                  key={platform.key}
+                  label={platform.name}
+                  checked={shownPlatforms.includes(platform.key)}
+                  disabled={saving}
+                  leading={<PlatformLogo platform={platform.key} />}
+                  onChange={(on) => {
+                    onPlatform(platform.key, on);
+                  }}
+                />
+              ))}
+            </div>
             {lastRefused ? (
               <Message tone="error">
                 Mantenha pelo menos uma plataforma.
@@ -97,48 +99,52 @@ export function SettingsPage(): React.JSX.Element {
           </>
         )}
       </Card>
-      <Card title="Som">
-        {shownSound === undefined ? (
-          <PreferencesState failed={preferences.isError} onRetry={retry} />
-        ) : (
-          <>
-            <Toggle
-              label="Som"
-              checked={shownSound}
-              disabled={saving}
-              onChange={onSound}
-            />
-            {setSound.isError ? (
-              <Message tone="error">{SAVE_FAILED}</Message>
-            ) : null}
-          </>
-        )}
-      </Card>
-      <Card title="Dados">
-        <Button variant="secondary" disabled>
-          Importar <Badge>Em breve</Badge>
-        </Button>
-        <Button variant="secondary" disabled>
-          Exportar <Badge>Em breve</Badge>
-        </Button>
-      </Card>
-      <Card title="Conta">
-        {signOut.isError ? (
-          <Message tone="error">Não foi possível sair. Tente de novo.</Message>
-        ) : null}
-        <Button
-          variant="danger"
-          disabled={signOut.isPending}
-          onClick={() => {
-            signOut.mutate();
-          }}
-        >
-          Sair
-        </Button>
-      </Card>
-      <Card title="Ambiente">
-        <HealthState health={health} />
-      </Card>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Card title="Som">
+          {shownSound === undefined ? (
+            <PreferencesState failed={preferences.isError} onRetry={retry} />
+          ) : (
+            <>
+              <Toggle
+                label="Som"
+                checked={shownSound}
+                disabled={saving}
+                onChange={onSound}
+              />
+              {setSound.isError ? (
+                <Message tone="error">{SAVE_FAILED}</Message>
+              ) : null}
+            </>
+          )}
+        </Card>
+        <Card title="Dados">
+          <Button variant="secondary" disabled>
+            Importar <Badge>Em breve</Badge>
+          </Button>
+          <Button variant="secondary" disabled>
+            Exportar <Badge>Em breve</Badge>
+          </Button>
+        </Card>
+        <Card title="Conta">
+          {signOut.isError ? (
+            <Message tone="error">
+              Não foi possível sair. Tente de novo.
+            </Message>
+          ) : null}
+          <Button
+            variant="danger"
+            disabled={signOut.isPending}
+            onClick={() => {
+              signOut.mutate();
+            }}
+          >
+            Sair
+          </Button>
+        </Card>
+        <Card title="Ambiente">
+          <HealthState health={health} />
+        </Card>
+      </div>
     </PageShell>
   );
 }

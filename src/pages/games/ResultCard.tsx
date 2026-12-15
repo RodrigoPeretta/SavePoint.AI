@@ -25,7 +25,7 @@ export function ResultCard({
       onClick={() => {
         onPick(result);
       }}
-      className="flex w-full min-w-0 items-center gap-3 rounded-lg border border-border bg-surface p-3 text-left shadow-card transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="flex h-full w-full min-w-0 items-center gap-3 rounded-lg border border-border bg-surface p-3 text-left shadow-card transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {result.coverUrl === null ? (
         <span
@@ -45,7 +45,7 @@ export function ResultCard({
         />
       )}
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-semibold break-words text-text">
+        <span className="font-semibold wrap-anywhere text-text">
           {result.title}
         </span>
         <span className="text-sm text-text-muted">
