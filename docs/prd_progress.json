@@ -297,12 +297,14 @@
         "F04"
       ],
       "status": "pending",
-      "branch": null,
+      "branch": "f17-layout-computador-visual",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
+      "lane": "full",
+      "lane_reason": "Size (15 acceptance criteria), Foundation (likely new dependency: icon set), personal and external data (Google account name and photo)",
       "started_at": null,
-      "updated_at": null,
+      "updated_at": "2026-12-15T12:00:00Z",
       "completed_at": null
     }
   }
