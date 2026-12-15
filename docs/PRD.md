@@ -53,7 +53,7 @@ Exemplos: FF VI pelo PS Plus, quero jogar → `ASSINATURA` + `NA_FILA`. Advance 
 
 **Regra geral de telas** (da F17 em diante, em toda feature com tela): funcionam no celular (390×844) e no computador (1280×800), sem rolagem lateral e sem conteúdo cortado, conferidas nos dois tamanhos. No computador, tudo funciona por teclado, com foco visível.
 
-**Referência visual** (F17 e F07 a F10): duas imagens aprovadas pelo dono, celular e computador, guardadas só na máquina dele (`docs/design/`, fora do repositório). Onde uma imagem divergir deste PRD, vale o PRD.
+**Referência visual** (F17 e F07 a F10): imagens aprovadas pelo dono, guardadas só na máquina dele (`docs/design/`, fora do repositório): `celular.png` e `computador.png` para as telas, `logo.png` para o logotipo. O disquete e o cubo que aparecem nas telas não valem mais. Onde uma imagem divergir deste PRD, vale o PRD.
 
 ### F00. Base do projeto
 Ferramentas do repositório, ambiente local, quality gates e infraestrutura de testes, como aprovado em `docs/project-base-proposal.md`. Toda feature de produto depende dela.
@@ -68,7 +68,7 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 ### F02. Estrutura do app
 **Story:** Como usuário, quero um app para celular e computador, no navegador ou instalado, com navegação simples e cara de menu de console, e configurar as minhas plataformas.
 **Capacidades:**
-- PWA instalável no celular e no computador (nome e ícone SavePoint; o ícone é o disquete, F17).
+- PWA instalável no celular e no computador (nome e ícone SavePoint; o ícone é o logotipo simplificado, F17).
 - Abas: Backlog · Meus jogos · De olho · Zerados · Painel. A aba Painel fica escondida até a F11 existir. No celular, navegação inferior e botão flutuante "+", que abre Adicionar jogo; no computador, navegação lateral (F17).
 - Tema: escuro por padrão; fundo em degradê suave que muda de tom por aba e se dissolve no fundo; cor de destaque por plataforma (Switch/Switch 2 vermelho, PS5 azul, PC verde, 3DS cinza-azulado) e logotipo da plataforma (F17); fonte display nos títulos e fonte legível no resto.
 - Telas vazias com orientação em todas as listas.
@@ -164,11 +164,11 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 ### F09. Backlog
 **Story:** Como usuário, quero ver o que estou jogando e o que vem na fila, e mover os jogos entre os status com um toque.
 **Capacidades:**
-- Jogos `NA_FILA` e `JOGANDO`; os `JOGANDO` primeiro, em destaque.
+- Lista em seções: "Jogando" primeiro, com destaque visual nos cartões, e depois "Na fila". Seção sem jogos não aparece.
 - Cartão: capa, título, plataforma, categoria, nota, horas, status.
 - Ações rápidas: Começar a jogar · Zerei · Abandonei · Tirar do backlog (fluxos da F04).
-- Filtros: plataforma, categoria, status; chips extras para ver `ZERADO` e `ABANDONADO`. Busca por título, combinada com os filtros.
-- Ordenação: manual (arrastar ou, no computador, também por teclado; a ordem fica salva), nota, menor tempo, maior tempo, data de inclusão.
+- Filtros: plataforma, categoria, status; chips extras para ver `ZERADO` e `ABANDONADO`, cada um na sua seção ("Zerados", "Abandonados") depois de "Na fila", sem ordem manual. Busca por título, combinada com os filtros.
+- Ordenação: manual (arrastar ou, no computador, também por teclado; a ordem fica salva), nota, menor tempo, maior tempo, data de inclusão. Toda ordenação vale dentro de cada seção; arrastar não leva um jogo para outra seção, o que só acontece pelas ações (ex.: Começar a jogar).
 - Rodapé: total de jogos e soma de horas da fila; jogos sem tempo contados à parte ("3 sem tempo").
 - Botão Atualizar tudo (a busca conta como filtro da lista em tela).
 - Visual conforme as imagens de referência (celular e computador).
@@ -246,7 +246,7 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 ### F16. Transições e comemorações
 **Story:** Como usuário, quero que usar o app seja divertido, como um menu de console.
 **Capacidades:**
-- Efeitos da seção 6.10 do PEDIDO: troca de aba com deslize e ícone que salta; capa que cresce e vira o topo do Detalhe; parallax e fundo desfocado no Detalhe; listas em cascata e reposicionamento animado; cartão que "levanta" ao arrastar; gestos no cartão (direita: Começar a jogar; esquerda: Zerei / Abandonei); shimmer e números piscando no Atualizar; tremor no selo Adiado e linha do tempo animada; gráficos desenhados e números contando no Painel; roleta no "Qual jogo agora?"; pressão visual e vibração curta nos botões.
+- Efeitos da seção 6.10 do PEDIDO: troca de aba com deslize e ícone que salta; capa que cresce e vira o topo do Detalhe; parallax no Detalhe (o fundo desfocado do celular já vem da F17); listas em cascata e reposicionamento animado; cartão que "levanta" ao arrastar; gestos no cartão (direita: Começar a jogar; esquerda: Zerei / Abandonei); shimmer e números piscando no Atualizar; tremor no selo Adiado e linha do tempo animada; gráficos desenhados e números contando no Painel; roleta no "Qual jogo agora?"; pressão visual e vibração curta nos botões.
 - **Zerar um jogo:** tela de "conquista desbloqueada" com selo animado, confete e nota pessoal em estrelas (sem barra de meta).
 - Sombra colorida dos cartões tirada da cor dominante da capa.
 - Som opcional (cliques estilo menu de console), conforme a chave das Configurações.
@@ -259,7 +259,11 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 - **Computador:** navegação lateral em todas as telas com a conta logada, com as abas, Adicionar jogo, Configurações e o nome e a foto da conta Google (sem foto, a inicial do nome). O conteúdo aproveita a largura. Tudo funciona por teclado, com foco visível.
 - **Celular:** mantém a navegação inferior e o botão "+", nas mesmas telas de hoje.
 - O degradê continua mudando de tom por aba e se dissolve no fundo, sem corte seco.
-- **Logotipo único do app**, nos dois tamanhos e no ícone: o disquete.
+- **Logotipo do app:** cartão de memória com um cristal no centro, desenhado em SVG a partir da referência `logo.png`, em duas versões:
+  - **completa**, na tela de entrada, com o nome "SavePoint" em letra pixelada como parte do desenho;
+  - **simplificada**, no ícone do app, na aba do navegador, no cabeçalho e na navegação lateral: só o contorno do cartão e o cristal, legível em 16 px. O nome ao lado dela usa a fonte display do app.
+- O cristal tem desenho próprio e não lembra a rupia de Zelda. O da imagem de referência (hexágono alongado com facetas) lembra, então a silhueta precisa ser outra; a imagem vale para o cartão, as cores e o brilho.
+- **Topo do Detalhe no celular:** a capa do jogo, ampliada e desfocada, é o fundo e se dissolve no fundo da tela, com o texto sempre legível, seja a capa clara ou escura. Sem capa, ou se ela não carregar, usa o degradê da aba de onde o Detalhe foi aberto (sem origem, o do Backlog). No computador, o Detalhe não tem esse fundo. O movimento (parallax) fica na F16.
 - **Logotipo das plataformas**, além da cor de destaque: símbolo simples, de uma cor só, vindo de um conjunto de ícones com licença conferida. Sem ícone disponível, a sigla da plataforma (ex.: "3DS") no mesmo formato.
 - O nome da plataforma aparece junto do logotipo. Onde não couber, fica disponível para leitor de tela; se outra plataforma usa o mesmo símbolo (ex.: Switch e Switch 2), uma sigla curta aparece junto para diferenciar.
 - Os textos de orientação das listas vazias citam o botão que existe na tela: "+" no celular, "Adicionar jogo" no computador.
@@ -420,11 +424,11 @@ Na v1 o SavePoint não terá:
 - Os filtros (plataforma, categoria, fora do backlog, não zerados) e a busca por título se combinam.
 
 ### F09. Backlog
-- A lista mostra Na fila e Jogando, com os Jogando primeiro e em destaque.
+- A lista mostra a seção "Jogando", com cartões em destaque, e depois a seção "Na fila", em qualquer ordenação; seção sem jogos não aparece.
 - As ações rápidas aplicam os mesmos fluxos e regras do Detalhe.
-- Os chips mostram também Zerados e Abandonados quando ligados.
+- Os chips mostram também Zerados e Abandonados quando ligados, cada um na sua seção, depois de "Na fila".
 - A busca por título se combina com os filtros; o Atualizar tudo processa só os jogos que a busca e os filtros deixam na lista.
-- A ordem manual, por arrastar ou por teclado no computador, fica salva entre aberturas; as outras ordenações (nota, menor tempo, maior tempo, data de inclusão) funcionam.
+- A ordem manual, por arrastar ou por teclado no computador, funciona dentro das seções Jogando e Na fila, não muda o status do jogo e fica salva entre aberturas; as outras ordenações (nota, menor tempo, maior tempo, data de inclusão) ordenam dentro de cada seção.
 - O rodapé mostra o total de jogos e a soma de horas da fila, e quantos estão sem tempo.
 
 ### F10. Zerados
@@ -480,7 +484,10 @@ Na v1 o SavePoint não terá:
 - Em 390×844, a navegação inferior e o "+" aparecem nas mesmas telas de antes; a navegação lateral não aparece.
 - Entrada, listas vazias, Adicionar jogo, Detalhe, Configurações e o aviso de sem conexão funcionam nos dois tamanhos, sem rolagem lateral e sem conteúdo cortado; em 1280×800 o conteúdo aproveita a largura.
 - O degradê tem um tom por aba e se dissolve no fundo, sem linha de corte visível, nos dois tamanhos.
-- O disquete é o logotipo do app nos dois tamanhos e o ícone do app instalado.
+- A entrada mostra o logotipo completo (cartão de memória com cristal e o nome em letra pixelada); o ícone do app instalado, a aba do navegador, o cabeçalho e a navegação lateral mostram o simplificado. O disquete não aparece em lugar nenhum.
+- Em 16 px, dá para reconhecer o contorno do cartão e o cristal no logotipo simplificado.
+- O cristal não lembra a rupia de Zelda (conferência do dono).
+- Em 390×844, o topo do Detalhe de um jogo com capa mostra a capa ampliada e desfocada, sem linha de corte com o fundo, e o texto é legível com capa clara e com capa escura; sem capa, ou com a capa que não carrega, mostra o degradê da aba de origem.
 - Toda plataforma do catálogo aparece com cor de destaque e logotipo de uma cor só, ou com a sigla no mesmo formato quando não há ícone.
 - A licença do conjunto de ícones está conferida e registrada.
 - Onde o nome da plataforma não aparece, o leitor de tela o anuncia; plataformas com o mesmo símbolo mostram uma sigla que as diferencia.
@@ -541,3 +548,4 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 - 2026-12-09: F00 com critérios de aceite após a aprovação da proposta da base do projeto.
 - 2026-12-09: refinado após a arquitetura: F01 com lista de contas autorizadas mantida fora do app (tela de gestão fora do escopo); F05 com fechar o app no meio do Atualizar tudo equivalendo a Cancelar; riscos de pausa do Supabase e de perda de dados atualizados; entradas para a arquitetura marcadas como respondidas.
 - 2026-12-15: refinado após a aprovação do novo visual e da versão para computador: app para celular e computador; nova F17 (onda 5, MVP), da qual F05, F10 e F15 passam a depender; ondas seguintes e prazos de Q1 e Q2 deslocados em uma; critério geral de dois tamanhos e teclado; F02 (concluída) com navegação lateral e logotipos de plataforma, pedido de mudança entregue pela F17; F09 com busca por título e ordem manual também por teclado; F10 com média da nota pessoal; app nativo e estúdio do jogo fora do escopo.
+- 2026-12-15: refinado após o logotipo definitivo e dois ajustes visuais: F17 com cartão de memória e cristal no lugar do disquete (versões completa e simplificada) e com a capa desfocada no topo do Detalhe no celular, que sai da F16 (onde fica só o parallax); F09 em seções "Jogando" e "Na fila", com ordenação dentro de cada uma e chips extras em seções próprias.
