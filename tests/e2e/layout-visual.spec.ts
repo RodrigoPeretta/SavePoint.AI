@@ -650,6 +650,8 @@ test.describe('topo do Detalhe no celular', () => {
       4,
     );
 
+    // history.state survives a goto to the URL already open: leave the app first.
+    await page.goto('about:blank');
     await page.goto(`/jogos/${id}`);
     await expect(page.getByText('Jogo Simples').first()).toBeVisible();
     await hideScrollbars(page);

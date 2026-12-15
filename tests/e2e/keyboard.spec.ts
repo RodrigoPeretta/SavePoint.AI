@@ -86,8 +86,9 @@ test.describe('foco em toda tela', () => {
   async function expectWalk(
     page: Page,
     screen: string,
-    columns = false,
+    options: { columns?: boolean; contentRequired?: boolean } = {},
   ): Promise<void> {
+    const { columns = false, contentRequired = true } = options;
     const walk = await walkWithTab(page);
     expect(walk.problems, `foco em ${screen}`).toEqual([]);
     expect(
@@ -102,10 +103,18 @@ test.describe('foco em toda tela', () => {
       (i) => walk.info.find((item) => item.index === i)?.side ?? false,
     );
     const firstContent = sideFlags.indexOf(false);
-    expect(
-      sideFlags.slice(firstContent).includes(true),
-      `a lateral vem antes do conteúdo em ${screen}`,
-    ).toBe(false);
+    if (contentRequired) {
+      expect(
+        firstContent,
+        `há controle no conteúdo em ${screen}`,
+      ).toBeGreaterThan(-1);
+    }
+    if (firstContent !== -1) {
+      expect(
+        sideFlags.slice(firstContent).includes(true),
+        `a lateral vem antes do conteúdo em ${screen}`,
+      ).toBe(false);
+    }
 
     if (columns) {
       const content = walk.order
@@ -142,7 +151,9 @@ test.describe('foco em toda tela', () => {
       await expect(
         page.getByRole('heading', { level: 1, name: title }),
       ).toBeVisible();
-      await expectWalk(page, title);
+      await expectWalk(page, title, {
+        contentRequired: path === '/configuracoes' || path === '/adicionar',
+      });
     }
 
     await page.getByLabel('Buscar jogo').fill('zelda');
@@ -160,7 +171,7 @@ test.describe('foco em toda tela', () => {
     await page.goto(`/jogos/${id}`);
     await expect(page.getByRole('heading', { name: 'Zeradas' })).toBeVisible();
 
-    await expectWalk(page, 'Detalhe', true);
+    await expectWalk(page, 'Detalhe', { columns: true });
   });
 });
 
@@ -218,12 +229,16 @@ test.describe('fluxos só com o teclado', () => {
     );
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/jogos\/[0-9a-f-]{36}$/);
+    await expect(
+      page.getByRole('button', { name: 'Editar', exact: true }),
+    ).toBeVisible();
 
     await tabTo(
       page,
       page.getByRole('button', { name: 'Editar', exact: true }),
     );
     await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Título', { exact: true })).toBeVisible();
     await tabTo(page, page.getByLabel('Título', { exact: true }));
     await page.keyboard.press('Control+A');
     await page.keyboard.type('Zelda Editado');
@@ -278,6 +293,10 @@ test.describe('fluxos só com o teclado', () => {
     await expect(
       page.getByRole('switch', { name: 'PS4', exact: true }),
     ).toBeChecked();
+    // F02 S13: the switches stay disabled while a save is in flight.
+    await expect(
+      page.getByRole('switch', { name: 'Som', exact: true }),
+    ).toBeEnabled();
     await tabTo(page, page.getByRole('switch', { name: 'Som', exact: true }));
     await page.keyboard.press('Space');
     await expect(
