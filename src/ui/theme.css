@@ -128,3 +128,17 @@ body {
 [data-tab='zerados'] {
   --tone: var(--tone-zerados);
 }
+
+/* Blurred cover at the top of the detail (F17 S20): fades out with the same ease
+   as the gradients, so it ends without a line. */
+.cover-fade {
+  mask-image: linear-gradient(
+    180deg,
+    rgb(0 0 0) 0%,
+    rgb(0 0 0 / 0.8) 22%,
+    rgb(0 0 0 / 0.5) 45%,
+    rgb(0 0 0 / 0.22) 66%,
+    rgb(0 0 0 / 0.06) 84%,
+    transparent 100%
+  );
+}

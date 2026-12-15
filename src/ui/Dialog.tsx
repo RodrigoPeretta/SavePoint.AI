@@ -46,10 +46,10 @@ export function Dialog({
           }}
           className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-lg border border-border bg-surface-raised p-5 shadow-card focus-visible:outline-none"
         >
-          <RadixDialog.Title className="font-display text-xl font-semibold text-text">
+          <RadixDialog.Title className="font-display text-xl font-semibold wrap-anywhere text-text">
             {title}
           </RadixDialog.Title>
-          <RadixDialog.Description className="text-sm text-text">
+          <RadixDialog.Description className="text-sm wrap-anywhere text-text">
             {description}
           </RadixDialog.Description>
           <div className="flex flex-col gap-2">{children}</div>

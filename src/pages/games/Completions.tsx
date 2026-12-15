@@ -35,7 +35,7 @@ export function Completions({
                   )}
                 </span>
                 {completion.comment === null ? null : (
-                  <p className="break-words text-text-muted">
+                  <p className="wrap-anywhere text-text-muted">
                     {completion.comment}
                   </p>
                 )}

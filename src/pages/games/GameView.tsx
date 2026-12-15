@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { AccountCategory } from '@/data/categories';
 import type { Game } from '@/data/games';
 import { formatRelease } from '@/domain/games/release';
@@ -28,10 +28,43 @@ function Row({
   return (
     <div className="flex flex-col">
       <dt className="text-xs font-semibold text-text-muted">{label}</dt>
-      <dd className="flex min-w-0 items-center gap-2 text-sm break-words text-text">
+      <dd className="flex min-w-0 items-center gap-2 text-sm wrap-anywhere text-text">
         {children}
       </dd>
     </div>
+  );
+}
+
+/** The cover, or the title's initial when there is none or it does not load (S21). */
+function GameCover({
+  title,
+  coverUrl,
+}: {
+  title: string;
+  coverUrl: string | null;
+}): React.JSX.Element {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (coverUrl === null || coverUrl === failedUrl) {
+    return (
+      <span
+        aria-hidden="true"
+        className="flex h-32 w-24 items-center justify-center rounded-sm border border-border bg-surface-raised font-display text-3xl font-bold text-text-muted lg:h-48 lg:w-36"
+      >
+        {title.charAt(0).toLocaleUpperCase('pt-BR')}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={coverUrl}
+      alt={`Capa de ${title}`}
+      width={96}
+      height={128}
+      onError={() => {
+        setFailedUrl(coverUrl);
+      }}
+      className="h-32 w-24 rounded-sm object-cover lg:h-48 lg:w-36"
+    />
   );
 }
 
@@ -49,22 +82,7 @@ export function GameView({
     <Card>
       <div className="flex w-full min-w-0 items-start gap-4">
         <div className="flex shrink-0 flex-col items-center gap-2">
-          {game.coverUrl === null ? (
-            <span
-              aria-hidden="true"
-              className="flex h-32 w-24 items-center justify-center rounded-sm border border-border bg-surface-raised font-display text-3xl font-bold text-text-muted"
-            >
-              {game.title.charAt(0).toLocaleUpperCase('pt-BR')}
-            </span>
-          ) : (
-            <img
-              src={game.coverUrl}
-              alt={`Capa de ${game.title}`}
-              width={96}
-              height={128}
-              className="h-32 w-24 rounded-sm object-cover"
-            />
-          )}
+          <GameCover title={game.title} coverUrl={game.coverUrl} />
           <LockButton game={game} field="cover" />
         </div>
         <dl className="grid min-w-0 flex-1 grid-cols-1 gap-2">

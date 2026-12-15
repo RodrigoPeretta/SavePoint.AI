@@ -16,13 +16,20 @@ export function originTab(state: unknown): MainTab {
   return MAIN_TABS[0];
 }
 
+interface BackLinkProps {
+  /** On the phone it sits over the blurred cover: text color, to read on any cover. */
+  overCover?: boolean;
+}
+
 /** "Voltar" of the secondary screens: back to the tab they came from (S3, S4). */
-export function BackLink(): React.JSX.Element {
+export function BackLink({
+  overCover = false,
+}: BackLinkProps): React.JSX.Element {
   const location = useLocation();
   return (
     <Link
       to={originTab(location.state).path}
-      className="inline-flex items-center gap-1 self-start rounded-md py-1 pr-2 text-sm font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className={`inline-flex items-center gap-1 self-start rounded-md py-1 pr-2 text-sm font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${overCover ? 'max-lg:text-text' : ''}`}
     >
       <svg
         aria-hidden="true"
