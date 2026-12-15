@@ -13,7 +13,7 @@ function platformsOf(keys: readonly string[]): readonly Platform[] {
   return PLATFORM_CATALOG.filter((platform) => known.has(platform.key));
 }
 
-/** One search result (S6): cover or initial, title, year or "Sem data", short platform badges. */
+/** One search result (S6): cover or initial, title, year or "Sem data", platform badges. */
 export function ResultCard({
   result,
   onPick,
@@ -58,7 +58,6 @@ export function ResultCard({
                 key={platform.key}
                 platform={platform.key}
                 name={platform.name}
-                short
               />
             ))}
           </span>

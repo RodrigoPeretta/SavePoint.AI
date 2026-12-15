@@ -201,7 +201,7 @@ export function GamePage(): React.JSX.Element {
         coverUrl={game.data?.coverUrl ?? null}
         tab={originTab(location.state).key}
       />
-      <PageShell title={title} top={<BackLink overCover />}>
+      <PageShell title={title} titleFont="display" top={<BackLink overCover />}>
         {content}
       </PageShell>
     </div>

@@ -1,10 +1,11 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef } from 'react';
+import { PLATFORM_FILL, type PlatformFillKey } from './platform-fill';
 
 export interface ChipOption {
   value: string;
   label: string;
-  /** Decorative mark before the label; gets whether the chip is checked. */
-  leading?: (checked: boolean) => ReactNode;
+  /** Fills the chip with the platform's color, like its badge (F17 S16). */
+  platform?: PlatformFillKey;
 }
 
 interface ChipGroupProps {
@@ -13,6 +14,21 @@ interface ChipGroupProps {
   options: readonly ChipOption[];
   value: string;
   onChange: (value: string) => void;
+}
+
+/**
+ * Look of a chip. The checked one has a light border, whatever its color; the
+ * focus indicator is an outline outside it, so both show together (F17 S16).
+ */
+function chipClasses(option: ChipOption, checked: boolean): string {
+  const fill =
+    option.platform === undefined
+      ? 'bg-surface-raised text-text'
+      : PLATFORM_FILL[option.platform];
+  const border = checked
+    ? 'border-text'
+    : 'border-transparent hover:border-text-muted';
+  return `${fill} ${border}`;
 }
 
 /** Index the key moves to from `current`, or `null` for any other key. */
@@ -89,13 +105,8 @@ export function ChipGroup({
               event.preventDefault();
               select(next);
             }}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-              checked
-                ? 'border-accent bg-accent text-text-inverse'
-                : 'border-border bg-surface text-text hover:bg-surface-raised'
-            }`}
+            className={`inline-flex cursor-pointer items-center rounded-full border-2 px-3 py-1 text-sm font-semibold select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${chipClasses(option, checked)}`}
           >
-            {option.leading?.(checked)}
             {option.label}
           </div>
         );

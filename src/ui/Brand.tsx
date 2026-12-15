@@ -3,7 +3,7 @@ export function Brand(): React.JSX.Element {
   return (
     <span className="inline-flex items-center gap-2">
       <img src="/icon.svg" alt="" width={32} height={32} className="h-8 w-8" />
-      <span className="font-display text-xl font-bold text-text">
+      <span className="font-pixel text-pixel-brand font-normal text-text">
         SavePoint
       </span>
     </span>

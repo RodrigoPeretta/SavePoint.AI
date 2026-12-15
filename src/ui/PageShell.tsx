@@ -5,11 +5,21 @@ interface PageShellProps {
   /** Text of the page heading, or the full logo on the entry screen (S12). */
   title: ReactNode;
   children: ReactNode;
+  /**
+   * `pixel` for the name of a screen; `display` when the title is the user's
+   * own text, like the game's name in the detail (S30).
+   */
+  titleFont?: 'pixel' | 'display';
   /** Row above the title: "Voltar", or the logo and the settings gear. */
   top?: ReactNode;
   /** Centered narrow column on the desktop: the entry screen (S24). */
   narrow?: boolean;
 }
+
+const TITLE_CLASSES = {
+  pixel: 'font-pixel text-pixel-title font-normal',
+  display: 'font-display text-3xl font-bold tracking-tight',
+} as const;
 
 /**
  * Page frame: header with the title (and an optional row above it) and the
@@ -19,6 +29,7 @@ interface PageShellProps {
 export function PageShell({
   title,
   children,
+  titleFont = 'pixel',
   top,
   narrow = false,
 }: PageShellProps): React.JSX.Element {
@@ -28,7 +39,7 @@ export function PageShell({
     >
       <header className="flex flex-col gap-3 px-4 pt-6 pb-4 lg:px-8">
         {top}
-        <h1 className="font-display text-3xl font-bold tracking-tight wrap-anywhere text-text">
+        <h1 className={`wrap-anywhere text-text ${TITLE_CLASSES[titleFont]}`}>
           {title}
         </h1>
       </header>

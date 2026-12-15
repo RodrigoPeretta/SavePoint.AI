@@ -1,17 +1,7 @@
 Desenhos de terceiros usados no SavePoint
 
-1. Bootstrap Icons 1.13 (https://icons.getbootstrap.com)
-   Símbolos: Nintendo Switch, PlayStation, Xbox, monitor (PC) e telefone
-   (Celular), em src/ui/PlatformLogo.tsx; ícones das abas, Configurações e
-   Adicionar, em src/ui/icons.tsx.
-
-2. Símbolo do Steam Deck: Simple Icons 16.41 (https://simpleicons.org),
-   ícone "steamdeck". O conjunto é publicado em CC0, mas este ícone não tem
-   licença própria declarada; a origem são as regras de marca da Valve
-   (https://partner.steamgames.com/doc/marketing/branding).
-
-As licenças cobrem os desenhos, não as marcas. Os logotipos são marcas de seus
-donos e servem aqui só para identificar a plataforma de cada jogo.
+Bootstrap Icons 1.13 (https://icons.getbootstrap.com)
+Ícones das abas, de Configurações e de Adicionar, em src/ui/icons.tsx.
 
 --------------------------------------------------------------------------------
 Bootstrap Icons

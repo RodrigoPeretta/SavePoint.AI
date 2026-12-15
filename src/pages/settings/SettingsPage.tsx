@@ -15,7 +15,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Message } from '@/ui/Message';
 import { PageShell } from '@/ui/PageShell';
-import { PlatformLogo } from '@/ui/PlatformLogo';
+import { PlatformBadge } from '@/ui/PlatformBadge';
 import { Toggle } from '@/ui/Toggle';
 
 type HealthQuery = ReturnType<typeof useHealth>;
@@ -78,10 +78,14 @@ export function SettingsPage(): React.JSX.Element {
               {PLATFORM_CATALOG.map((platform) => (
                 <Toggle
                   key={platform.key}
-                  label={platform.name}
+                  label={
+                    <PlatformBadge
+                      platform={platform.key}
+                      name={platform.name}
+                    />
+                  }
                   checked={shownPlatforms.includes(platform.key)}
                   disabled={saving}
-                  leading={<PlatformLogo platform={platform.key} />}
                   onChange={(on) => {
                     onPlatform(platform.key, on);
                   }}

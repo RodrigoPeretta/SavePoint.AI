@@ -1,8 +1,9 @@
 /*
  * SavePoint design tokens (project-base/TD-09). The only file where raw colors
  * are allowed: everything else uses the utilities these tokens generate.
- * Identity (F02): display font Chakra Petch (served by the app, @fontsource,
- * estrutura-app/TD-02), one gradient per tab, one accent color per platform.
+ * Identity (F02, F17): pixel font Jersey 10 for the screen titles and display
+ * font Chakra Petch for the other titles (both served by the app, @fontsource,
+ * estrutura-app/TD-02), one gradient per tab, one color per platform.
  */
 /* Scan only src/ for classes: docs/ and other files must not add CSS to the build. */
 @import 'tailwindcss' source('..');
@@ -32,26 +33,31 @@
   --color-error-soft: #2c1519;
   --color-error-soft-strong: #3f1b20;
 
-  /* Platform accent (PRD F02: Switch/Switch 2 red, PS5 blue, PC green, 3DS
-     blue-gray); every other catalog platform uses the neutral "other" (S8).
-     Each accent reads at 4.5:1 or more on its own "soft" badge background and
-     on the surfaces (F17 S23). */
-  --color-platform-switch: #ff5a63;
-  --color-platform-switch2: #ff737a;
-  --color-platform-ps5: #5b9bff;
-  --color-platform-pc: #3fb950;
-  --color-platform-3ds: #8fa6c4;
-  --color-platform-other: #a8adb5;
-  --color-platform-switch-soft: #32171e;
-  --color-platform-switch2-soft: #321a21;
-  --color-platform-ps5-soft: #172539;
-  --color-platform-pc-soft: #13291e;
-  --color-platform-3ds-soft: #202630;
-  --color-platform-other-soft: #24272e;
+  /* Platforms (layout-visual/TD-03): one solid background per catalog platform,
+     always under the same white text, at 4.5:1 or more (F17 S14, S23). */
+  --color-platform-text: #ffffff;
+  --color-platform-switch: #d9222e;
+  --color-platform-switch2: #a3123f;
+  --color-platform-ps5: #1f62d8;
+  --color-platform-ps4: #1c3f94;
+  --color-platform-xbox-series: #107c10;
+  --color-platform-xbox-one: #4c6b12;
+  --color-platform-pc: #0b7a68;
+  --color-platform-steam-deck: #6b3fd0;
+  --color-platform-3ds: #4d6584;
+  --color-platform-mobile: #a35200;
 
   /* Typography */
   --font-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-pixel: 'Jersey 10', 'Segoe UI', system-ui, sans-serif;
   --font-body: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Sizes of the pixel font: its letters are small for their size, so 42px looks
+     like 30px of the display font and 28px like 20px (F17 S30). */
+  --text-pixel-title: 2.625rem;
+  --text-pixel-title--line-height: 2.25rem;
+  --text-pixel-brand: 1.75rem;
+  --text-pixel-brand--line-height: 2rem;
 
   /* Spacing base unit (p-4 = 4 x --spacing) */
   --spacing: 0.25rem;

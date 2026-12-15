@@ -45,15 +45,18 @@ const SettingsPage = lazy(async () => {
 function Screen({
   children,
   top,
+  titleFont,
 }: {
   children: ReactNode;
   /** Row above the title while it loads ("Voltar" of the secondary screens). */
   top?: ReactNode;
+  /** Font of the screen's own title, so it does not change when the screen arrives (F17 S30). */
+  titleFont?: 'pixel' | 'display';
 }): React.JSX.Element {
   return (
     <Suspense
       fallback={
-        <PageShell title="SavePoint" top={top}>
+        <PageShell title="SavePoint" titleFont={titleFont} top={top}>
           <Loading />
         </PageShell>
       }
@@ -110,7 +113,7 @@ export const router = createBrowserRouter([
       {
         path: 'jogos/:id',
         element: (
-          <Screen top={<BackLink />}>
+          <Screen top={<BackLink />} titleFont="display">
             <GamePage />
           </Screen>
         ),

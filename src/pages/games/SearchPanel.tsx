@@ -5,7 +5,6 @@ import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { Button } from '@/ui/Button';
 import { ChipGroup, type ChipOption } from '@/ui/ChipGroup';
 import { Message } from '@/ui/Message';
-import { PlatformLogo } from '@/ui/PlatformLogo';
 import { TextField } from '@/ui/TextField';
 import { ResultCard } from './ResultCard';
 
@@ -85,16 +84,7 @@ export function SearchPanel({
     ...myPlatforms.map((key) => ({
       value: key,
       label: platformByKey(key).name,
-      // The 3DS has no symbol and its name is already the abbreviation.
-      leading:
-        key === '3ds'
-          ? undefined
-          : (checked: boolean) => (
-              <PlatformLogo
-                platform={key}
-                tone={checked ? 'inherit' : 'platform'}
-              />
-            ),
+      platform: key,
     })),
   ];
 

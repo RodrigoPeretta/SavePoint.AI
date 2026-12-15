@@ -26,7 +26,7 @@ function Row({
   children: ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-0.5">
       <dt className="text-xs font-semibold text-text-muted">{label}</dt>
       <dd className="flex min-w-0 items-center gap-2 text-sm wrap-anywhere text-text">
         {children}
