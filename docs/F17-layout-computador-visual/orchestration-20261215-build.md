@@ -3,11 +3,11 @@
 <!-- STATUS PANEL: rewritten at every step change -->
 | | |
 |---|---|
-| **Agora** | Etapa 5, ciclo 1: H-01 (selos) e H-02 (letra pixelada) da conferência humana; tester |
+| **Agora** | Concluído: `verified`; aguarda a conferência humana, rodada 2 |
 | **Branch** | f17-layout-computador-visual (de develop, base 0483a38) |
 | **Ciclo** | 1 de 3 · faixa completa |
-| **Contrato** | 50/50 automáticos na execução completa · 4 manuais para o dono |
-| **Revisão** | bloqueantes 0 · corrigir agora 0 · dívida 1 |
+| **Contrato** | 52/52 automáticos na execução completa (29138cd) · 4 manuais para o dono |
+| **Revisão** | bloqueantes 0 · corrigir agora 0 · dívida 2 |
 | **Início** | 2026-12-15T12:53Z |
 <!-- /STATUS PANEL -->
 
@@ -24,6 +24,12 @@
 | 4 Contrato | avaliador | `clean`: 50 itens aprovados, 4 manuais | - | - |
 | 5 a 7 Correções, sincronização, confirmação | orquestrador | nada a corrigir; develop sem commits novos; código igual ao avaliado | - | - |
 | 8 Fechamento | orquestrador | `node .claude/check.mjs`: PODE ENTREGAR; dívida e roteiro de conferência gravados | - | - |
+| 5 Ciclo 1, testes | tester | d74b609: 14 vermelhos e 3 verdes de regressão (rodados de novo pelo orquestrador); 2f213f4 corrige uma corrida em `titles` | - | - |
+| 5 Ciclo 1, correção | fixer | 0d03ffa (selos e títulos) e 7bd1b26 (formato do selo e licenças das fontes) | 25m | 191k |
+| 5 Gate completo | orquestrador | check do kit em 29138cd: PODE ENTREGAR | - | - |
+| 5 Revisão da correção | revisor geral | limpa; R-TEST-02 (LOW) vira dívida; cobertura 26/26 após uma devolução | 2m | 84k |
+| 5 e 7 Contrato inteiro | avaliador | `clean`: 52 aprovados, 4 manuais; 3 lacunas de cobertura | 6m | 131k |
+| 8 Fechamento | orquestrador | dívida e roteiro da rodada 2 gravados; app no ar | - | - |
 
 ## Registro
 - preparação: branch certa, árvore limpa, nada em develop que falte aqui

@@ -296,10 +296,10 @@
       "depends_on": [
         "F04"
       ],
-      "status": "implementing",
+      "status": "verified",
       "branch": "f17-layout-computador-visual",
       "cycles": 1,
-      "report_path": "docs/F17-layout-computador-visual/eval-report-2026-12-15T14-32-10Z.md",
+      "report_path": "docs/F17-layout-computador-visual/eval-report-2026-12-15T21-22-31Z.md",
       "failure_reason": null,
       "lane": "full",
       "lane_reason": "Size (17 acceptance criteria), Foundation (likely new dependency: icon set), personal and external data (Google account name and photo)",
