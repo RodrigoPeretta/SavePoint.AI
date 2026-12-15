@@ -48,3 +48,12 @@
   - Registrar em `docs/conventions.md`: corte de 1024 px por CSS, `AppLayout`, `PlatformBadge`/`PlatformLogo`, `icons.tsx`, `desktopHint`, `useAccount` e os ajudantes de teste novos.
 - Arquivos: os das fases anteriores que precisarem de ajuste, `docs/conventions.md`.
 - Pronto quando: os testes de teclado passam e `npm run check` fica verde.
+
+## Fase 6: ajustes da conferência humana (2026-12-15)
+- Passos:
+  - Refazer `PlatformBadge` com fundo cheio e só o nome; remover `PlatformLogo` e a forma curta; usar o selo em Minhas plataformas e o mesmo estilo nos chips de filtro (S14 a S16).
+  - Trocar em `theme.css` as cores de plataforma pelas de layout-visual/TD-03 e remover as que sobrarem.
+  - Servir a Jersey 10 e usá-la nos títulos das telas e no nome "SavePoint"; manter a Chakra Petch no nome do jogo do Detalhe (S30).
+  - Tirar os símbolos de plataforma de `public/licenses/bootstrap-icons.txt` (S18) e atualizar `docs/conventions.md`.
+- Arquivos: `package.json`, `src/main.tsx`, `src/ui/{PlatformBadge,PlatformLogo,ChipGroup,Toggle,PageShell,Brand}.tsx`, `src/ui/theme.css`, `src/pages/settings/SettingsPage.tsx`, `src/pages/games/{GamePage,GameView,ResultCard,SearchPanel}.tsx`, `public/licenses/bootstrap-icons.txt`, `docs/conventions.md`.
+- Pronto quando: os testes de selo, chip, contraste e título passam e `npm run check` fica verde.

@@ -2,15 +2,15 @@
 
 Lane: full (tamanho: 17 critérios do PRD; dado pessoal e externo: nome e foto da conta Google)
 
-_PRD: docs/PRD.md#f17. Decisões: layout-visual/TD-01 e TD-02, estrutura-app/TD-01 e TD-02, architecture/TD-03, TD-09 e TD-10, project-base/TD-01 e TD-09. Depende de: F04._
+_PRD: docs/PRD.md#f17. Decisões: layout-visual/TD-02 e TD-03, estrutura-app/TD-01 e TD-02, architecture/TD-03, TD-09 e TD-10, project-base/TD-01 e TD-09. Depende de: F04._
 
 ## 1. Visão geral
 
-Dá às telas da F01 a F04 o visual aprovado em dois tamanhos: celular (navegação inferior e "+", como hoje) e computador (navegação lateral). Mexe só no front: `src/app`, `src/pages`, `src/ui`, a leitura da conta em `src/data/auth.ts`, os arquivos de `public/` e o seed local. Sem migração, sem função `/api` e sem dependência nova.
+Dá às telas da F01 a F04 o visual aprovado em dois tamanhos: celular (navegação inferior e "+", como hoje) e computador (navegação lateral). Mexe só no front: `src/app`, `src/pages`, `src/ui`, a leitura da conta em `src/data/auth.ts`, os arquivos de `public/` e o seed local. Sem migração, sem função `/api` e com uma dependência nova, a fonte `@fontsource/jersey-10` (estrutura-app/TD-02, revisão).
 
 ## 2. Escopo
 
-**Incluído:** navegação lateral; nome e foto da conta; logotipo do app nas duas versões e ícones da PWA; logotipo das plataformas; degradê sem corte; topo do Detalhe com a capa desfocada no celular; ícones nas abas; cor nos botões de ação; textos das listas vazias por tamanho; uso por teclado no computador.
+**Incluído:** navegação lateral; nome e foto da conta; logotipo do app nas duas versões e ícones da PWA; selo das plataformas; letra pixelada nos títulos; degradê sem corte; topo do Detalhe com a capa desfocada no celular; ícones nas abas; cor nos botões de ação; textos das listas vazias por tamanho; uso por teclado no computador.
 
 **Excluído:**
 - Cartões e listas com jogos (F07 a F10), busca e filtros dessas listas.
@@ -44,18 +44,19 @@ Logotipo
 - **S13** O simplificado (`logo-simplificado.svg` desta pasta) aparece no cabeçalho das abas no celular, na lateral, no favicon e nos ícones da PWA (inclusive o mascarável e o da Apple, sobre o fundo do tema). O ícone provisório da F02 sai.
 
 Plataformas
-- **S14** O selo de plataforma tem a cor de destaque da plataforma, o símbolo de uma cor só e o nome. Símbolos: Switch e Switch 2 (Nintendo Switch), PS5 e PS4 (PlayStation), Xbox Series e Xbox One (Xbox), PC (monitor), Steam Deck (símbolo próprio), Celular (telefone). O 3DS usa a sigla "3DS" no lugar do símbolo, no mesmo formato.
-- **S15** O selo curto mostra o símbolo sem o nome e, quando outra plataforma usa o mesmo símbolo, uma sigla: SW, SW2, PS5, PS4, Series, One. O leitor de tela anuncia só o nome completo, nunca a sigla.
-- **S16** Onde aparece: selo completo no Detalhe; selo curto, um por plataforma na ordem do catálogo, nos resultados da busca; símbolo colorido ao lado do nome em Minhas plataformas e nos chips de filtro. Nos campos de seleção nativos fica só o nome. No Detalhe, o 3DS mostra uma vez só "3DS".
-- **S17** Plataforma guardada num jogo que não está no catálogo aparece só com o texto, sem erro.
-- **S18** Os desenhos do Bootstrap Icons têm o aviso de copyright e a licença MIT publicados com o app em `/licenses/bootstrap-icons.txt`; a origem do símbolo do Steam Deck fica citada no mesmo arquivo.
+- **S14** O selo de plataforma tem fundo cheio na cor da plataforma e o nome completo em branco, sem símbolo e sem sigla. As dez plataformas têm cores diferentes entre si, as de layout-visual/TD-03.
+- **S15** O nome está sempre escrito, e o leitor de tela o anuncia uma vez só. O selo tem uma forma só: não há versão curta.
+- **S16** Onde aparece: no Detalhe; nos resultados da busca, um por plataforma na ordem do catálogo, quebrando linha quando não cabem; em Minhas plataformas, no lugar do nome ao lado da chave; nos chips de filtro, que têm o mesmo fundo e texto. O chip escolhido, "Todas" incluído, é marcado por um contorno claro além do estado para o leitor de tela. Nos campos de seleção nativos fica só o nome.
+- **S17** Plataforma guardada num jogo que não está no catálogo aparece só com o texto, sem selo e sem erro.
+- **S18** Os ícones de interface do Bootstrap Icons têm o aviso de copyright e a licença MIT publicados com o app em `/licenses/bootstrap-icons.txt`. O arquivo não cita mais símbolos de plataforma.
 
 Visual
 - **S19** O degradê tem um tom por aba e chega exatamente à cor de fundo, sem linha visível, nos dois tamanhos e com a página rolada. Adicionar jogo, Configurações e o Detalhe no computador usam o neutro.
 - **S20** No celular, o topo do Detalhe tem como fundo a capa ampliada e desfocada, que se dissolve no fundo da tela. "Voltar", título e os textos sobre ela têm contraste de pelo menos 4,5:1 com capa toda branca e com capa toda preta. A imagem de fundo é decorativa.
 - **S21** Sem capa, enquanto ela carrega ou se ela falhar, o topo mostra o degradê da aba de origem (sem origem, Backlog). No estado "Jogo não encontrado" também. Na capa do cartão, falha de carregamento mostra a inicial do título, como no jogo sem capa.
 - **S22** Zerei aparece em verde; Abandonei, Sair, Excluir jogo e a confirmação de excluir, em vermelho. Textos, posições lógicas e regras de quando cada botão aparece não mudam.
-- **S23** Contraste mínimo: 4,5:1 nos textos de selos e botões; 3:1 nos símbolos sem texto. Os tokens de cor podem mudar de tom para isso, mantendo a família de cor do PRD (Switch vermelho, PS5 azul, PC verde, 3DS cinza-azulado, demais neutro).
+- **S23** Contraste mínimo de 4,5:1 nos textos de selos, chips e botões.
+- **S30** Os títulos das telas (Backlog, Meus jogos, De olho, Zerados, Adicionar jogo e Configurações) e o nome "SavePoint" do cabeçalho e da lateral usam a Jersey 10, servida pelo app, no peso normal da fonte e em tamanho equivalente ao de hoje. No Detalhe, o título da tela é o nome do jogo e continua em Chakra Petch, como os títulos de cartões, diálogos e listas vazias. Enquanto a fonte carrega, o texto aparece na fonte do sistema.
 
 Telas no computador
 - **S24** O conteúdo usa a largura ao lado da lateral (até um máximo confortável em telas muito largas). Em 1280×800: resultados da busca e Minhas plataformas em duas ou mais colunas; Detalhe em duas colunas, com o jogo, as ações e o status à esquerda e zeradas, histórico e links à direita. A entrada é centralizada.
@@ -82,10 +83,10 @@ Telas no computador
 | `src/ui/SideNav.tsx` (`SideNav`) | Recebe `account: { name: string; photoUrl: string \| null }`. Calcula a tela atual e a origem pela rota |
 | `src/ui/Avatar.tsx` (`Avatar`) | `name`, `photoUrl`; foto ou inicial |
 | `src/ui/Brand.tsx` (`Brand`) | Logotipo simplificado com "SavePoint" |
-| `src/ui/PlatformLogo.tsx` (`PlatformLogo`) | `platform`; símbolo decorativo ou a sigla do 3DS. Substitui `PlatformDot`, que sai |
-| `src/ui/PlatformBadge.tsx` (`PlatformBadge`) | `platform`, `name`, `short?`; selo completo ou curto (S14, S15) |
+| `src/ui/PlatformBadge.tsx` (`PlatformBadge`) | `platform`, `name`; selo de fundo cheio com o nome (S14). Substitui `PlatformDot` e `PlatformLogo`, que saem |
 | `src/ui/icons.tsx` | Ícones de interface (abas, Configurações, Adicionar) do Bootstrap Icons |
 | `src/ui/CoverBackdrop.tsx` (`CoverBackdrop`) | `coverUrl: string \| null`, `tab`; fundo do topo do Detalhe (S20, S21) |
+| `src/ui/PageShell.tsx` | Título em letra pixelada; prop para manter a fonte display, usada pelo Detalhe (S30) |
 | `src/ui/Button.tsx` | Variantes novas `success` e `danger` |
 | `src/ui/EmptyState.tsx` | Nova prop `desktopHint` |
 | `src/ui/BackLink.tsx` | Exporta a leitura da aba de origem, usada por `SideNav` e pelo Detalhe |
@@ -98,16 +99,17 @@ Telas no computador
 **Dados:** nenhuma tabela ou migração. `supabase/seed.sql` passa a dar `full_name` "Dev SavePoint" ao usuário de teste, sem foto.
 
 **Decisões aplicadas**
-- layout-visual/TD-01: seis desenhos do Bootstrap Icons e o do Steam Deck do Simple Icons, copiados; 3DS com sigla.
+- layout-visual/TD-03: selo de fundo cheio com o nome, uma cor por plataforma; ícones de interface do Bootstrap Icons, copiados.
+- estrutura-app/TD-02 (revisão de 2026-12-15): Jersey 10 nos títulos das telas.
 - layout-visual/TD-02: `user_metadata` só para exibição, nunca para permissão.
 - estrutura-app/TD-02: já previa trocar o SVG provisório e regerar os PNGs.
 - architecture/TD-09: a capa continua sendo um link; nada é copiado para desfocar.
 
 ## 5. Estratégia de testes
 
-- **Unit:** `readAccount`; `Avatar` (foto, falha, inicial); `PlatformBadge` e `PlatformLogo` para as dez plataformas; `SideNav` (ordem, item atual, origem); `CoverBackdrop` (sem capa, falha); `EmptyState`; `Button`.
+- **Unit:** `readAccount`; `Avatar` (foto, falha, inicial); `PlatformBadge` para as dez plataformas; `SideNav` (ordem, item atual, origem); `CoverBackdrop` (sem capa, falha); `EmptyState`; `Button`.
 - **E2E:** layout, navegação, contraste, degradê, teclado e fluxos, em 390×844 e 1280×800.
-- **Testes existentes:** os e2e rodam hoje em 1280×720, que passa a ser layout de computador. O tester fixa em 390×844 os que provam a navegação inferior, o "+" e os textos do celular (`navigation`, `empty-states`, `theme`, `home`), sem mudar o que provam. Também adapta os que mudam de aparência por esta spec: marcador de cor em `theme.spec.ts` (vira o símbolo), plataformas do resultado em texto com " · " (viram selos) e o título da entrada. Testes com número de regra não mudam.
+- **Testes existentes:** os e2e rodam hoje em 1280×720, que passa a ser layout de computador. O tester fixa em 390×844 os que provam a navegação inferior, o "+" e os textos do celular (`navigation`, `empty-states`, `theme`, `home`), sem mudar o que provam. Também adapta os que mudam de aparência por esta spec: marcador de cor em `theme.spec.ts` (vira o fundo do selo), plataformas do resultado em texto com " · " (viram selos) e o título da entrada. Testes com número de regra não mudam.
 - **Cobertura da F01 à F04 no computador:** os e2e de Adicionar jogo, Detalhe, Configurações, login e sem conexão continuam em largura de computador.
 - **Fixtures:** capas sólidas em `tests/fixtures/covers/`; conta com nome e foto criada pelos ajudantes de `tests/support/`, com `user_metadata` opcional.
 - **Só avaliador ou dono:** fidelidade ao logotipo, leitura em 16 px, aparência geral e a conta Google real na nuvem.
@@ -116,9 +118,8 @@ Telas no computador
 
 - Corte em 1024 px: escolha do dono na entrevista.
 - O cristal é o da imagem do dono e o nome usa letra pixelada: escolha do dono. O redesenho em SVG foi comparado por ele com o original.
-- Ícones de interface do mesmo conjunto das plataformas: um traço só e uma licença só.
-- O selo curto nos resultados vale nos dois tamanhos, porque um jogo pode ter muitas plataformas.
-- PS4, Xbox, Steam Deck e Celular continuam com a cor neutra: o PRD só define cor para Switch, Switch 2, PS5, PC e 3DS.
+- Selos sem logotipo, uma cor por plataforma e letra pixelada nos títulos: escolhas do dono na conferência humana de 2026-12-15, que substituem a primeira versão (símbolo e sigla).
+- "Excluir jogo" fica no fim da coluna direita no computador: aprovado pelo dono em 2026-12-15 (S24).
 - Nome completo da conta, não só o primeiro: a conta Google não garante a separação.
 - Clicar em "Adicionar jogo" já estando nessa tela não apaga o que foi digitado.
 - O ícone de um app já instalado pode demorar a mudar, ou exigir reinstalar: isso depende do sistema.

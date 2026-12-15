@@ -70,7 +70,7 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 **Capacidades:**
 - PWA instalável no celular e no computador (nome e ícone SavePoint; o ícone é o logotipo simplificado, F17).
 - Abas: Backlog · Meus jogos · De olho · Zerados · Painel. A aba Painel fica escondida até a F11 existir. No celular, navegação inferior e botão flutuante "+", que abre Adicionar jogo; no computador, navegação lateral (F17).
-- Tema: escuro por padrão; fundo em degradê suave que muda de tom por aba e se dissolve no fundo; cor de destaque por plataforma (Switch/Switch 2 vermelho, PS5 azul, PC verde, 3DS cinza-azulado) e logotipo da plataforma (F17); fonte display nos títulos e fonte legível no resto.
+- Tema: escuro por padrão; fundo em degradê suave que muda de tom por aba e se dissolve no fundo; uma cor própria por plataforma, no selo com o nome (F17); letra pixelada nos títulos das telas, fonte display nos demais títulos e fonte legível no resto.
 - Telas vazias com orientação em todas as listas.
 - Configurações: **Minhas plataformas** (padrão: Switch, Switch 2, PS5, PC, 3DS); **Som** (desligado por padrão); **Importar** e **Exportar** (entradas para F14 e F15); **Sair**.
 - Sem internet: mensagem clara (o app depende de conexão na v1).
@@ -261,15 +261,16 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 - O degradê continua mudando de tom por aba e se dissolve no fundo, sem corte seco.
 - **Logotipo do app:** cartão de memória com um cristal no centro, desenhado em SVG a partir da referência `logo.png`, em duas versões:
   - **completa**, na tela de entrada, com o nome "SavePoint" em letra pixelada como parte do desenho;
-  - **simplificada**, no ícone do app, na aba do navegador, no cabeçalho e na navegação lateral: só o contorno do cartão e o cristal, legível em 16 px. O nome ao lado dela usa a fonte display do app.
+  - **simplificada**, no ícone do app, na aba do navegador, no cabeçalho e na navegação lateral: só o contorno do cartão e o cristal, legível em 16 px. O nome ao lado dela usa a letra pixelada dos títulos.
 - O cristal é o da imagem de referência (hexágono alongado com facetas, em azul e verde), por escolha do dono.
 - Ícones nas abas e em Configurações, e cor nos botões de ação como nas telas de referência: Zerei em verde; Abandonei, Sair e Excluir jogo em vermelho.
 - **Topo do Detalhe no celular:** a capa do jogo, ampliada e desfocada, é o fundo e se dissolve no fundo da tela, com o texto sempre legível, seja a capa clara ou escura. Sem capa, ou se ela não carregar, usa o degradê da aba de onde o Detalhe foi aberto (sem origem, o do Backlog). No computador, o Detalhe não tem esse fundo. O movimento (parallax) fica na F16.
-- **Logotipo das plataformas**, além da cor de destaque: símbolo simples, de uma cor só, vindo de um conjunto de ícones com licença conferida. Sem ícone disponível, a sigla da plataforma (ex.: "3DS") no mesmo formato.
-- O nome da plataforma aparece junto do logotipo. Onde não couber, fica disponível para leitor de tela; se outra plataforma usa o mesmo símbolo (ex.: Switch e Switch 2), uma sigla curta aparece junto para diferenciar.
+- **Letra pixelada** nos títulos das telas (Backlog, Configurações e as demais). No Detalhe, o nome do jogo continua na fonte display, por ser longo.
+- **Selo das plataformas:** fundo cheio na cor da plataforma e o nome completo em branco, como nas telas de referência, sem logotipo nem sigla. Cada plataforma do catálogo tem uma cor só dela: Switch vermelho, Switch 2 vermelho-escuro, PS5 azul, PS4 azul-escuro, Xbox Series verde, Xbox One verde-oliva, PC verde-azulado, Steam Deck roxo, 3DS cinza-azulado, Celular laranja-escuro.
+- O mesmo selo aparece no Detalhe, nos resultados da busca, nos filtros e em Minhas plataformas.
 - Os textos de orientação das listas vazias citam o botão que existe na tela: "+" no celular, "Adicionar jogo" no computador.
 - Fora essas mudanças visuais, nenhum comportamento da F01 a F04 muda.
-**Provê:** navegação, layout nos dois tamanhos e logotipos de plataforma usados por todas as telas seguintes.
+**Provê:** navegação, layout nos dois tamanhos e selos de plataforma usados por todas as telas seguintes.
 
 ## 6. Fora do escopo
 
@@ -354,7 +355,7 @@ Na v1 o SavePoint não terá:
 ### F02. Estrutura do app
 - O app pode ser instalado no celular (Android e iPhone) e no computador com nome e ícone SavePoint.
 - A navegação (inferior no celular; lateral no computador, F17) mostra Backlog · Meus jogos · De olho · Zerados; a aba Painel não aparece enquanto a F11 não existir. No celular, o botão "+" abre Adicionar jogo.
-- Tema escuro por padrão; o degradê do fundo muda de tom ao trocar de aba; cada plataforma tem sua cor de destaque e seu logotipo (F17); títulos usam a fonte display.
+- Tema escuro por padrão; o degradê do fundo muda de tom ao trocar de aba; cada plataforma tem sua cor, no selo com o nome (F17); os títulos das telas usam a letra pixelada (F17), e os demais, a fonte display.
 - Cada lista vazia mostra uma orientação de como adicionar jogos.
 - Configurações mostra Minhas plataformas (padrão Switch, Switch 2, PS5, PC, 3DS), Som (desligado), Importar, Exportar e Sair.
 - Plataforma removida de Minhas plataformas deixa de aparecer na escolha de plataforma ao adicionar jogo; jogos já cadastrados nela continuam nas listas e estatísticas.
@@ -491,9 +492,10 @@ Na v1 o SavePoint não terá:
 - As abas e Configurações têm ícone; Zerei aparece em verde, e Abandonei, Sair e Excluir jogo em vermelho.
 - Em 1024 px de largura aparece o layout de computador; em 1023 px, o de celular.
 - Em 390×844, o topo do Detalhe de um jogo com capa mostra a capa ampliada e desfocada, sem linha de corte com o fundo, e o texto é legível com capa clara e com capa escura; sem capa, ou com a capa que não carrega, mostra o degradê da aba de origem.
-- Toda plataforma do catálogo aparece com cor de destaque e logotipo de uma cor só, ou com a sigla no mesmo formato quando não há ícone.
+- Toda plataforma do catálogo aparece num selo de fundo cheio, com o nome completo em branco e uma cor que nenhuma outra usa, sem logotipo nem sigla.
+- Os títulos das telas e o nome "SavePoint" ao lado do logotipo aparecem em letra pixelada, com os acentos corretos.
 - A licença do conjunto de ícones está conferida e registrada.
-- Onde o nome da plataforma não aparece, o leitor de tela o anuncia; plataformas com o mesmo símbolo mostram uma sigla que as diferencia.
+- O nome da plataforma está sempre escrito; a cor nunca é a única forma de reconhecê-la.
 - Em 1280×800, dá para entrar, navegar, adicionar um jogo, editar e mudar o status no Detalhe e alterar as Configurações só com o teclado, sempre com o foco visível.
 - A orientação de cada lista vazia cita o botão que existe naquele tamanho de tela.
 - Os demais critérios da F01 à F04 continuam valendo sem mudança de comportamento.
@@ -525,7 +527,6 @@ O MVP já permite largar a planilha. Painel, "Qual jogo agora?", IA e efeitos fi
 | A importação liga um título ao jogo errado | médio | Tela de confirmação para baixa confiança; importar sem IGDB |
 | Perda de dados ou o app parar de funcionar (o plano gratuito do Supabase não tem backups) | médio | Exportar CSV/JSON (F15) |
 | Animações pesadas no celular | baixo | Regras D1–D5; efeitos só na v0.2 |
-| O conjunto de ícones escolhido não tem alguma plataforma, ou a licença não permite o uso | baixo | Sigla da plataforma no mesmo formato (F17) |
 
 ### Respondidas pela arquitetura
 As entradas desta seção (PWA com React + Vite, funções da Vercel em `/api`, Supabase, login com Google e lista de contas autorizadas, dados por conta também contra chamada direta ao banco, pausa do Supabase) estão decididas em `docs/architecture.md` e `docs/decisions/technical-decisions-architecture.md`. Continua pendente o teste da função publicada contra Metacritic e HowLongToBeat antes da F06 (Q1).
@@ -553,3 +554,4 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 - 2026-12-15: refinado após a aprovação do novo visual e da versão para computador: app para celular e computador; nova F17 (onda 5, MVP), da qual F05, F10 e F15 passam a depender; ondas seguintes e prazos de Q1 e Q2 deslocados em uma; critério geral de dois tamanhos e teclado; F02 (concluída) com navegação lateral e logotipos de plataforma, pedido de mudança entregue pela F17; F09 com busca por título e ordem manual também por teclado; F10 com média da nota pessoal; app nativo e estúdio do jogo fora do escopo.
 - 2026-12-15: refinado após o logotipo definitivo e dois ajustes visuais: F17 com cartão de memória e cristal no lugar do disquete (versões completa e simplificada) e com a capa desfocada no topo do Detalhe no celular, que sai da F16 (onde fica só o parallax); F09 em seções "Jogando" e "Na fila", com ordenação dentro de cada uma e chips extras em seções próprias.
 - 2026-12-15: F17 ajustada na spec, por decisão do dono: o cristal do logotipo é o da imagem de referência, sem a exigência de não lembrar a rupia; layout de computador a partir de 1024 px; ícones nas abas e cor nos botões Zerei, Abandonei, Sair e Excluir jogo, como nas telas de referência.
+- 2026-12-15: F17 ajustada na conferência humana, por decisão do dono: selos de plataforma com fundo cheio e só o nome, uma cor por plataforma, sem logotipo nem sigla; letra pixelada nos títulos das telas e no nome ao lado do logotipo.

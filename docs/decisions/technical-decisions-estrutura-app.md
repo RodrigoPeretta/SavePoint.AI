@@ -41,6 +41,8 @@ supersedes: []
 **Trade-offs accepted:** o ícone é provisório; a arte final pode substituir o SVG depois.
 **Reversibility:** easy.
 **ADR candidate:** no.
+**Revisions:**
+- 2026-12-15: os títulos das telas e o nome "SavePoint" ao lado do logotipo passam a usar a Jersey 10 (letra pixelada), servida pelo app via `@fontsource/jersey-10@^5` (OFL 1.1, só o peso 400). A Chakra Petch continua no nome do jogo no Detalhe e nos demais títulos (cartões, diálogos, listas vazias). Why: escolha do dono na conferência da F17, entre quatro fontes renderizadas com os títulos do app; é a mais legível e a mais próxima da letra do logotipo.
 
 ## TD-03: Sessão mantida sem conexão
 

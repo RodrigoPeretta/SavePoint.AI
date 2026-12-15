@@ -3,9 +3,9 @@
 <!-- STATUS PANEL: rewritten at every step change -->
 | | |
 |---|---|
-| **Agora** | Pronto: `verified`, esperando a conferência do dono |
+| **Agora** | Etapa 5, ciclo 1: H-01 (selos) e H-02 (letra pixelada) da conferência humana; tester |
 | **Branch** | f17-layout-computador-visual (de develop, base 0483a38) |
-| **Ciclo** | 0 de 3 · faixa completa |
+| **Ciclo** | 1 de 3 · faixa completa |
 | **Contrato** | 50/50 automáticos na execução completa · 4 manuais para o dono |
 | **Revisão** | bloqueantes 0 · corrigir agora 0 · dívida 1 |
 | **Início** | 2026-12-15T12:53Z |
@@ -41,3 +41,4 @@
 - O relatório final do avaliador na conversa citava 56 itens aprovados; o contrato tem 54 (50 aprovados e 4 manuais), todos no relatório gravado.
 - Os dois revisores voltaram com uma citação errada cada e foram devolvidos uma vez.
 - O orquestrador mostrou por engano valores do `.env.local` na saída da sessão (`supabasePass` e `TWITCH_CLIENT_SECRET`); a troca foi recomendada ao dono.
+- Conferência humana, rodada 1: H-01 e H-02. Decisões, PRD, spec, plano (fase 6) e contrato atualizados antes dos testes; a triagem do `/decide` foi feita pelo orquestrador, sem o agente `decisions-correlator`.

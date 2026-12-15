@@ -45,9 +45,10 @@
 | As abas e Configurações têm ícone; Zerei aparece em verde, e Abandonei, Sair e Excluir jogo em vermelho. | PRD | UI-ICON-01, UI-BTN-01, UI-BTN-02 |
 | Em 1024 px de largura aparece o layout de computador; em 1023 px, o de celular. | PRD | UI-BREAK-01, UI-BREAK-02 |
 | Em 390×844, o topo do Detalhe de um jogo com capa mostra a capa ampliada e desfocada, sem linha de corte com o fundo, e o texto é legível com capa clara e com capa escura; sem capa, ou com a capa que não carrega, mostra o degradê da aba de origem. | PRD | UI-HERO-01, UI-HERO-02, UI-HERO-03, UI-HERO-04 |
-| Toda plataforma do catálogo aparece com cor de destaque e logotipo de uma cor só, ou com a sigla no mesmo formato quando não há ícone. | PRD | UI-PLAT-01, UI-PLAT-03, UI-PLAT-04 |
-| A licença do conjunto de ícones está conferida e registrada. | PRD | API-LIC-01; a conferência está em layout-visual/TD-01 |
-| Onde o nome da plataforma não aparece, o leitor de tela o anuncia; plataformas com o mesmo símbolo mostram uma sigla que as diferencia. | PRD | UI-PLAT-02, UI-PLAT-05 |
+| Toda plataforma do catálogo aparece num selo de fundo cheio, com o nome completo em branco e uma cor que nenhuma outra usa, sem logotipo nem sigla. | PRD | UI-PLAT-01, UI-PLAT-02, UI-PLAT-03, UI-PLAT-04 |
+| Os títulos das telas e o nome "SavePoint" ao lado do logotipo aparecem em letra pixelada, com os acentos corretos. | PRD | UI-TITLE-01, UI-TITLE-02 |
+| A licença do conjunto de ícones está conferida e registrada. | PRD | API-LIC-01; a conferência está em layout-visual/TD-01 e TD-03 |
+| O nome da plataforma está sempre escrito; a cor nunca é a única forma de reconhecê-la. | PRD | UI-PLAT-02, UI-PLAT-03, UI-PLAT-04 |
 | Em 1280×800, dá para entrar, navegar, adicionar um jogo, editar e mudar o status no Detalhe e alterar as Configurações só com o teclado, sempre com o foco visível. | PRD | E2E-KEYS-01, E2E-KEYS-02 |
 | A orientação de cada lista vazia cita o botão que existe naquele tamanho de tela. | PRD | UI-EMPTY-01, UI-EMPTY-02 |
 | Os demais critérios da F01 à F04 continuam valendo sem mudança de comportamento. | PRD | gate `check` (testes da F01 à F04); UI-SIDE-03 |
@@ -64,9 +65,9 @@
 | S11 dados inesperados | spec 3 | SVC-ACCT-03 |
 | S12 logotipo completo | spec 3 | UI-LOGO-01, MAN-LOGO-01 |
 | S13 logotipo simplificado e PWA | spec 3 | UI-LOGO-02, API-ICON-01, MAN-CLOUD-01 |
-| S14 selo completo | spec 3 | UI-PLAT-01, UI-PLAT-04 |
-| S15 selo curto | spec 3 | UI-PLAT-02, UI-PLAT-05 |
-| S16 onde cada forma aparece | spec 3 | UI-PLAT-01, UI-PLAT-02, UI-PLAT-03, UI-PLAT-06 |
+| S14 selo de fundo cheio | spec 3 | UI-PLAT-01, UI-PLAT-04 |
+| S15 nome sempre escrito, sem forma curta | spec 3 | UI-PLAT-02, UI-PLAT-04 |
+| S16 onde o selo aparece | spec 3 | UI-PLAT-01, UI-PLAT-02, UI-PLAT-03, UI-PLAT-05, UI-PLAT-06 |
 | S17 plataforma fora do catálogo | spec 3 | UI-PLAT-08 |
 | S18 licença publicada | spec 3 | API-LIC-01 |
 | S19 degradê | spec 3 | UI-GRAD-01, UI-GRAD-02 |
@@ -79,6 +80,7 @@
 | S26 textos das listas vazias | spec 3 | UI-EMPTY-01, UI-EMPTY-02 |
 | S27 teclado e Pular para o conteúdo | spec 3 | UI-KEYS-01, UI-KEYS-02, E2E-KEYS-01, E2E-KEYS-02 |
 | S28 sem rolagem lateral, corte ou erro no console | spec 3 | UI-FIT-01, UI-FIT-02 |
+| S30 letra pixelada nos títulos | spec 3 | UI-TITLE-01, UI-TITLE-02 |
 | S29 tokens, pt-BR, nada mais muda | spec 3 | gate `check` (lint de cor crua, testes da F01 à F04); aparência: MAN-LOOK-01 |
 | Seed com nome e sem foto (spec 4) | spec 4 | UI-ACCT-02 |
 
@@ -123,7 +125,7 @@
 - then:
   - responde 200 com texto
   - contém "The Bootstrap Authors" e o texto da licença MIT
-  - cita a origem do símbolo do Steam Deck (Simple Icons)
+  - não cita símbolos de plataforma, que o app não usa mais
 
 #### `API-ICON-01`: ícones da PWA
 - given: o build de produção
@@ -253,6 +255,22 @@
   - o logotipo simplificado aparece ao lado de "SavePoint", no cabeçalho e na lateral, respectivamente
   - o ícone da aba do navegador aponta para o mesmo desenho
 
+### Títulos
+
+#### `UI-TITLE-01`: letra pixelada
+- given: `FRESH_ACCOUNT` logada, em `PHONE` e em `DESKTOP`
+- when: abre as quatro abas, Adicionar jogo e Configurações
+- then:
+  - o título de cada tela e o "SavePoint" do cabeçalho ou da lateral usam a Jersey 10, carregada do próprio app
+  - "Configurações" mostra "ç" e "õ" na mesma fonte
+  - a fonte não é engrossada pelo navegador (peso normal)
+
+#### `UI-TITLE-02`: o que continua na fonte display
+- given: `GAME_FULL` no Detalhe e uma lista vazia
+- when: cada tela abre
+- then:
+  - o nome do jogo, os títulos dos cartões e o da lista vazia continuam em Chakra Petch
+
 ### Ícones e botões
 
 #### `UI-ICON-01`: ícones das abas
@@ -278,42 +296,43 @@
 
 ### Plataformas
 
-#### `UI-PLAT-01`: selo completo no Detalhe
+#### `UI-PLAT-01`: selo no Detalhe
 - given: `GAME_FULL` (Switch 2)
 - when: o Detalhe abre
 - then:
-  - o selo mostra o símbolo e "Switch 2" na cor da plataforma
+  - o selo tem o fundo cheio na cor da plataforma e o texto "Switch 2" em branco, sem símbolo
   - o leitor de tela recebe "Switch 2" uma vez só
 
-#### `UI-PLAT-02`: selo curto nos resultados
-- given: Adicionar jogo com a busca respondendo a fixture, que traz um jogo de Switch e PS5
-- when: o resultado aparece
+#### `UI-PLAT-02`: selos nos resultados
+- given: Adicionar jogo com a busca respondendo a fixture, que traz um jogo de Switch e PS5; e um resultado com as dez plataformas, em `PHONE` e em `DESKTOP`
+- when: os resultados aparecem
 - then:
-  - há um selo por plataforma, na ordem do catálogo, com símbolo e as siglas "SW" e "PS5"
-  - o nome acessível do resultado contém "Switch" e "PS5", e não contém "SW"
+  - há um selo por plataforma, na ordem do catálogo, com o nome completo, sem símbolo nem sigla
+  - o nome acessível do resultado contém "Switch" e "PS5"
+  - com as dez plataformas, os selos quebram linha dentro do cartão, sem corte nem rolagem lateral
 
 #### `UI-PLAT-03`: Configurações e filtros
 - given: `FRESH_ACCOUNT` em Configurações e em Adicionar jogo
 - when: Minhas plataformas e os chips de filtro são lidos
 - then:
-  - as dez plataformas têm o símbolo na sua cor ao lado do nome; o 3DS tem a sigla
-  - cada chip de plataforma tem o símbolo e o nome; "Todas" só o texto
+  - cada uma das dez plataformas aparece em Minhas plataformas como selo, com o nome, ao lado da chave
+  - cada chip de plataforma tem o fundo cheio na cor dela e o nome, sem símbolo
   - o nome acessível de chaves e chips é só o nome da plataforma
 
-#### `UI-PLAT-04`: as dez plataformas (componente)
-- given: o selo completo de cada plataforma do catálogo
+#### `UI-PLAT-04`: as dez plataformas (componente e tela)
+- given: o selo de cada plataforma do catálogo
 - when: é mostrado
 - then:
-  - nove têm um símbolo de uma cor só; o 3DS mostra "3DS" uma vez, sem símbolo
-  - Switch e Switch 2 são vermelhos, PS5 azul, PC verde, 3DS cinza-azulado, e as demais têm a mesma cor neutra
+  - cada um mostra só o nome completo, uma vez, sem símbolo
+  - as dez cores de fundo são diferentes entre si e são as de layout-visual/TD-03
 
-#### `UI-PLAT-05`: siglas do selo curto (componente)
-- given: o selo curto de cada plataforma do catálogo
-- when: é mostrado
+#### `UI-PLAT-05`: chip escolhido
+- given: os chips de filtro em Adicionar jogo, com "Todas" escolhido
+- when: "PS5" é escolhido
 - then:
-  - SW, SW2, PS5, PS4, Series e One aparecem com o símbolo
-  - PC, Steam Deck e Celular mostram só o símbolo; o 3DS mostra "3DS"
-  - o texto acessível é sempre o nome completo
+  - "PS5" ganha um contorno claro que os outros chips não têm, e "Todas" o perde
+  - o estado escolhido também é anunciado pelo leitor de tela
+  - com o foco do teclado no chip, o indicador de foco aparece além do contorno
 
 #### `UI-PLAT-06`: campos de seleção
 - given: o formulário de um jogo
@@ -322,17 +341,16 @@
   - as opções têm só o nome da plataforma
 
 #### `UI-PLAT-07`: contraste
-- given: as dez plataformas em Configurações e os selos completo e curto
+- given: os selos em Configurações, no Detalhe e nos resultados, e os chips de filtro escolhidos ou não
 - when: as cores são medidas
 - then:
-  - texto e símbolo dos selos têm pelo menos 4,5:1 com o fundo do selo
-  - símbolos fora de selo têm pelo menos 3:1 com a superfície
+  - o texto tem pelo menos 4,5:1 com o fundo do selo ou do chip
 
 #### `UI-PLAT-08`: plataforma fora do catálogo
 - given: `GAME_UNKNOWN` aberto no Detalhe
 - when: a tela carrega
 - then:
-  - a plataforma aparece como o texto "dreamcast", sem símbolo nem selo colorido
+  - a plataforma aparece como o texto "dreamcast", sem selo colorido
   - não há erro no console
 
 ### Degradê

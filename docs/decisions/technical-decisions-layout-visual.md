@@ -3,12 +3,13 @@ features: [F17]
 status: decided
 date: 2026-12-15
 scope: "Layout para computador e novo visual (F17): conjunto de ícones das plataformas e sua licença; origem do nome e da foto da conta Google"
-supersedes: []
+supersedes: ["layout-visual/TD-01"]
 ---
 
 # Technical decisions: Layout para computador e novo visual
 
 ## TD-01: Conjunto de ícones das plataformas
+<!-- status: superseded-by: layout-visual/TD-03 -->
 
 **Layer:** frontend
 **Driver:** PRD F17 (logotipo de uma cor só para toda plataforma do catálogo, vindo de um conjunto com licença conferida; sigla quando não há ícone); estrutura-app/TD-01 (catálogo fixo de 10 plataformas).
@@ -49,9 +50,28 @@ supersedes: []
 **Reversibility:** easy, a leitura fica num lugar só.
 **ADR candidate:** no, detalha ADR-0005 sem escolha estrutural.
 
+## TD-03: Selo de plataforma com o nome, sem logotipo
+
+**Layer:** frontend
+**Driver:** conferência humana da F17 (2026-12-15): cinco das dez plataformas ficaram cinza, e Switch/Switch 2 e PS5/PS4 repetem o mesmo símbolo. Substitui TD-01.
+**Context:** os conjuntos livres têm um símbolo por família, não por aparelho. As imagens de referência usam selo de fundo cheio com o nome em branco.
+
+**Options:**
+- **A. Fundo cheio e só o nome, uma cor própria para cada plataforma**: Pros: nada se repete; igual às referências; dispensa siglas e marcas de terceiros. Cons: ocupa mais largura em jogo com muitas plataformas; dez cores para manter com contraste.
+- **B. Fundo cheio, símbolo e nome**: Pros: mantém os logotipos. Cons: o símbolo continua repetido na mesma família.
+
+**Recommendation:** A, porque resolve os dois problemas apontados e segue as referências.
+**Decision:** A. Fundo cheio e só o nome (decidido pelo usuário em 2026-12-15, com as duas opções renderizadas lado a lado)
+**Cores** (texto branco, contraste de 4,9:1 ou mais): Switch `#d9222e`, Switch 2 `#a3123f`, PS5 `#1f62d8`, PS4 `#1c3f94`, Xbox Series `#107c10`, Xbox One `#4c6b12`, PC `#0b7a68`, Steam Deck `#6b3fd0`, 3DS `#4d6584`, Celular `#a35200`.
+**Libraries:** nenhuma. Os ícones de interface (abas, Configurações, Adicionar) continuam sendo do Bootstrap Icons 1.13 (MIT), copiados, com o aviso publicado.
+**Trade-offs accepted:** sem logotipo de plataforma em nenhuma tela; a cor é apoio, e o nome sempre aparece escrito.
+**Reversibility:** easy, o selo e as cores ficam num componente e nos tokens.
+**ADR candidate:** no, não é estrutural.
+
 ## Summary
 
 | ID | Decision | Recommendation | Choice | Reversibility | ADR |
 |----|----------|----------------|--------|---------------|-----|
-| TD-01 | Ícones das plataformas | A | E. Bootstrap Icons + Steam Deck do Simple Icons | easy | no |
+| TD-01 | Ícones das plataformas (substituída por TD-03) | A | E. Bootstrap Icons + Steam Deck do Simple Icons | easy | no |
 | TD-02 | Nome e foto da conta Google | A | A. Sessão do login | easy | no |
+| TD-03 | Selo de plataforma | A | A. Fundo cheio e só o nome | easy | no |
