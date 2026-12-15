@@ -256,13 +256,14 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 **Story:** Como usuário, quero usar o SavePoint com conforto também no computador, com o novo visual aprovado nos dois tamanhos.
 **Capacidades:**
 - Adapta só o que já existe (F01 a F04): entrada, navegação, listas vazias, Adicionar jogo, Detalhe, Configurações e sem conexão. Não antecipa as listas da F07 a F10.
-- **Computador:** navegação lateral em todas as telas com a conta logada, com as abas, Adicionar jogo, Configurações e o nome e a foto da conta Google (sem foto, a inicial do nome). O conteúdo aproveita a largura. Tudo funciona por teclado, com foco visível.
+- **Computador** (janela a partir de 1024 px de largura; abaixo disso vale o layout de celular): navegação lateral em todas as telas com a conta logada, com as abas, Adicionar jogo, Configurações e o nome e a foto da conta Google (sem foto, a inicial do nome). O conteúdo aproveita a largura. Tudo funciona por teclado, com foco visível.
 - **Celular:** mantém a navegação inferior e o botão "+", nas mesmas telas de hoje.
 - O degradê continua mudando de tom por aba e se dissolve no fundo, sem corte seco.
 - **Logotipo do app:** cartão de memória com um cristal no centro, desenhado em SVG a partir da referência `logo.png`, em duas versões:
   - **completa**, na tela de entrada, com o nome "SavePoint" em letra pixelada como parte do desenho;
   - **simplificada**, no ícone do app, na aba do navegador, no cabeçalho e na navegação lateral: só o contorno do cartão e o cristal, legível em 16 px. O nome ao lado dela usa a fonte display do app.
-- O cristal tem desenho próprio e não lembra a rupia de Zelda. O da imagem de referência (hexágono alongado com facetas) lembra, então a silhueta precisa ser outra; a imagem vale para o cartão, as cores e o brilho.
+- O cristal é o da imagem de referência (hexágono alongado com facetas, em azul e verde), por escolha do dono.
+- Ícones nas abas e em Configurações, e cor nos botões de ação como nas telas de referência: Zerei em verde; Abandonei, Sair e Excluir jogo em vermelho.
 - **Topo do Detalhe no celular:** a capa do jogo, ampliada e desfocada, é o fundo e se dissolve no fundo da tela, com o texto sempre legível, seja a capa clara ou escura. Sem capa, ou se ela não carregar, usa o degradê da aba de onde o Detalhe foi aberto (sem origem, o do Backlog). No computador, o Detalhe não tem esse fundo. O movimento (parallax) fica na F16.
 - **Logotipo das plataformas**, além da cor de destaque: símbolo simples, de uma cor só, vindo de um conjunto de ícones com licença conferida. Sem ícone disponível, a sigla da plataforma (ex.: "3DS") no mesmo formato.
 - O nome da plataforma aparece junto do logotipo. Onde não couber, fica disponível para leitor de tela; se outra plataforma usa o mesmo símbolo (ex.: Switch e Switch 2), uma sigla curta aparece junto para diferenciar.
@@ -486,7 +487,9 @@ Na v1 o SavePoint não terá:
 - O degradê tem um tom por aba e se dissolve no fundo, sem linha de corte visível, nos dois tamanhos.
 - A entrada mostra o logotipo completo (cartão de memória com cristal e o nome em letra pixelada); o ícone do app instalado, a aba do navegador, o cabeçalho e a navegação lateral mostram o simplificado. O disquete não aparece em lugar nenhum.
 - Em 16 px, dá para reconhecer o contorno do cartão e o cristal no logotipo simplificado.
-- O cristal não lembra a rupia de Zelda (conferência do dono).
+- O cristal do logotipo é o da imagem de referência (conferência do dono).
+- As abas e Configurações têm ícone; Zerei aparece em verde, e Abandonei, Sair e Excluir jogo em vermelho.
+- Em 1024 px de largura aparece o layout de computador; em 1023 px, o de celular.
 - Em 390×844, o topo do Detalhe de um jogo com capa mostra a capa ampliada e desfocada, sem linha de corte com o fundo, e o texto é legível com capa clara e com capa escura; sem capa, ou com a capa que não carrega, mostra o degradê da aba de origem.
 - Toda plataforma do catálogo aparece com cor de destaque e logotipo de uma cor só, ou com a sigla no mesmo formato quando não há ícone.
 - A licença do conjunto de ícones está conferida e registrada.
@@ -549,3 +552,4 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 - 2026-12-09: refinado após a arquitetura: F01 com lista de contas autorizadas mantida fora do app (tela de gestão fora do escopo); F05 com fechar o app no meio do Atualizar tudo equivalendo a Cancelar; riscos de pausa do Supabase e de perda de dados atualizados; entradas para a arquitetura marcadas como respondidas.
 - 2026-12-15: refinado após a aprovação do novo visual e da versão para computador: app para celular e computador; nova F17 (onda 5, MVP), da qual F05, F10 e F15 passam a depender; ondas seguintes e prazos de Q1 e Q2 deslocados em uma; critério geral de dois tamanhos e teclado; F02 (concluída) com navegação lateral e logotipos de plataforma, pedido de mudança entregue pela F17; F09 com busca por título e ordem manual também por teclado; F10 com média da nota pessoal; app nativo e estúdio do jogo fora do escopo.
 - 2026-12-15: refinado após o logotipo definitivo e dois ajustes visuais: F17 com cartão de memória e cristal no lugar do disquete (versões completa e simplificada) e com a capa desfocada no topo do Detalhe no celular, que sai da F16 (onde fica só o parallax); F09 em seções "Jogando" e "Na fila", com ordenação dentro de cada uma e chips extras em seções próprias.
+- 2026-12-15: F17 ajustada na spec, por decisão do dono: o cristal do logotipo é o da imagem de referência, sem a exigência de não lembrar a rupia; layout de computador a partir de 1024 px; ícones nas abas e cor nos botões Zerei, Abandonei, Sair e Excluir jogo, como nas telas de referência.

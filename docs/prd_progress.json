@@ -302,7 +302,7 @@
       "report_path": null,
       "failure_reason": null,
       "lane": "full",
-      "lane_reason": "Size (15 acceptance criteria), Foundation (likely new dependency: icon set), personal and external data (Google account name and photo)",
+      "lane_reason": "Size (17 acceptance criteria), Foundation (likely new dependency: icon set), personal and external data (Google account name and photo)",
       "started_at": null,
       "updated_at": "2026-12-15T12:00:00Z",
       "completed_at": null
