@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE } from '../support/layout';
 import { loginWithPassword } from '../support/login';
+
+// F17: the tab gradient and the phone empty text are the phone layout.
+test.use({ viewport: PHONE });
 
 const TAB_PATHS = ['/', '/meus-jogos', '/de-olho', '/zerados'];
 
@@ -95,40 +99,54 @@ test.describe('fonte display', () => {
 
 type Rgb = [number, number, number];
 
-/** Color of the marker next to the platform switch (an empty element with a background). */
+/**
+ * Color of the platform symbol next to the platform switch (F17: the round
+ * marker became a one-color symbol; the 3DS shows its abbreviation instead).
+ */
 async function dotColor(page: Page, name: string): Promise<Rgb> {
-  return page.getByRole('switch', { name, exact: true }).evaluate((toggle) => {
-    const toRgb = (css: string): Rgb | null => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1;
-      canvas.height = 1;
-      const context = canvas.getContext('2d');
-      if (context === null) return null;
-      context.clearRect(0, 0, 1, 1);
-      context.fillStyle = css;
-      context.fillRect(0, 0, 1, 1);
-      const [r = 0, g = 0, b = 0, a = 0] = context.getImageData(
-        0,
-        0,
-        1,
-        1,
-      ).data;
-      return a === 0 ? null : [r, g, b];
-    };
-    let scope = toggle.parentElement;
-    for (let depth = 0; depth < 5 && scope !== null; depth += 1) {
-      for (const element of Array.from(scope.querySelectorAll('*'))) {
-        if (toggle.contains(element) || element === toggle) continue;
-        if (element.children.length > 0 || element.textContent !== '') {
-          continue;
+  return page
+    .getByRole('switch', { name, exact: true })
+    .evaluate((toggle, platform) => {
+      const toRgb = (css: string): Rgb | null => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext('2d');
+        if (context === null) return null;
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = css;
+        context.fillRect(0, 0, 1, 1);
+        const [r = 0, g = 0, b = 0, a = 0] = context.getImageData(
+          0,
+          0,
+          1,
+          1,
+        ).data;
+        return a === 0 ? null : [r, g, b];
+      };
+      let scope = toggle.parentElement;
+      for (let depth = 0; depth < 5 && scope !== null; depth += 1) {
+        if (platform === '3DS') {
+          for (const element of Array.from(
+            scope.querySelectorAll('[aria-hidden="true"]'),
+          )) {
+            if (element.textContent.trim() === '3DS') {
+              const color = toRgb(getComputedStyle(element).color);
+              if (color !== null) return color;
+            }
+          }
+        } else {
+          const shape = scope.querySelector('svg path, svg circle, svg rect');
+          if (shape !== null) {
+            const fill = getComputedStyle(shape).fill;
+            const color = fill === 'none' ? null : toRgb(fill);
+            if (color !== null) return color;
+          }
         }
-        const color = toRgb(getComputedStyle(element).backgroundColor);
-        if (color !== null) return color;
+        scope = scope.parentElement;
       }
-      scope = scope.parentElement;
-    }
-    throw new Error(`no color marker next to "${name}"`);
-  });
+      throw new Error(`no platform symbol next to "${platform}"`);
+    }, name);
 }
 
 // covers UI-THEME-03 (S8, S12)

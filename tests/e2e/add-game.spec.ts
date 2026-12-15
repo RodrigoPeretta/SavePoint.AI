@@ -154,7 +154,9 @@ test.describe('Adicionar jogo: busca', () => {
     const z1 = page.getByRole('button', { name: /Z1/ });
     await expect(z1.getByRole('img')).toBeVisible();
     await expect(z1).toContainText('2027');
-    await expect(z1).toContainText('Switch · PS5');
+    // F17: the platforms are badges (symbol + abbreviation); the name is read by the accessible name.
+    await expect(z1).toHaveAccessibleName(/Switch/);
+    await expect(z1).toHaveAccessibleName(/PS5/);
     const z2 = page.getByRole('button', { name: /Z2/ });
     await expect(z2).toContainText('Sem data');
     await expect(z2.getByRole('img')).toHaveCount(0);
@@ -165,14 +167,19 @@ test.describe('Adicionar jogo: busca', () => {
     expect(calls.at(-1)?.authorization).toBe(
       `Bearer ${await sessionToken(page)}`,
     );
-    expect(await page.getByRole('radio').allTextContents()).toEqual([
+    // F17: the chips carry a symbol; the accessible name is still only the name.
+    const chips = page.getByRole('radio');
+    await expect(chips).toHaveCount(6);
+    for (const [index, name] of [
       'Todas',
       'Switch',
       'Switch 2',
       'PS5',
       'PC',
       '3DS',
-    ]);
+    ].entries()) {
+      await expect(chips.nth(index)).toHaveAccessibleName(name);
+    }
     await expect(page.getByRole('radio', { name: 'Todas' })).toBeChecked();
   });
 

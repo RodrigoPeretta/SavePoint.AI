@@ -1,5 +1,9 @@
 import { expect, test } from '../support/e2e-fixtures';
+import { PHONE } from '../support/layout';
 import { loginWithPassword } from '../support/login';
+
+// F17: these are the phone texts (the desktop ones are in layout-visual.spec.ts).
+test.use({ viewport: PHONE });
 
 const EMPTY = [
   {

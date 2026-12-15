@@ -4,6 +4,7 @@ import {
   collectErrors,
   loginWithPassword,
 } from '../support/login';
+import { PHONE } from '../support/layout';
 
 const TABS = [
   { name: 'Backlog', path: '/' },
@@ -24,6 +25,9 @@ function mainNav(page: Page): ReturnType<Page['getByRole']> {
 
 // covers UI-NAV-01 (S1)
 test.describe('navegação inferior', () => {
+  // F17: the bottom navigation and the "+" are the phone layout (below 1024 px).
+  test.use({ viewport: PHONE });
+
   test('a barra tem Backlog, Meus jogos, De olho e Zerados nessa ordem, sem Painel, e o "+" está visível', async ({
     page,
   }) => {
