@@ -13,12 +13,6 @@ function readJson<T>(path: string): T {
   return JSON.parse(read(path)) as T;
 }
 
-function listFiles(dir: string): string[] {
-  return readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name));
-}
-
 interface PackageJson {
   scripts?: Record<string, string>;
   engines?: Record<string, string>;
@@ -26,7 +20,7 @@ interface PackageJson {
 
 const packageJson = (): PackageJson => readJson<PackageJson>('package.json');
 
-const GUIDELINE = '.claude/skills/project-guideline/SKILL.md';
+const GUIDELINE = 'stack/skills/project-guideline/SKILL.md';
 
 describe('CLI-REPO-01: arquivos de referência da guideline existem', () => {
   it('todo arquivo citado com (F00) na coluna "Copiar de" existe', () => {
@@ -82,17 +76,11 @@ describe('CLI-REPO-01: arquivos de referência da guideline existem', () => {
 });
 
 describe('CLI-REPO-02: stack/ bate com o construído e o instalado', () => {
-  it('os arquivos da guideline em stack/ são idênticos aos instalados', () => {
-    const source = 'stack/skills/project-guideline';
-    const installed = '.claude/skills/project-guideline';
-    const files = listFiles(source).map((file) =>
-      file.slice(join(root, source).length + 1),
+  it('a guideline é lida de stack/, sem cópia instalada que possa envelhecer', () => {
+    expect(existsSync(join(root, GUIDELINE))).toBe(true);
+    expect(existsSync(join(root, '.claude/skills/project-guideline'))).toBe(
+      false,
     );
-
-    expect(files.length).toBeGreaterThan(0);
-    for (const file of files) {
-      expect(read(join(installed, file)), file).toBe(read(join(source, file)));
-    }
   });
 
   it('toda permissão (allow e deny) de stack/permissions.json está no settings.json', () => {

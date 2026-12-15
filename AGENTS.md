@@ -53,7 +53,7 @@ The unit of work is the **PRD feature** (F00, F01, F02...). **One feature at a t
 | ADRs | `docs/adrs/ADR-NNNN-<slug>.md` |
 | Feature spec, plan, contract, reports | `docs/F0x-<name>/` (`eval-report-*`, `review-report-*`, `orchestration-*`, `human-check-*`) |
 | Technical debt (non-blocking findings, accepted shortcuts) | `docs/tech-debt.md` |
-| Coding guideline | `stack/skills/project-guideline/` (installed copy in `.claude/skills/`) |
+| Coding guideline | `stack/skills/project-guideline/` (read there; no installed copy) |
 | Changelog | `CHANGELOG.md` (written by `/release`) |
 
 ## Inviolable rules
@@ -101,7 +101,7 @@ Every shell command that is not on the allow list stops the work for a human app
 
 ## Code
 
-- Before writing, fixing or reviewing code, read the `project-guideline` skill (source in `stack/skills/project-guideline/`; update it with `/guideline update`). Decided TDs win over it.
+- Before writing, fixing or reviewing code, read `stack/skills/project-guideline/SKILL.md` (update it with `/guideline update`). Decided TDs win over it.
 - Layers in `src/`: `app` → `pages` → `ui` / `data` → `domain`; `lib` generic. `src/ui` imports only `ui` and `lib` (not `domain`: pass plain values or keys from the page); `data` and `pages` import `domain` (F02: a review asked `ui` to import a domain type, which the gate forbids). `domain` is pure (no React, Supabase or fetch). `api/` imports only `api/`, `shared/` and `src/domain`; app↔api contracts in `shared/`. Enforced by dependency-cruiser (`.dependency-cruiser.cjs`).
 - `/api` functions: one file per function in `api/`, shared code in `api/_lib/`; no database access except `health` and `keepalive`; no `service_role` key in `src/` or `api/` (lint).
 - Environment: `process.env` only in `api/_lib/env.ts`, `import.meta.env` only in `src/data/env.ts` (lint).
