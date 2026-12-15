@@ -24,3 +24,10 @@ Achados não bloqueantes e atalhos aceitos. Cada item é decidido no `close-feat
 |---|---|---|---|---|---|
 | TD-F04-01 | fixer (ciclo 1) | `validateGameEdit` (`src/domain/games/edit-game.ts`) compara `startedOn` com hoje como texto, sem conferir se é uma data real (mesma classe do R-CODE-02, corrigido para as datas de posse com `isCalendarDate`). | Fora do diff do ciclo; o campo vem de um `input type="date"`, que só entrega `YYYY-MM-DD` ou vazio. | Próxima feature que mexer em `edit-game.ts`, ou se o campo deixar de ser `type="date"`: usar `isCalendarDate` e recusar `date-invalid`. | accepted (o campo é `input type="date"`; confirmado pelo dono em 2026-12-10) |
 | TD-F04-02 | developer | O commit 7326ef2 contém a mudança de pasta para `src/pages/games/` sem a troca do roteador (não compila sozinho; HEAD compila). | Não reescrevemos histórico. | Só importa para `git bisect` dentro da branch; nada a fazer. | accepted |
+
+## F17 Layout para computador e novo visual
+
+| ID | Origem | O que é | Por que não agora | Quando revisitar | Status |
+|---|---|---|---|---|---|
+| TD-F17-01 | revisão geral (R-CODE-01, LOW) | O bloco com a inicial do título e o "se a imagem falhar, mostra outra coisa" estão repetidos em `GameCover` (`src/pages/games/GameView.tsx`), `ResultCard`, `Avatar` e `CoverBackdrop`. | Pede um componente novo em `src/ui` usado por várias telas; sem erro de comportamento. | F07 a F10, que criam os cartões de jogo com capa. | open |
+| TD-F17-02 | orquestrador | `portFree` (`tools/env/lib.mjs`) não percebe uma porta que outro programa usa como porta de saída: com o Spotify na 54322, `env:start` falhou ao subir o Postgres. | Fora do escopo; depende do acaso, porque as portas do projeto estão na faixa dinâmica do Windows. | Se voltar a acontecer: testar a porta também em 0.0.0.0 ou usar portas abaixo de 49152. | open |

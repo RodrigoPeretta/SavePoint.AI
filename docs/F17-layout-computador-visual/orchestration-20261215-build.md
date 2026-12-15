@@ -3,11 +3,11 @@
 <!-- STATUS PANEL: rewritten at every step change -->
 | | |
 |---|---|
-| **Agora** | Etapa 4: avaliador e revisores (geral e segurança) em paralelo |
+| **Agora** | Pronto: `verified`, esperando a conferência do dono |
 | **Branch** | f17-layout-computador-visual (de develop, base 0483a38) |
 | **Ciclo** | 0 de 3 · faixa completa |
-| **Contrato** | ainda não avaliado |
-| **Revisão** | ainda não feita |
+| **Contrato** | 50/50 automáticos na execução completa · 4 manuais para o dono |
+| **Revisão** | bloqueantes 0 · corrigir agora 0 · dívida 1 |
 | **Início** | 2026-12-15T12:53Z |
 <!-- /STATUS PANEL -->
 
@@ -20,6 +20,10 @@
 | 3 Disputas A a D | tester | aceitas, testes corrigidos em db15711 sem afrouxar | 3m | - |
 | 3 Disputas E a H | tester | aceitas, testes corrigidos em 891c439; 62 e2e novos verdes, teclado 30/30 em repetição | 4m | - |
 | 3 Gate completo | orquestrador | `npm run check` verde em 891c439: unit 288, integração 116, e2e 150, build | - | - |
+| 4 Revisão | revisores geral e segurança | sem achados a corrigir; R-CODE-01 (LOW) vira dívida; cobertura 68/68 e 11/11 após uma devolução a cada um | 2m | - |
+| 4 Contrato | avaliador | `clean`: 50 itens aprovados, 4 manuais | - | - |
+| 5 a 7 Correções, sincronização, confirmação | orquestrador | nada a corrigir; develop sem commits novos; código igual ao avaliado | - | - |
+| 8 Fechamento | orquestrador | `node .claude/check.mjs`: PODE ENTREGAR; dívida e roteiro de conferência gravados | - | - |
 
 ## Registro
 - preparação: branch certa, árvore limpa, nada em develop que falte aqui
@@ -33,3 +37,7 @@
 
 ## Divergências e substituições
 - O relatório do tester trazia contagens que não fechavam e dois verdes não investigados. A nova execução mostrou 62 testes e2e: 53 falham e 9 passam (UI-PHONE-02, UI-OFF-01 celular, UI-PLAT-06, UI-PLAT-08, UI-GRAD-01 nos dois tamanhos, UI-GRAD-02 celular, UI-HERO-01 no computador, UI-EMPTY-02), todos comportamento que já existe e deve continuar.
+- O avaliador foi interrompido pelo limite de uso de 5 horas e retomado às 17h14 (horário local) de onde parou, sem mudança de código.
+- O relatório final do avaliador na conversa citava 56 itens aprovados; o contrato tem 54 (50 aprovados e 4 manuais), todos no relatório gravado.
+- Os dois revisores voltaram com uma citação errada cada e foram devolvidos uma vez.
+- O orquestrador mostrou por engano valores do `.env.local` na saída da sessão (`supabasePass` e `TWITCH_CLIENT_SECRET`); a troca foi recomendada ao dono.
