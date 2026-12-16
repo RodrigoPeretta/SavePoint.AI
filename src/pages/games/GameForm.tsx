@@ -93,12 +93,12 @@ export function GameForm({
   const currentYear = yearOf(today);
   const manualRelease =
     igdb === null ? releaseFromFields(precision, fields, today) : null;
+  const picked =
+    igdb === null ? null : releaseOnPlatform(igdb.releases, platform);
   const release =
-    igdb === null
-      ? manualRelease?.ok === true
-        ? manualRelease.value
-        : null
-      : releaseOnPlatform(igdb.releases, platform);
+    picked?.release ??
+    (manualRelease?.ok === true ? manualRelease.value : null);
+  const suggested = igdb === null ? null : suggestedGenre(igdb.genres);
   const shownWatchYear = watchYear ?? String(defaultWatchYear(release, today));
 
   const input: NewGameInput = {
@@ -107,7 +107,9 @@ export function GameForm({
     igdbId: igdb?.igdbId ?? null,
     coverUrl: igdb?.coverUrl ?? null,
     release,
+    releaseOrigin: picked?.origin ?? null,
     ...categoryChoice(category),
+    suggestedGenre: suggested,
     destination,
     watchYear: /^\d+$/.test(shownWatchYear.trim())
       ? Number(shownWatchYear.trim())

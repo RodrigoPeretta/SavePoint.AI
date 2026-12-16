@@ -246,6 +246,8 @@ function toInsert(game: NewGame, now: string): GameInsert {
     cover_url: game.coverUrl,
     release_precision: game.release.precision,
     release_date: game.release.date,
+    release_origin: game.releaseOrigin,
+    release_counts_as_delay: true,
     ownership: game.ownership,
     subscription_service: game.subscriptionService,
     subscription_service_name: game.subscriptionServiceName,
@@ -257,6 +259,7 @@ function toInsert(game: NewGame, now: string): GameInsert {
     backlog_added_at: game.backlogStatus === 'NA_FILA' ? now : null,
     category_genre: game.categoryGenre satisfies GenreKey | null,
     account_category_id: game.accountCategoryId,
+    locked_fields: [...game.lockedFields],
   };
 }
 
@@ -299,6 +302,8 @@ type GameFields = Partial<{
   igdbId: number;
   coverUrl: string | null;
   release: Release;
+  releaseOrigin: string | null;
+  releaseCountsAsDelay: boolean;
   categoryGenre: string | null;
   accountCategoryId: string | null;
   lockedFields: readonly LockableField[];
@@ -321,6 +326,8 @@ const COLUMN_OF = {
   platform: 'platform',
   igdbId: 'igdb_id',
   coverUrl: 'cover_url',
+  releaseOrigin: 'release_origin',
+  releaseCountsAsDelay: 'release_counts_as_delay',
   categoryGenre: 'category_genre',
   accountCategoryId: 'account_category_id',
   startedOn: 'started_on',
