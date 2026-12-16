@@ -40,3 +40,9 @@ Achados não bloqueantes e atalhos aceitos. Cada item é decidido no `close-feat
 |---|---|---|---|---|---|
 | TD-F05-01 | revisão geral (R-CODE-52, LOW) | "Editar" (`src/pages/games/GameEditForm.tsx`) grava sem conferir `updated_at`. Salvo entre a gravação de um Atualizar e a releitura da tela, regrava os valores antigos. | Janela de milissegundos, e a atualização seguinte corrige os campos sem cadeado; pede gravação condicionada e releitura no formulário. | Próxima feature que mexer na gravação de "Editar". | accepted (raro, e a atualização seguinte corrige os campos sem cadeado; confirmado pelo dono em 2026-12-16) |
 | TD-F05-02 | avaliador (lacunas de cobertura) | Sem item de contrato: Atualizar tudo em conta vazia ou só com jogos sem IGDB; o texto "O IGDB não tem mais este jogo."; os botões de atualizar desligados sem conexão; a faixa "Não foi possível ler os jogos. Tente de novo." | Falta prova automática. Conta vazia, só sem IGDB e botão de Configurações sem conexão foram vistos funcionando pelo avaliador; os outros não foram vistos na tela. | F06, que acrescenta fontes ao mesmo Atualizar. | scheduled (F06) |
+
+## F10 Zerados
+
+| ID | Origem | O que é | Por que não agora | Quando revisitar | Status |
+|---|---|---|---|---|---|
+| TD-F10-01 | spec (decidido pelo dono em 2026-12-16) | O cartão de Zerados não mostra a nota da crítica, que o PRD da F10 pede. | O dado só passa a existir na F06. | F06: acrescentar a nota da crítica ao cartão de Zerados (`src/pages/completed/`). | scheduled (F06) |

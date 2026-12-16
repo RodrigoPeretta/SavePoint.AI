@@ -175,10 +175,12 @@
         "F17"
       ],
       "status": "pending",
-      "branch": null,
+      "branch": "f10-zerados",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
+      "lane": "light",
+      "lane_reason": "no trigger",
       "started_at": null,
       "updated_at": null,
       "completed_at": null
