@@ -296,7 +296,7 @@
       "depends_on": [
         "F04"
       ],
-      "status": "verified",
+      "status": "done",
       "branch": "f17-layout-computador-visual",
       "cycles": 1,
       "report_path": "docs/F17-layout-computador-visual/eval-report-2026-12-15T21-22-31Z.md",
@@ -304,8 +304,8 @@
       "lane": "full",
       "lane_reason": "Size (17 acceptance criteria), Foundation (likely new dependency: icon set), personal and external data (Google account name and photo)",
       "started_at": "2026-12-15T13:35:01Z",
-      "updated_at": "2026-12-15T20:41:57Z",
-      "completed_at": null
+      "updated_at": "2026-12-16T11:59:33Z",
+      "completed_at": "2026-12-16T11:59:33Z"
     }
   }
 }
