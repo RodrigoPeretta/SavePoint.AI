@@ -204,8 +204,8 @@ describe('GET /api/games-search: busca filtrada', () => {
       platforms: ['switch', 'ps5'],
       genres: ['adventure', 'rpg'],
       releases: {
-        switch: { precision: 'day', date: '2023-05-12' },
-        ps5: { precision: 'month', date: '2023-09-01' },
+        switch: { precision: 'day', date: '2023-05-12', origin: 'unspecified' },
+        ps5: { precision: 'month', date: '2023-09-01', origin: 'unspecified' },
       },
     });
     expect(remake).toMatchObject({
@@ -221,9 +221,17 @@ describe('GET /api/games-search: busca filtrada', () => {
       platforms: ['switch', 'switch2', 'ps5'],
       genres: ['strategy'],
       releases: {
-        switch: { precision: 'year', date: '2025-01-01' },
-        ps5: { precision: 'quarter', date: '2026-07-01' },
-        switch2: { precision: 'tbd', date: null },
+        switch: {
+          precision: 'year',
+          date: '2025-01-01',
+          origin: 'unspecified',
+        },
+        ps5: {
+          precision: 'quarter',
+          date: '2026-07-01',
+          origin: 'unspecified',
+        },
+        switch2: { precision: 'tbd', date: null, origin: 'unspecified' },
       },
     });
   });

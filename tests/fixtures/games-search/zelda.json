@@ -8,8 +8,12 @@
       "platforms": ["switch", "ps5"],
       "genres": ["adventure", "rpg"],
       "releases": {
-        "switch": { "precision": "day", "date": "2027-03-15" },
-        "ps5": { "precision": "tbd", "date": null }
+        "switch": {
+          "precision": "day",
+          "date": "2027-03-15",
+          "origin": "worldwide"
+        },
+        "ps5": { "precision": "tbd", "date": null, "origin": "unspecified" }
       }
     },
     {
@@ -29,7 +33,11 @@
       "platforms": ["pc"],
       "genres": ["strategy"],
       "releases": {
-        "pc": { "precision": "quarter", "date": "2026-07-01" }
+        "pc": {
+          "precision": "quarter",
+          "date": "2026-07-01",
+          "origin": "worldwide"
+        }
       }
     }
   ]
