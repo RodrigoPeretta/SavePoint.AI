@@ -91,7 +91,7 @@
         "F04",
         "F17"
       ],
-      "status": "verified",
+      "status": "done",
       "lane": "full",
       "lane_reason": "mundo externo (função /api nova que consulta o IGDB); estrutura de dados (instante e situação da última atualização); tamanho (15 critérios no PRD)",
       "branch": "f05-atualizar-igdb-adiamento",
@@ -99,8 +99,8 @@
       "report_path": "docs/F05-atualizar-igdb-adiamento/eval-report-2026-12-16T18-30-00Z.md",
       "failure_reason": null,
       "started_at": "2026-12-16T16:43:36Z",
-      "updated_at": "2026-12-16T18:30:00Z",
-      "completed_at": null
+      "updated_at": "2026-12-16T20:24:11Z",
+      "completed_at": "2026-12-16T20:24:11Z"
     },
     "F06": {
       "name": "Nota e tempo de jogo",
