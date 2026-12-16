@@ -123,3 +123,17 @@ Telas no computador
 - Nome completo da conta, não só o primeiro: a conta Google não garante a separação.
 - Clicar em "Adicionar jogo" já estando nessa tela não apaga o que foi digitado.
 - O ícone de um app já instalado pode demorar a mudar, ou exigir reinstalar: isso depende do sistema.
+
+## As built
+
+- Selos de plataforma refeitos depois da conferência humana (H-01): a primeira versão tinha símbolo, sigla e cinco plataformas em cinza. Ficou o fundo cheio com o nome, uma cor por plataforma (`src/ui/platform-fill.ts`, layout-visual/TD-03), e `PlatformLogo.tsx` foi removido.
+- Letra pixelada nos títulos e em "SavePoint" (H-02): dependência nova `@fontsource/jersey-10` (OFL 1.1, estrutura-app/TD-02). `PageShell` recebe `titleFont`; o Detalhe usa `display` também enquanto carrega, para a fonte não trocar quando o jogo chega.
+- Chip escolhido: borda clara de 2 px; o foco é um contorno por fora dela, e os dois aparecem juntos (S16).
+- "Excluir jogo" fica no fim da coluna direita no computador, e não à esquerda como previa a S24; aprovado pelo dono.
+- "Voltar" fica acima do título nas telas secundárias, nos dois tamanhos.
+- Em janela baixa, só os itens da lateral rolam; Configurações fica fixa embaixo.
+- Capa do topo do Detalhe no celular com 36% de opacidade sobre o fundo, e "Voltar" na cor do texto: 4,5:1 ou mais mesmo com capa branca (S20).
+- Interruptor que está gravando usa `aria-disabled` e ignora cliques, em vez de `disabled`, para não perder o foco do teclado.
+- O gate não confere o formato do selo, as licenças das fontes nem a fonte de reserva (TD-F17-04, accepted).
+- Dívida: TD-F17-01 agendada para a F07; TD-F17-02 a TD-F17-04 accepted.
+- Nenhum `Ruling:` virou TD: são escolhas locais e fáceis de trocar. Nenhum ADR novo.

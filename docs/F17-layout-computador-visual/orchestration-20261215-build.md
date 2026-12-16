@@ -3,7 +3,7 @@
 <!-- STATUS PANEL: rewritten at every step change -->
 | | |
 |---|---|
-| **Agora** | Concluído: `verified`; aguarda a conferência humana, rodada 2 |
+| **Agora** | Conferência humana aprovada em 2026-12-16; fechamento por pull request para develop |
 | **Branch** | f17-layout-computador-visual (de develop, base 0483a38) |
 | **Ciclo** | 1 de 3 · faixa completa |
 | **Contrato** | 52/52 automáticos na execução completa (29138cd) · 4 manuais para o dono |

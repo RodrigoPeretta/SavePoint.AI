@@ -90,6 +90,8 @@ Every shell command that is not on the allow list stops the work for a human app
 - Cloud migrations: applied by CI (`.github/workflows/migrations.yml`) on every push that changes `supabase/migrations/`, with the `SUPABASE_DB_URL` secret; nobody runs `supabase db push` by hand. A migration that can lose data needs the owner's `-- destructive-approved: <why>` line (`npm run db:check-migrations`). The CLI's `db push` without `--db-url` or `--remote` targets the local stack.
 - Vercel: `VITE_*` variables are baked in at build time; after creating or changing one, Redeploy the deployment of the right branch (F01: preview built without them failed with a ZodError).
 - Production build checks (PWA, service worker): `npm run build`, then `npx vite preview --port <free port> --strictPort` (4173 may be held by Vite's lock), with a timeout, and stop the preview when done (F02: a preview on 4180 was left running).
+- `env:start` failing to start Postgres on a port nothing listens on: another program is using it as an outgoing port, which the script does not detect. Close that program and run it again (F17: Spotify on 54322).
+- Never print the contents of `.env.local`, not even filtered: it holds secrets. To check a value, test that it is set, without showing it (F17: two secrets leaked into the session output).
 - Machine-specific settings (ports, paths) live in untracked env files, never in decisions or tracked files.
 
 ## Quality gates
@@ -121,6 +123,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - A spec or helper that does not compile (e.g. a SyntaxError in `tests/support/`) makes Playwright print "No tests found" instead of failing; check the test count when proving red (F03: `games-db.ts` redeclared `row` and the whole add-game suite never loaded).
 - A scratch-db test that rebuilds an earlier schema state excludes the target migration **and every later one** (`createScratchDb({ exclude })`), because a later migration may redefine what the target creates (F04: `undo_completion` redefined, SVC-HIST-02 broke).
 - `check:commit` lints test files without type-aware rules, so a test can pass the commit hook and fail `check:fast` (e.g. `no-unnecessary-type-assertion`); run `npm run check:fast` before handing tests over (F04: test dispute 2).
+- The loading fallback has its own `h1`: an e2e that measures the title (font, size, position) first waits for the screen's final title (F17: flaky font test in `titles.spec.ts`).
 - The UI-LAYOUT-03 Tab audit (`auditControls` in `tests/e2e/add-game.spec.ts`) requires every visible `button` to be reachable by Tab; a composite widget with roving tabindex uses `div` with a `role`, not `button` (F03: platform chips).
 
 ## Gotchas

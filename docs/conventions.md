@@ -38,6 +38,7 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Lista vazia: `EmptyState` recebe `hint` (celular) e `desktopHint` (computador), cada um citando o botão que existe naquele tamanho. (F17)
 - Aba de origem de uma tela secundária: `originTab(location.state)` em `src/ui/BackLink.tsx`. (F17)
 - Foco que sumiria com o botão removido vai para o conteúdo: `useContentFocus(view)` (`src/lib/use-content-focus.ts`) na troca de tela ou de formulário; `Dialog` já faz isso ao fechar. (F17)
+- Controle que está gravando usa `aria-disabled` e ignora cliques, não `disabled`, que tira o foco do teclado (`src/ui/Toggle.tsx`). (F17)
 - Degradê por aba: `data-tab` no elemento; o tom é `--tone-<aba>` em `theme.css`. Botões `success` (verde) e `danger` (vermelho) em `Button`. (F17)
 
 ## Testes
