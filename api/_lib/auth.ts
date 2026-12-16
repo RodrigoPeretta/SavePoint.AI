@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { Result } from '../../src/domain/result';
-import { env } from './env';
+import type { Result } from '../../src/domain/result.js';
+import { env } from './env.js';
 
 const AUTH_TIMEOUT_MS = 5_000;
 

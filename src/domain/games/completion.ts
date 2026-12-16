@@ -1,7 +1,7 @@
-import { monthStart } from '../dates';
-import type { Result } from '../result';
-import { monthInRange } from './month-range';
-import type { BacklogStatus } from './new-game';
+import { monthStart } from '../dates.js';
+import type { Result } from '../result.js';
+import { monthInRange } from './month-range.js';
+import type { BacklogStatus } from './new-game.js';
 
 /**
  * Zerei and the editing of a completion (R20): month between jan/1970 and the

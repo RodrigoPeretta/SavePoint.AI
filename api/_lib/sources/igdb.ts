@@ -1,19 +1,19 @@
 import { z } from 'zod';
-import type { GameSearchResult } from '../../../shared/games-search';
-import { RESULTS_MAX } from '../../../shared/games-search';
-import { genreKeysFromIgdb } from '../../../src/domain/games/genres';
+import type { GameSearchResult } from '../../../shared/games-search.js';
+import { RESULTS_MAX } from '../../../shared/games-search.js';
+import { genreKeysFromIgdb } from '../../../src/domain/games/genres.js';
 import {
   quarterStart,
   validateRelease,
   type Release,
-} from '../../../src/domain/games/release';
+} from '../../../src/domain/games/release.js';
 import {
   PLATFORM_CATALOG,
   platformKeyFromIgdb,
   type PlatformKey,
-} from '../../../src/domain/platforms/catalog';
-import type { Result } from '../../../src/domain/result';
-import { env } from '../env';
+} from '../../../src/domain/platforms/catalog.js';
+import type { Result } from '../../../src/domain/result.js';
+import { env } from '../env.js';
 
 /**
  * IGDB adapter (guideline G9, architecture/TD-05, TD-14; F03 S1 to S4): the

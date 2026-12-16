@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
-import { databaseIsUp } from './_lib/database';
-import { env } from './_lib/env';
-import { json } from './_lib/http';
+import { databaseIsUp } from './_lib/database.js';
+import { env } from './_lib/env.js';
+import { json } from './_lib/http.js';
 
 // One client per function instance, public key only, no session (N7, architecture/TD-13).
 const client = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {

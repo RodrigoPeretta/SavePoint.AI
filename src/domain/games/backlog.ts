@@ -1,8 +1,8 @@
-import { monthStart } from '../dates';
-import type { Result } from '../result';
-import type { GameState } from './game';
-import { monthInRange } from './month-range';
-import type { BacklogStatus } from './new-game';
+import { monthStart } from '../dates.js';
+import type { Result } from '../result.js';
+import type { GameState } from './game.js';
+import { monthInRange } from './month-range.js';
+import type { BacklogStatus } from './new-game.js';
 
 /**
  * Backlog actions (R19, spec 4.4): which ones each status offers and what each

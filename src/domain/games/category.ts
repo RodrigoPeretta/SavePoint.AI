@@ -1,5 +1,5 @@
-import { normalizeTitle } from './duplicate';
-import { GENRE_CATALOG, genreKeysFromIgdb, type GenreKey } from './genres';
+import { normalizeTitle } from './duplicate.js';
+import { GENRE_CATALOG, genreKeysFromIgdb, type GenreKey } from './genres.js';
 
 /** R11: the first known genre of the game, in IGDB order, or `null`. */
 export function suggestCategory(

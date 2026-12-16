@@ -1,5 +1,5 @@
-import { MONTH_ABBREVIATIONS } from '../dates';
-import type { Result } from '../result';
+import { MONTH_ABBREVIATIONS } from '../dates.js';
+import type { Result } from '../result.js';
 
 /**
  * A release date as precision + first day of the period (architecture/TD-08,
