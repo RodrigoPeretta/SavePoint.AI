@@ -132,3 +132,16 @@ A marca de adiamento da gravação é `sameOrigin(origem atual, origem nova)`: v
 - "Ligar ao IGDB" dispara o Atualizar para o jogo não ficar "Nunca atualizado" logo depois de ligado.
 - Jogo com IGDB mas com falha de rede até a `/api` não ganha "Atualização parcial": nenhuma fonte foi consultada.
 - Os nomes exatos de `status` e de `release_region` só aparecem em respostas reais; a conferência humana inclui buscar e atualizar um jogo de verdade.
+
+## As built
+
+Conferido pelo dono em 2026-12-16. Um ciclo de correção.
+
+- **4.1:** `refreshGame` recebe `{ id, igdbId }`, e não só o id. `sessionToken` ficou em `src/data/session-token.ts`.
+- **S8:** a atualização é uma mutação do cache, não da tela, e continua quando a tela que a iniciou fecha. O Detalhe mostra o resultado de uma iniciada até 60 s antes de ele abrir.
+- **S9:** com "Editar" aberto, data, capa e categoria não tocadas acompanham o jogo atualizado.
+- **S13:** a sequência vai do jogo cadastrado há mais tempo ao mais novo. Se um jogo já está sendo atualizado, ela espera essa atualização e usa o resultado (`joinOrStartRefresh`, R-CODE-51).
+- **S14:** a faixa ocupa espaço no alto do conteúdo, em vez de flutuar.
+- **R27:** registro de lançamento ilegível no IGDB é ignorado; só o formato 7 é TBD.
+- **Testes:** casos a mais para R27 (região antes de acesso antecipado) e R30 (TBD conta do ano da lista e respeita o limite), R-TEST-01 e R-TEST-02.
+- **Dívida:** TD-F05-01 aceita; TD-F05-02 agendada para a F06.
