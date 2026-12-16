@@ -126,6 +126,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - `check:commit` lints test files without type-aware rules, so a test can pass the commit hook and fail `check:fast` (e.g. `no-unnecessary-type-assertion`); run `npm run check:fast` before handing tests over (F04: test dispute 2).
 - The loading fallback has its own `h1`: an e2e that measures the title (font, size, position) first waits for the screen's final title (F17: flaky font test in `titles.spec.ts`).
 - The UI-LAYOUT-03 Tab audit (`auditControls` in `tests/e2e/add-game.spec.ts`) requires every visible `button` to be reachable by Tab; a composite widget with roving tabindex uses `div` with a `role`, not `button` (F03: platform chips).
+- On the phone, Configurações, Adicionar jogo and the Detalhe have no bottom navigation or "+": an e2e that measures them goes to a tab first (F05: UI-LAYOUT-01 timed out).
 
 ## Gotchas
 

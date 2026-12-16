@@ -40,6 +40,16 @@ export interface GameFixture {
     createdAt: string;
   }[];
   createdAt: string;
+  refreshedAt: string | null;
+  failedSources: string[];
+  releaseOrigin: string | null;
+  /** Oldest first (F05, spec 4.2). */
+  releaseHistory: {
+    id: string;
+    release: Release;
+    recordedAt: string;
+    countsAsDelay: boolean;
+  }[];
 }
 
 export function makeGame(extra: Partial<GameFixture> = {}): GameFixture {
@@ -67,6 +77,10 @@ export function makeGame(extra: Partial<GameFixture> = {}): GameFixture {
     preCompletionStatus: null,
     completions: [],
     createdAt: '2026-12-01T12:00:00.000Z',
+    refreshedAt: null,
+    failedSources: [],
+    releaseOrigin: null,
+    releaseHistory: [],
     ...extra,
   };
 }

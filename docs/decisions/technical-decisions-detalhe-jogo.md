@@ -24,6 +24,8 @@ supersedes: []
 **Trade-offs accepted:** R13 é aplicada pelo banco; o domínio só formata e ordena as entradas. Jogos já cadastrados recebem, na migração, uma entrada com o instante do cadastro. O guideline ("caminho definido na spec da F05") passa a apontar para esta TD (`/guideline update`).
 **Reversibility:** moderate, trocar o trigger por outro caminho exige reescrever as gravações de F04 e F05.
 **ADR candidate:** yes. Resolve o ponto que architecture/TD-02 deixou aberto, põe uma regra numerada no banco e vai ser perguntado ("por que trigger?").
+**Revisions:**
+- 2026-12-16: o trigger também copia para a entrada se a mudança pode contar como adiamento (`games.release_counts_as_delay` → `release_history.counts_as_delay`), e o histórico passa a vir embutido na coleção em vez de consulta própria (atualizar/TD-01). Why: correção à mão (R29) e troca de região (R28) entram no histórico sem contar no selo, e as listas precisam do contador.
 
 ## TD-02: Cadeado por campo como lista no próprio jogo
 

@@ -1,5 +1,6 @@
 import {
   PLATFORM_CATALOG,
+  isPlatformKey,
   platformKeyFromIgdb,
   type PlatformKey,
 } from '../platforms/catalog.js';
@@ -20,13 +21,31 @@ function igdbAlias(key: PlatformKey): PlatformKey {
   return (id === undefined ? null : platformKeyFromIgdb(id)) ?? key;
 }
 
-/** S7: the release on the chosen platform, or TBD when the result has none for it. */
+/** A release as a source gives it, with where it came from (R27). */
+export interface SourceRelease extends Release {
+  readonly origin: string;
+}
+
+/** The source's release on the platform, or `null` when it has no record for it. */
+export function sourceRelease(
+  releases: Readonly<Record<string, SourceRelease>>,
+  platform: string,
+): { readonly release: Release; readonly origin: string } | null {
+  const found =
+    releases[platform] ??
+    (isPlatformKey(platform) ? releases[igdbAlias(platform)] : undefined);
+  if (found === undefined) return null;
+  const { precision, date, origin } = found;
+  return { release: { precision, date }, origin };
+}
+
+/** S7: the release on the chosen platform, or TBD without origin when the result has none for it. */
 export function releaseOnPlatform(
-  releases: Readonly<Record<string, Release>>,
-  platform: PlatformKey | null,
-): Release {
-  if (platform === null) return TBD;
-  return releases[platform] ?? releases[igdbAlias(platform)] ?? TBD;
+  releases: Readonly<Record<string, SourceRelease>>,
+  platform: string | null,
+): { readonly release: Release; readonly origin: string | null } {
+  const found = platform === null ? null : sourceRelease(releases, platform);
+  return found ?? { release: TBD, origin: null };
 }
 
 /**

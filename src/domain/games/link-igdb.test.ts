@@ -10,7 +10,9 @@ const RESULT: GameSearchResult = {
   coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/c.jpg',
   platforms: ['switch'],
   genres: ['adventure'],
-  releases: { switch: { precision: 'day', date: '2027-03-15' } },
+  releases: {
+    switch: { precision: 'day', date: '2027-03-15', origin: 'worldwide' },
+  },
 };
 
 /** The game after the patch is applied (the patch may omit unchanged fields). */
@@ -65,7 +67,9 @@ describe('R18: ligar ao IGDB mantém o preenchido, com cadeado, e completa o vaz
     const result: GameSearchResult = {
       ...RESULT,
       platforms: ['pc'],
-      releases: { pc: { precision: 'quarter', date: '2026-07-01' } },
+      releases: {
+        pc: { precision: 'quarter', date: '2026-07-01', origin: 'worldwide' },
+      },
     };
 
     const after = linked(game, result, 'steam-deck');

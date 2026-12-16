@@ -1,9 +1,12 @@
-import { isPlatformKey } from '../platforms/catalog.js';
 import type { Result } from '../result.js';
 import type { GameState } from './game.js';
 import { LOCKABLE_FIELDS, type LockableField } from './locks.js';
 import type { Release } from './release.js';
-import { releaseOnPlatform, suggestedGenre } from './search-choice.js';
+import {
+  releaseOnPlatform,
+  suggestedGenre,
+  type SourceRelease,
+} from './search-choice.js';
 
 /**
  * "Ligar ao IGDB" (R18): links a game registered without IGDB to a search
@@ -18,13 +21,15 @@ export interface IgdbChoice {
   readonly igdbId: number;
   readonly coverUrl: string | null;
   readonly genres: readonly string[];
-  readonly releases: Readonly<Record<string, Release>>;
+  readonly releases: Readonly<Record<string, SourceRelease>>;
 }
 
 export interface IgdbLinkPatch {
   readonly igdbId: number;
   readonly coverUrl: string | null;
   readonly release: Release;
+  readonly releaseOrigin: string | null;
+  readonly releaseCountsAsDelay: boolean;
   readonly categoryGenre: string | null;
   readonly accountCategoryId: string | null;
   readonly lockedFields: LockableField[];
@@ -35,6 +40,7 @@ type LinkState = Pick<
   | 'igdbId'
   | 'coverUrl'
   | 'release'
+  | 'releaseOrigin'
   | 'categoryGenre'
   | 'accountCategoryId'
   | 'lockedFields'
@@ -56,17 +62,18 @@ export function linkToIgdb(
     cover: hasCover,
     category: hasCategory,
   };
+  const { release, origin } = hasRelease
+    ? { release: game.release, origin: game.releaseOrigin }
+    : releaseOnPlatform(result.releases, platform);
   return {
     ok: true,
     value: {
       igdbId: result.igdbId,
       coverUrl: hasCover ? game.coverUrl : result.coverUrl,
-      release: hasRelease
-        ? game.release
-        : releaseOnPlatform(
-            result.releases,
-            isPlatformKey(platform) ? platform : null,
-          ),
+      release,
+      releaseOrigin: origin,
+      // Only a TBD date changes here, and leaving TBD is never a delay (R14).
+      releaseCountsAsDelay: true,
       categoryGenre: hasCategory
         ? game.categoryGenre
         : suggestedGenre(result.genres),

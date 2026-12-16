@@ -14,7 +14,10 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Tipo do jogo no domínio: `GameState` em `src/domain/games/game.ts` (o `Game` de `src/data/games.ts` é esse tipo); regras recebem e devolvem patches com os nomes camelCase dele. (F04)
 - Meses guardados como o dia 1 (`YYYY-MM-01`): `monthStart`, `formatMonth` (`mar/2026`), `formatDay` e `isCalendarDate` em `src/domain/dates.ts`; faixa jan/1970 até o mês atual em `src/domain/games/month-range.ts`. (F04)
 - Cadeado por campo em `games.locked_fields` (`release`, `cover`, `category`): `lockedAfterEdit` e `unlock` em `src/domain/games/locks.ts`; campo novo travável exige mudar o `check` por migração. (F04, detalhe-jogo/TD-02)
-- Histórico de lançamento gravado só pelo trigger do banco; o app lê com `useReleaseHistory(gameId)` (`src/data/release-history.ts`, chave `['games', id, 'release-history']`). (F04, detalhe-jogo/TD-01)
+- Histórico de lançamento gravado só pelo trigger do banco e embutido na coleção: `game.releaseHistory`, mais antiga primeiro, com `countsAsDelay`. Toda gravação de lançamento pelo app escreve precisão, data, origem e marca juntas. (F04 e F05, detalhe-jogo/TD-01, atualizar/TD-01)
+- Selo e contador de adiamento calculados, nunca guardados: `releaseBadge(game, today)`, `delayCount`, `isReleased` em `src/domain/games/delay.ts`. (F05, atualizar/TD-01)
+- Atualizar um jogo: regras em `applyRefresh` (`src/domain/games/refresh.ts`); disparo em segundo plano com `useBackgroundRefresh()` e no Detalhe com `useRefreshGame(id)` (`src/data/game-refresh.ts`). Gravação que depende do valor lido usa `writeGameIfUnchanged` (`src/data/games.ts`). (F05)
+- Atualizar tudo de uma lista: `useStartRefreshAll()` (`src/data/refresh-all.ts`) recebe os ids a percorrer, ou `null` para todos; um por vez no app inteiro, com a faixa já no `AppLayout`. (F05)
 - Zeradas em `game_completions`, embutidas na coleção (`Game.completions`, mais recente primeiro); Zerei e Desfazer só pelas funções `complete_game`/`undo_completion` (`useCompleteGame`, `useUndoCompletion`). F10/F11 contam zeradas, não jogos `ZERADO`. (F04, detalhe-jogo/TD-03)
 - Ações de backlog reutilizáveis pelas listas: `availableActions` e `applyBacklogAction` em `src/domain/games/backlog.ts`, `useBacklogAction` em `src/data/games.ts`. (F04)
 - Adicionar jogo e Detalhe na mesma pasta de página `src/pages/games/` (uma página não importa outra). (F04)
@@ -24,7 +27,8 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Funções `/api` com fonte externa exigem sessão: `requireUser` em `api/_lib/auth.ts`, resposta 401 `{ reason: 'unauthorized' }`. (F03, adicionar-jogo/TD-01)
 - Adaptador de fonte externa em `api/_lib/sources/<fonte>.ts` (IGDB + token Twitch em `api/_lib/sources/igdb.ts`); variáveis da fonte opcionais em `api/_lib/env.ts`, repassadas ao dev server em `vite.config.ts` e documentadas vazias em `.env.example`. (F03)
 - Contratos app↔api com limites compartilhados em `shared/<função>.ts` (ex.: `shared/games-search.ts`). (F03)
-- Chamada do app a uma função `/api` com sessão: `apiGet(path, { token, signal })` em `src/data/api-client.ts`. (F03)
+- Chamada do app a uma função `/api` com sessão: `apiGet(path, { token, signal })` em `src/data/api-client.ts`, com `sessionToken()` de `src/data/session-token.ts`. (F03, F05)
+- Dados de um jogo por fonte em `/api/game-data` (`shared/game-data.ts`): sempre 200, com `ok` ou `failed` e o motivo em cada fonte; fonte nova entra em `sources` e no `check` de `games.failed_sources`. (F05)
 
 ## UI
 
@@ -39,6 +43,7 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Aba de origem de uma tela secundária: `originTab(location.state)` em `src/ui/BackLink.tsx`. (F17)
 - Foco que sumiria com o botão removido vai para o conteúdo: `useContentFocus(view)` (`src/lib/use-content-focus.ts`) na troca de tela ou de formulário; `Dialog` já faz isso ao fechar. (F17)
 - Controle que está gravando usa `aria-disabled` e ignora cliques, não `disabled`, que tira o foco do teclado (`src/ui/Toggle.tsx`). (F17)
+- Progresso de trabalho longo: `ProgressBar` (`src/ui/ProgressBar.tsx`), faixa no alto do conteúdo que ocupa espaço em vez de cobrir a tela. (F05)
 - Degradê por aba: `data-tab` no elemento; o tom é `--tone-<aba>` em `theme.css`. Botões `success` (verde) e `danger` (vermelho) em `Button`. (F17)
 
 ## Testes
@@ -47,5 +52,6 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Mais ajudantes de jogo em `tests/support/games-db.ts`: `updateGame`, `completeGame`, `readCompletions`, `readReleaseHistory`; jogo no formato da coleção para testes de domínio: `makeGame` em `tests/factories/game.ts`. (F04)
 - Banco descartável num estado anterior: `createScratchDb({ exclude })`, `applyMigration(file)` e `migrationFile(suffix)` em `tests/support/scratch-db.ts`. (F04)
 - Respostas cruas do IGDB/Twitch para MSW em `tests/fixtures/igdb/`; respostas da função `/api/games-search` para rotas do e2e em `tests/fixtures/games-search/`. (F03)
+- `/api/game-data` no e2e: a rota padrão de `tests/support/e2e-fixtures.ts` responde fonte fora do ar; `routeGameData`, `gameDataOk`, `gameDataFailed`, `igdbRow` e `navigateInApp` (troca de tela sem recarregar) em `tests/support/refresh-mocks.ts`. (F05)
 - E2E com capas do IGDB roteia `https://images.igdb.com/**` para um PNG 1×1, para não gerar erro de console. (F03, `tests/e2e/add-game.spec.ts`)
 - Layout nos dois tamanhos: `PHONE`, `DESKTOP`, `sideNav`, `mainNav`, `tabTo`, `walkWithTab`, medidas de contraste e de pixels e os jogos do contrato da F17 em `tests/support/layout.ts`; contas com nome e foto em `tests/support/layout-fixtures.ts`; capas de uma cor em `tests/fixtures/covers/`. (F17)

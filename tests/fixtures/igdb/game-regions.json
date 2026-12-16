@@ -1,0 +1,61 @@
+[
+  {
+    "id": 1001,
+    "name": "The Legend of Zelda: Tears of the Kingdom",
+    "cover": { "id": 900001, "image_id": "co5vmg" },
+    "first_release_date": 1683849600,
+    "genres": [31, 999, 12],
+    "platforms": [130, 167],
+    "release_dates": [
+      {
+        "id": 11,
+        "platform": 130,
+        "date_format": 0,
+        "y": 2027,
+        "m": 2,
+        "date": 1801440000,
+        "release_region": { "id": 5, "region": "Japan" },
+        "status": { "id": 6, "name": "Full Release" }
+      },
+      {
+        "id": 12,
+        "platform": 130,
+        "date_format": 0,
+        "y": 2027,
+        "m": 4,
+        "date": 1807315200,
+        "release_region": { "id": 1, "region": "Europe" },
+        "status": { "id": 6, "name": "Full Release" }
+      },
+      {
+        "id": 13,
+        "platform": 130,
+        "date_format": 0,
+        "y": 2027,
+        "m": 5,
+        "date": 1810771200,
+        "release_region": { "id": 8, "region": "Worldwide" }
+      },
+      {
+        "id": 14,
+        "platform": 130,
+        "date_format": 0,
+        "y": 2027,
+        "m": 3,
+        "date": 1805068800,
+        "release_region": { "id": 10, "region": "Brazil" },
+        "status": { "id": 6, "name": "Full Release" }
+      },
+      {
+        "id": 15,
+        "platform": 167,
+        "date_format": 0,
+        "y": 2027,
+        "m": 1,
+        "date": 1799020800,
+        "release_region": { "id": 8, "region": "Worldwide" },
+        "status": { "id": 3, "name": "Cancelled" }
+      }
+    ]
+  }
+]

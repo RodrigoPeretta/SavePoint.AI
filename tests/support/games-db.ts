@@ -141,6 +141,35 @@ export async function readReleaseHistory(
   return read.data;
 }
 
+export interface HistoryMarkRow {
+  release_date: string | null;
+  counts_as_delay: boolean;
+}
+
+/** The release history of a game with the delay mark of each entry, oldest first (F05, R14, R28). */
+export async function readHistoryMarks(
+  account: FreshAccount,
+  gameId: string,
+): Promise<HistoryMarkRow[]> {
+  const client = await clientOf(account);
+  const read = await client
+    .from('release_history')
+    .select('release_date, counts_as_delay')
+    .eq('game_id', gameId)
+    .order('recorded_at', { ascending: true });
+  if (read.error !== null) throw read.error;
+  return read.data;
+}
+
+/** Local date `days` after (or before, when negative) the runner's today, as `YYYY-MM-DD`. */
+export function runnerDayOffset(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${String(date.getFullYear())}-${month}-${day}`;
+}
+
 /** Creates a category of the account; returns its id. */
 export async function insertCategory(
   account: FreshAccount,

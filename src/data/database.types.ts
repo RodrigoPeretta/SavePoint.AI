@@ -54,14 +54,14 @@ isOneToOne: false
                   ]
                 },"games": {
                   Row: {
-                    "abandoned_month": string | null,"account_category_id": string | null,"backlog_added_at": string | null,"backlog_status": string | null,"category_genre": string | null,"cover_url": string | null,"created_at": string,"id": string,"igdb_id": number | null,"locked_fields": (string)[],"ownership": string,"platform": string,"pre_completion_status": string | null,"purchase_planned": boolean | null,"purchased_on": string | null,"release_date": string | null,"release_precision": string,"started_on": string | null,"subscription_ends_on": string | null,"subscription_service": string | null,"subscription_service_name": string | null,"title": string,"updated_at": string,"user_id": string,"watch_year": number | null
+                    "abandoned_month": string | null,"account_category_id": string | null,"backlog_added_at": string | null,"backlog_status": string | null,"category_genre": string | null,"cover_url": string | null,"created_at": string,"failed_sources": (string)[],"id": string,"igdb_id": number | null,"locked_fields": (string)[],"ownership": string,"platform": string,"pre_completion_status": string | null,"purchase_planned": boolean | null,"purchased_on": string | null,"refreshed_at": string | null,"release_counts_as_delay": boolean,"release_date": string | null,"release_origin": string | null,"release_precision": string,"started_on": string | null,"subscription_ends_on": string | null,"subscription_service": string | null,"subscription_service_name": string | null,"title": string,"updated_at": string,"user_id": string,"watch_year": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "abandoned_month"?: string | null,"account_category_id"?: string | null,"backlog_added_at"?: string | null,"backlog_status"?: string | null,"category_genre"?: string | null,"cover_url"?: string | null,"created_at"?: string,"id"?: string,"igdb_id"?: number | null,"locked_fields"?: (string)[],"ownership": string,"platform": string,"pre_completion_status"?: string | null,"purchase_planned"?: boolean | null,"purchased_on"?: string | null,"release_date"?: string | null,"release_precision": string,"started_on"?: string | null,"subscription_ends_on"?: string | null,"subscription_service"?: string | null,"subscription_service_name"?: string | null,"title": string,"updated_at"?: string,"user_id"?: string,"watch_year"?: number | null
+                    "abandoned_month"?: string | null,"account_category_id"?: string | null,"backlog_added_at"?: string | null,"backlog_status"?: string | null,"category_genre"?: string | null,"cover_url"?: string | null,"created_at"?: string,"failed_sources"?: (string)[],"id"?: string,"igdb_id"?: number | null,"locked_fields"?: (string)[],"ownership": string,"platform": string,"pre_completion_status"?: string | null,"purchase_planned"?: boolean | null,"purchased_on"?: string | null,"refreshed_at"?: string | null,"release_counts_as_delay"?: boolean,"release_date"?: string | null,"release_origin"?: string | null,"release_precision": string,"started_on"?: string | null,"subscription_ends_on"?: string | null,"subscription_service"?: string | null,"subscription_service_name"?: string | null,"title": string,"updated_at"?: string,"user_id"?: string,"watch_year"?: number | null
                   }
                   Update: {
-                    "abandoned_month"?: string | null,"account_category_id"?: string | null,"backlog_added_at"?: string | null,"backlog_status"?: string | null,"category_genre"?: string | null,"cover_url"?: string | null,"created_at"?: string,"id"?: string,"igdb_id"?: number | null,"locked_fields"?: (string)[],"ownership"?: string,"platform"?: string,"pre_completion_status"?: string | null,"purchase_planned"?: boolean | null,"purchased_on"?: string | null,"release_date"?: string | null,"release_precision"?: string,"started_on"?: string | null,"subscription_ends_on"?: string | null,"subscription_service"?: string | null,"subscription_service_name"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string,"watch_year"?: number | null
+                    "abandoned_month"?: string | null,"account_category_id"?: string | null,"backlog_added_at"?: string | null,"backlog_status"?: string | null,"category_genre"?: string | null,"cover_url"?: string | null,"created_at"?: string,"failed_sources"?: (string)[],"id"?: string,"igdb_id"?: number | null,"locked_fields"?: (string)[],"ownership"?: string,"platform"?: string,"pre_completion_status"?: string | null,"purchase_planned"?: boolean | null,"purchased_on"?: string | null,"refreshed_at"?: string | null,"release_counts_as_delay"?: boolean,"release_date"?: string | null,"release_origin"?: string | null,"release_precision"?: string,"started_on"?: string | null,"subscription_ends_on"?: string | null,"subscription_service"?: string | null,"subscription_service_name"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string,"watch_year"?: number | null
                   }
                   Relationships: [
                     {
@@ -74,14 +74,14 @@ isOneToOne: false
                   ]
                 },"release_history": {
                   Row: {
-                    "game_id": string,"id": string,"recorded_at": string,"release_date": string | null,"release_precision": string,"user_id": string
+                    "counts_as_delay": boolean,"game_id": string,"id": string,"recorded_at": string,"release_date": string | null,"release_precision": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "game_id": string,"id"?: string,"recorded_at"?: string,"release_date"?: string | null,"release_precision": string,"user_id"?: string
+                    "counts_as_delay"?: boolean,"game_id": string,"id"?: string,"recorded_at"?: string,"release_date"?: string | null,"release_precision": string,"user_id"?: string
                   }
                   Update: {
-                    "game_id"?: string,"id"?: string,"recorded_at"?: string,"release_date"?: string | null,"release_precision"?: string,"user_id"?: string
+                    "counts_as_delay"?: boolean,"game_id"?: string,"id"?: string,"recorded_at"?: string,"release_date"?: string | null,"release_precision"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

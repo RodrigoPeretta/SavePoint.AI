@@ -37,3 +37,4 @@ Um trigger `after insert or update` em `games` grava uma entrada em `release_his
 
 ## Amendments
 <!-- dated entries, append-only -->
+- 2026-12-16 (detalhe-jogo/TD-01, revisão): o trigger também copia se a mudança pode contar como adiamento (R28, R29), e o app lê o histórico embutido na coleção, não mais por consulta própria (atualizar/TD-01).

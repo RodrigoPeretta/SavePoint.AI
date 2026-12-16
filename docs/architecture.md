@@ -203,7 +203,7 @@ Vercel Hobby (SPA e funções no mesmo deploy) e Supabase Free (TD-16). A produ�
 | Metacritic e HowLongToBeat barram as funções publicadas na Vercel ou mudam a página e o endpoint | alto | Adaptador isolado por fonte com status próprio (TD-05, TD-14); ids guardados (TD-09); preenchimento manual; teste da função publicada antes da F06 para responder Q1 |
 | Supabase gratuito pausa após ~7 dias sem uso | médio | Cron diário de keep-alive (TD-17); conferir após o primeiro deploy |
 | Auth hook "before user created" indisponível no plano gratuito | médio | Alternativa por RLS + `/api` conferindo a lista (TD-11); validar na F01. O RLS por dono já impede que uma conta veja dados de outra |
-| Gravação de jogo + histórico vinda do app sem transação de banco | médio | Aceito em TD-02; a spec da F05 define como manter a consistência |
+| Gravação de jogo + histórico vinda do app sem transação de banco | baixo | Resolvido pelo trigger do histórico (detalhe-jogo/TD-01, ADR-0008) |
 | Supabase Free sem backups | médio | Exportação CSV/JSON (F15) |
 | TypeScript 7 ainda sem suporte nas ferramentas de lint e teste | baixo | Fixado em ~6.0 (revisão de TD-03); voltar para a 7 quando o typescript-eslint suportar |
 | Volume crescer além do que cabe numa consulta | baixo | Aceito (TD-15); paginar se acontecer |

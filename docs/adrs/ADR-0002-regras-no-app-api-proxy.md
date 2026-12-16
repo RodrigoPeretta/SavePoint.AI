@@ -32,3 +32,4 @@ As funções `/api` só consultam fontes externas e devolvem dados brutos, sem a
 
 ## Amendments
 <!-- dated entries, append-only -->
+- 2026-12-16 (architecture/TD-02, revisão): na edição manual, a mudança de data que contaria como adiamento pergunta se foi adiado ou se é correção; a correção não conta (R29). A consistência entre jogo e histórico ficou resolvida pelo trigger (ADR-0008).

@@ -24,6 +24,16 @@ export interface Completion {
   readonly createdAt: string;
 }
 
+/** One entry of the release history (R13), oldest first in `GameState.releaseHistory`. */
+export interface ReleaseHistoryEntry {
+  readonly id: string;
+  readonly release: Release;
+  /** Instant the entry was recorded (UTC, ISO). */
+  readonly recordedAt: string;
+  /** `false` = never a delay (R28, R29); `true` = a delay if R14 says so. */
+  readonly countsAsDelay: boolean;
+}
+
 export interface GameState {
   readonly id: string;
   readonly title: string;
@@ -48,5 +58,16 @@ export interface GameState {
   readonly abandonedMonth: string | null;
   readonly preCompletionStatus: PreCompletionStatus | null;
   readonly completions: readonly Completion[];
+  /** Last time a source answered (UTC, ISO); `null` = never refreshed. */
+  readonly refreshedAt: string | null;
+  /** Sources that failed in the last refresh ("Atualização parcial"). */
+  readonly failedSources: readonly string[];
+  /**
+   * Where the release date came from (R27, R28): a region key of
+   * `igdb-release.ts`, `null` = typed by hand or no source date, `unknown` =
+   * not recorded.
+   */
+  readonly releaseOrigin: string | null;
+  readonly releaseHistory: readonly ReleaseHistoryEntry[];
   readonly createdAt: string;
 }

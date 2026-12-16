@@ -15,10 +15,15 @@ const releasePrecisionSchema = z.enum([
   'tbd',
 ]);
 
-/** Release on one platform: precision + first day of the period (null when TBD). */
-const searchReleaseSchema = z.object({
+/**
+ * Release on one platform: precision + first day of the period (null when TBD)
+ * and where it came from (F05, R27): a region key, with `:early` for early
+ * access, or `unspecified`.
+ */
+export const sourceReleaseSchema = z.object({
   precision: releasePrecisionSchema,
   date: z.iso.date().nullable(),
+  origin: z.string(),
 });
 
 const gameSearchResultSchema = z.object({
@@ -32,7 +37,7 @@ const gameSearchResultSchema = z.object({
   /** Catalog genre keys, in IGDB order. */
   genres: z.array(z.string()),
   /** Release per platform key of `platforms`; a missing key means no date (TBD). */
-  releases: z.record(z.string(), searchReleaseSchema),
+  releases: z.record(z.string(), sourceReleaseSchema),
 });
 
 export type GameSearchResult = z.infer<typeof gameSearchResultSchema>;

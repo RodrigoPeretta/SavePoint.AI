@@ -1,4 +1,4 @@
-import type { Release } from './release.js';
+import { sameRelease, type Release } from './release.js';
 
 /**
  * Lock per field (R17, detalhe-jogo/TD-02): a field saved by hand with a value
@@ -29,10 +29,7 @@ function changed(
 ): boolean {
   switch (field) {
     case 'release':
-      return (
-        current.release.precision !== edited.release.precision ||
-        current.release.date !== edited.release.date
-      );
+      return !sameRelease(current.release, edited.release);
     case 'cover':
       return current.coverUrl !== edited.coverUrl;
     case 'category':

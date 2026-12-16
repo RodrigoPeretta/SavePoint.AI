@@ -10,7 +10,11 @@ import type { BacklogPatch } from '@/domain/games/backlog';
 import type { CompletionInput } from '@/domain/games/completion';
 import { findDuplicate } from '@/domain/games/duplicate';
 import type { GameEdit } from '@/domain/games/edit-game';
-import type { Completion, GameState } from '@/domain/games/game';
+import type {
+  Completion,
+  GameState,
+  ReleaseHistoryEntry,
+} from '@/domain/games/game';
 import type { GenreKey } from '@/domain/games/genres';
 import type { IgdbLinkPatch } from '@/domain/games/link-igdb';
 import { unlock, type LockableField } from '@/domain/games/locks';
@@ -23,11 +27,11 @@ import { supabase } from './supabase';
 
 /**
  * Games of the signed-in account (`games`, RLS: only its own), with their
- * completions embedded (detalhe-jogo/TD-03). The whole collection is read in
- * one query and every screen derives from it (architecture/TD-15); every write
- * goes through a mutation hook here that invalidates the collection, which
- * also refreshes the release history of every game (its key starts with
- * `['games']`).
+ * completions (detalhe-jogo/TD-03) and their release history embedded; the
+ * database writes the history on every release change (R13, detalhe-jogo/TD-01)
+ * and the app only reads it. The whole collection is read in one query and
+ * every screen derives from it (architecture/TD-15); every write goes through
+ * a mutation hook that invalidates the collection.
  */
 
 const completionRowSchema = z.object({
@@ -38,13 +42,23 @@ const completionRowSchema = z.object({
   created_at: z.string(),
 });
 
+const precisionSchema = z.enum(['day', 'month', 'quarter', 'year', 'tbd']);
+
+const historyRowSchema = z.object({
+  id: z.string(),
+  release_precision: precisionSchema,
+  release_date: z.string().nullable(),
+  recorded_at: z.string(),
+  counts_as_delay: z.boolean(),
+});
+
 const rowSchema = z.object({
   id: z.string(),
   title: z.string(),
   platform: z.string(),
   igdb_id: z.number().nullable(),
   cover_url: z.string().nullable(),
-  release_precision: z.enum(['day', 'month', 'quarter', 'year', 'tbd']),
+  release_precision: precisionSchema,
   release_date: z.string().nullable(),
   ownership: z.enum(['DE_OLHO', 'COMPRADO', 'ASSINATURA', 'NAO_TENHO']),
   subscription_service: z
@@ -68,6 +82,10 @@ const rowSchema = z.object({
     .enum(['FORA', 'NA_FILA', 'JOGANDO', 'ABANDONADO'])
     .nullable(),
   game_completions: z.array(completionRowSchema),
+  refreshed_at: z.string().nullable(),
+  failed_sources: z.array(z.string()),
+  release_origin: z.string().nullable(),
+  release_history: z.array(historyRowSchema),
   created_at: z.string(),
 });
 
@@ -80,6 +98,13 @@ export type Game = GameState;
 function newestFirst(a: Completion, b: Completion): number {
   if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
   return a.id < b.id ? 1 : -1;
+}
+
+/** Oldest first; two entries of the same instant by id. */
+function oldestFirst(a: ReleaseHistoryEntry, b: ReleaseHistoryEntry): number {
+  if (a.recordedAt !== b.recordedAt)
+    return a.recordedAt < b.recordedAt ? -1 : 1;
+  return a.id < b.id ? -1 : 1;
 }
 
 function toGame(row: GameRow): Game {
@@ -114,16 +139,32 @@ function toGame(row: GameRow): Game {
         createdAt: completion.created_at,
       }))
       .toSorted(newestFirst),
+    refreshedAt: row.refreshed_at,
+    failedSources: row.failed_sources,
+    releaseOrigin: row.release_origin,
+    releaseHistory: row.release_history
+      .map((entry) => ({
+        id: entry.id,
+        release: {
+          precision: entry.release_precision,
+          date: entry.release_date,
+        },
+        recordedAt: entry.recorded_at,
+        countsAsDelay: entry.counts_as_delay,
+      }))
+      .toSorted(oldestFirst),
     createdAt: row.created_at,
   };
 }
 
 const COLUMNS =
-  'id, title, platform, igdb_id, cover_url, release_precision, release_date, ownership, subscription_service, subscription_service_name, subscription_ends_on, watch_year, purchase_planned, purchased_on, backlog_status, backlog_added_at, category_genre, account_category_id, locked_fields, started_on, abandoned_month, pre_completion_status, game_completions(id, completed_month, rating, comment, created_at), created_at';
+  'id, title, platform, igdb_id, cover_url, release_precision, release_date, ownership, subscription_service, subscription_service_name, subscription_ends_on, watch_year, purchase_planned, purchased_on, backlog_status, backlog_added_at, category_genre, account_category_id, locked_fields, started_on, abandoned_month, pre_completion_status, game_completions(id, completed_month, rating, comment, created_at), refreshed_at, failed_sources, release_origin, release_history(id, release_precision, release_date, recorded_at, counts_as_delay), created_at';
 
-const GAMES_KEY = ['games'] as const;
+/** Query key of the collection: every write of a game invalidates it. */
+export const GAMES_KEY = ['games'] as const;
 
-async function fetchGames(): Promise<Game[]> {
+/** Every game of the account as stored right now, newest first. */
+export async function fetchGames(): Promise<Game[]> {
   const { data, error } = await supabase()
     .from('games')
     .select(COLUMNS)
@@ -144,6 +185,23 @@ function useGames<T>(select: (games: Game[]) => T): UseQueryResult<T> {
 /** One game of the collection, or `null` when the account has no game with that id. */
 export function useGame(id: string): UseQueryResult<Game | null> {
   return useGames((games) => games.find((game) => game.id === id) ?? null);
+}
+
+const versionedRowSchema = rowSchema.extend({ updated_at: z.string() });
+
+/** One game as stored right now with its version (`updated_at`), or `null` when it is gone. */
+export async function readGame(
+  id: string,
+): Promise<{ readonly game: Game; readonly updatedAt: string } | null> {
+  const { data, error } = await supabase()
+    .from('games')
+    .select(`${COLUMNS}, updated_at`)
+    .eq('id', id)
+    .maybeSingle();
+  if (error !== null) throw error;
+  if (data === null) return null;
+  const row = versionedRowSchema.parse(data);
+  return { game: toGame(row), updatedAt: row.updated_at };
 }
 
 export interface AddGameRequest {
@@ -207,6 +265,8 @@ function toInsert(game: NewGame, now: string): GameInsert {
     cover_url: game.coverUrl,
     release_precision: game.release.precision,
     release_date: game.release.date,
+    release_origin: game.releaseOrigin,
+    release_counts_as_delay: true,
     ownership: game.ownership,
     subscription_service: game.subscriptionService,
     subscription_service_name: game.subscriptionServiceName,
@@ -218,18 +278,18 @@ function toInsert(game: NewGame, now: string): GameInsert {
     backlog_added_at: game.backlogStatus === 'NA_FILA' ? now : null,
     category_genre: game.categoryGenre satisfies GenreKey | null,
     account_category_id: game.accountCategoryId,
+    locked_fields: [...game.lockedFields],
   };
 }
 
 /**
  * Saves a game built by the domain (R7 to R10). Unless told to ignore it, a
- * duplicate on the same platform (R16) is returned instead of saving.
+ * duplicate on the same platform (R16) is returned instead of saving. `onSaved`
+ * runs even if the screen that saved is gone by then.
  */
-export function useAddGame(): UseMutationResult<
-  AddGameOutcome,
-  Error,
-  AddGameRequest
-> {
+export function useAddGame(
+  onSaved: (id: string, game: NewGame) => void,
+): UseMutationResult<AddGameOutcome, Error, AddGameRequest> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ game, ignoreDuplicate }: AddGameRequest) => {
@@ -245,8 +305,9 @@ export function useAddGame(): UseMutationResult<
       if (error !== null) throw error;
       return { kind: 'saved', id: z.string().parse(data.id) } as const;
     },
-    onSuccess: async (outcome) => {
+    onSuccess: async (outcome, { game }) => {
       if (outcome.kind === 'saved') {
+        onSaved(outcome.id, game);
         await queryClient.invalidateQueries({ queryKey: GAMES_KEY });
       }
     },
@@ -260,6 +321,8 @@ type GameFields = Partial<{
   igdbId: number;
   coverUrl: string | null;
   release: Release;
+  releaseOrigin: string | null;
+  releaseCountsAsDelay: boolean;
   categoryGenre: string | null;
   accountCategoryId: string | null;
   lockedFields: readonly LockableField[];
@@ -275,6 +338,8 @@ type GameFields = Partial<{
   subscriptionService: GameState['subscriptionService'];
   subscriptionServiceName: string | null;
   subscriptionEndsOn: string | null;
+  refreshedAt: string;
+  failedSources: readonly string[];
 }>;
 
 const COLUMN_OF = {
@@ -282,6 +347,8 @@ const COLUMN_OF = {
   platform: 'platform',
   igdbId: 'igdb_id',
   coverUrl: 'cover_url',
+  releaseOrigin: 'release_origin',
+  releaseCountsAsDelay: 'release_counts_as_delay',
   categoryGenre: 'category_genre',
   accountCategoryId: 'account_category_id',
   startedOn: 'started_on',
@@ -296,6 +363,8 @@ const COLUMN_OF = {
   subscriptionService: 'subscription_service',
   subscriptionServiceName: 'subscription_service_name',
   subscriptionEndsOn: 'subscription_ends_on',
+  refreshedAt: 'refreshed_at',
+  failedSources: 'failed_sources',
 } as const satisfies Record<
   Exclude<keyof GameFields, 'release' | 'lockedFields'>,
   keyof GameUpdate
@@ -326,14 +395,35 @@ async function updateGame(id: string, fields: GameFields): Promise<void> {
   if (error !== null) throw error;
 }
 
-/** A mutation that writes and then refreshes the collection (and the release histories). */
+/**
+ * Writes the fields only if the game is still at the version read (S9);
+ * `false` when it changed or is gone, and then nothing is written.
+ */
+export async function writeGameIfUnchanged(
+  id: string,
+  updatedAt: string,
+  fields: GameFields,
+): Promise<boolean> {
+  const { data, error } = await supabase()
+    .from('games')
+    .update(toUpdate(fields))
+    .eq('id', id)
+    .eq('updated_at', updatedAt)
+    .select('id');
+  if (error !== null) throw error;
+  return data.length > 0;
+}
+
+/** A mutation that writes and then reads the collection again. */
 function useGamesMutation<V>(
   write: (variables: V) => Promise<void>,
+  onWritten?: (variables: V) => void,
 ): UseMutationResult<void, Error, V> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: write,
-    onSuccess: async () => {
+    onSuccess: async (_result, variables) => {
+      onWritten?.(variables);
       await queryClient.invalidateQueries({ queryKey: GAMES_KEY });
     },
   });
@@ -359,13 +449,22 @@ export function useUnlockField(): UseMutationResult<
   );
 }
 
-/** S7, R18: links the game to an IGDB result. */
-export function useLinkIgdb(): UseMutationResult<
-  void,
-  Error,
-  { readonly id: string; readonly patch: IgdbLinkPatch }
-> {
-  return useGamesMutation(async ({ id, patch }) => updateGame(id, patch));
+interface LinkRequest {
+  readonly id: string;
+  readonly patch: IgdbLinkPatch;
+}
+
+/**
+ * S7, R18: links the game to an IGDB result. `onLinked` runs even if the
+ * dialog is closed by then.
+ */
+export function useLinkIgdb(
+  onLinked: (request: LinkRequest) => void,
+): UseMutationResult<void, Error, LinkRequest> {
+  return useGamesMutation(
+    async ({ id, patch }: LinkRequest) => updateGame(id, patch),
+    onLinked,
+  );
 }
 
 /** S8, R23: writes the new ownership. */

@@ -2,6 +2,7 @@ import { yearOf } from '../dates.js';
 import type { PlatformKey } from '../platforms/catalog.js';
 import type { Result } from '../result.js';
 import type { GenreKey } from './genres.js';
+import type { LockableField } from './locks.js';
 import { releaseYear, validateRelease, type Release } from './release.js';
 
 /**
@@ -35,8 +36,12 @@ export interface NewGameInput {
   readonly igdbId: number | null;
   readonly coverUrl: string | null;
   readonly release: Release | null;
+  /** Where the release came from (R27); `null` when typed by hand. */
+  readonly releaseOrigin: string | null;
   readonly categoryGenre: GenreKey | null;
   readonly accountCategoryId: string | null;
+  /** The category IGDB suggests (R11); `null` when it suggests none. */
+  readonly suggestedGenre: GenreKey | null;
   readonly destination: Destination | null;
   /** De olho: the year typed by the user; the R7 default when absent. */
   readonly watchYear?: number | null;
@@ -52,8 +57,10 @@ export interface NewGame {
   readonly igdbId: number | null;
   readonly coverUrl: string | null;
   readonly release: Release;
+  readonly releaseOrigin: string | null;
   readonly categoryGenre: GenreKey | null;
   readonly accountCategoryId: string | null;
+  readonly lockedFields: readonly LockableField[];
   readonly ownership: Ownership;
   readonly backlogStatus: BacklogStatus | null;
   readonly watchYear: number | null;
@@ -199,6 +206,16 @@ function ownershipFields(
   }
 }
 
+/**
+ * R31: a game from IGDB saved with a category other than the suggested one (or
+ * with no suggestion) starts with the category locked, so the refresh keeps it.
+ */
+function initialLocks(input: Readonly<NewGameInput>): LockableField[] {
+  const { igdbId, categoryGenre, suggestedGenre } = input;
+  const suggested = categoryGenre !== null && categoryGenre === suggestedGenre;
+  return igdbId === null || suggested ? [] : ['category'];
+}
+
 interface Evaluation {
   readonly refusals: NewGameRefusal[];
   readonly game: NewGame | null;
@@ -238,9 +255,11 @@ function evaluate(input: Readonly<NewGameInput>, today: string): Evaluation {
       igdbId: input.igdbId,
       coverUrl: input.coverUrl,
       release: validRelease,
+      releaseOrigin: input.releaseOrigin,
       categoryGenre: input.categoryGenre,
       accountCategoryId:
         input.categoryGenre === null ? input.accountCategoryId : null,
+      lockedFields: initialLocks(input),
       ...fields.value,
     },
   };
