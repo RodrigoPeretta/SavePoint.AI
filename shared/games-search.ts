@@ -15,14 +15,17 @@ const releasePrecisionSchema = z.enum([
   'tbd',
 ]);
 
-/**
- * Release on one platform: precision + first day of the period (null when TBD)
- * and where it came from (F05, R27): a region key, with `:early` for early
- * access, or `unspecified`.
- */
-export const sourceReleaseSchema = z.object({
+/** Precision + first day of the period (null when TBD). */
+export const releaseSchema = z.object({
   precision: releasePrecisionSchema,
   date: z.iso.date().nullable(),
+});
+
+/**
+ * Release on one platform and where it came from (F05, R27): a region key,
+ * with `:early` for early access, or `unspecified`.
+ */
+export const sourceReleaseSchema = releaseSchema.extend({
   origin: z.string(),
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Release } from './release';
-import { pickRelease } from './igdb-release';
+import { pickRelease, releasesByOrigin } from './igdb-release';
 
 /**
  * Convention (spec 4.1): `pickRelease(entries)` receives the registers of ONE
@@ -286,5 +286,57 @@ describe('R27: desempate dentro da região', () => {
     expect(
       pickRelease([entry(day('2027-03-15'), 'Brazil', 'Whatever')])?.origin,
     ).toBe('brazil');
+  });
+});
+
+// covers SVC-REGION-04 (R27, R28)
+describe('R28: releasesByOrigin, a data de cada origem', () => {
+  it('R28: cada região tem a sua data, e a TBD continua TBD mesmo com data em outra', () => {
+    expect(
+      releasesByOrigin([
+        entry(TBD, 'Brazil'),
+        entry(day('2027-05-20'), 'Worldwide'),
+        entry(year(2028), null),
+      ]),
+    ).toEqual({
+      brazil: TBD,
+      worldwide: day('2027-05-20'),
+      unspecified: year(2028),
+    });
+  });
+
+  it('R28: acesso antecipado e lançamento completo da mesma região são origens separadas', () => {
+    expect(
+      releasesByOrigin([
+        entry(day('2027-03-15'), 'Worldwide', 'Early Access'),
+        entry(day('2027-10-01'), 'Worldwide', 'Full Release'),
+      ]),
+    ).toEqual({
+      'worldwide:early': day('2027-03-15'),
+      worldwide: day('2027-10-01'),
+    });
+  });
+
+  it('R27: vários registros na mesma origem: a data mais precisa, depois a mais cedo; TBD só sem data', () => {
+    expect(
+      releasesByOrigin([
+        entry(TBD, 'Brazil'),
+        entry(year(2027), 'Brazil'),
+        entry(day('2027-11-20'), 'Brazil'),
+        entry(day('2027-10-05'), 'Brazil'),
+        entry(TBD, 'Europe', 'Beta'),
+        entry(year(2027), 'Europe', 'Alpha'),
+      ]),
+    ).toEqual({ brazil: day('2027-10-05'), 'europe:early': year(2027) });
+  });
+
+  it('R27: cancelados e de encerramento não são origem; sem registro não há nenhuma', () => {
+    expect(
+      releasesByOrigin([
+        entry(day('2027-03-15'), 'Brazil', 'Cancelled'),
+        entry(day('2027-03-15'), 'Europe', 'Offline'),
+      ]),
+    ).toEqual({});
+    expect(releasesByOrigin([])).toEqual({});
   });
 });

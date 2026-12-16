@@ -11,6 +11,11 @@ export interface MockGameData {
   coverUrl?: string | null;
   genres?: string[];
   releases?: Record<string, MockRelease>;
+  /** The release of each origin, per platform (R28); left out, the answer has no such field. */
+  releasesByOrigin?: Record<
+    string,
+    Record<string, Pick<MockRelease, 'precision' | 'date'>>
+  >;
 }
 
 /** Body of a `/api/game-data` answer with the IGDB source `ok`. */
@@ -23,6 +28,7 @@ export function gameDataOk(data: MockGameData = {}): string {
           coverUrl: data.coverUrl ?? null,
           genres: data.genres ?? [],
           releases: data.releases ?? {},
+          releasesByOrigin: data.releasesByOrigin,
         },
       },
     },

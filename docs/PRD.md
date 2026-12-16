@@ -50,7 +50,7 @@ Exemplos: FF VI pelo PS Plus, quero jogar → `ASSINATURA` + `NA_FILA`. Advance 
 - É adiamento quando esse dia fica **depois** do anterior, ou quando a data fica **mais vaga** (data exata que vira "2026"; qualquer data que vira "TBD").
 - Data que só fica mais precisa ("2026" → 15/03/2026) não é adiamento.
 - O contador n× soma cada adiamento. O selo "Adiado (n×)" continua enquanto o jogo não lança, mesmo que seja antecipado depois.
-- **Não conta como adiamento:** mudança em que a data do IGDB passou a vir de outra região ou de outro tipo de lançamento (ver F05); mudança feita à mão que o usuário marcou como correção; troca para uma data que já passou (correção de jogo antigo).
+- **Não conta como adiamento:** mudança em que a data do IGDB passou a vir de outra região ou de outro tipo de lançamento, a não ser que a região ou o tipo anterior também tenha adiado e a data mostrada seja adiamento (ver F05); mudança feita à mão que o usuário marcou como correção; troca para uma data que já passou (correção de jogo antigo).
 - Data mudada à mão: só quando a mudança contaria como adiamento, o app pergunta "Foi adiado ou é correção?". A correção entra no histórico, mas não conta no selo.
 
 **Regra geral de telas** (da F17 em diante, em toda feature com tela): funcionam no celular (390×844) e no computador (1280×800), sem rolagem lateral e sem conteúdo cortado, conferidas nos dois tamanhos. No computador, tudo funciona por teclado, com foco visível.
@@ -399,7 +399,7 @@ Na v1 o SavePoint não terá:
 - Jogo adiado e depois antecipado continua com o selo "Adiado (n×)" até lançar.
 - Quando a data de lançamento passa, o selo vira "Lançado".
 - Com datas de várias regiões, vale a ordem Brasil, mundial, América do Norte, Europa, outras; na mesma região, o lançamento completo vence o acesso antecipado e a data mais precisa vence a mais vaga, na busca e no Atualizar. Um "TBD" só vale quando nenhuma região tem data para a plataforma.
-- Se a região usada muda entre duas atualizações, a data muda e entra no histórico, mas não conta como adiamento.
+- Se a região usada muda entre duas atualizações, a data muda e entra no histórico; só conta como adiamento se a região anterior também adiou (ou virou "TBD") e a data mostrada também é adiamento.
 - Mudar a data à mão de um jeito que contaria como adiamento pergunta "Foi adiado ou é correção?"; a correção entra no histórico e não conta no selo.
 - Categoria diferente da sugerida, escolhida ao adicionar, não muda no Atualizar.
 - Jogo De olho na lista de 2028 antecipado para 2027 aparece na lista de 2027; jogo De olho sem data que ganha uma data de 2028 aparece na lista de 2028.
@@ -568,3 +568,4 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 - 2026-12-15: F17 ajustada na spec, por decisão do dono: o cristal do logotipo é o da imagem de referência, sem a exigência de não lembrar a rupia; layout de computador a partir de 1024 px; ícones nas abas e cor nos botões Zerei, Abandonei, Sair e Excluir jogo, como nas telas de referência.
 - 2026-12-15: F17 ajustada na conferência humana, por decisão do dono: selos de plataforma com fundo cheio e só o nome, uma cor por plataforma, sem logotipo nem sigla; letra pixelada nos títulos das telas e no nome ao lado do logotipo.
 - 2026-12-16: F05 ajustada na spec, por decisão do dono: ordem fixa de regiões para a data do IGDB (na busca e no Atualizar), com "TBD" valendo só quando nenhuma região tem data, e troca de região não conta como adiamento; pergunta "Foi adiado ou é correção?" na data mudada à mão; a lista De olho segue toda mudança de ano; categoria trocada ao adicionar nasce com cadeado; "Atualizar todos os jogos" em Configurações, com o respeito aos filtros provado na F07, F08 e F09.
+- 2026-12-16: F05 corrigida depois de concluída, por decisão do dono: troca de região conta como adiamento quando a região anterior também adiou (ou virou "TBD") e a data mostrada também é adiamento; antes, nunca contava.

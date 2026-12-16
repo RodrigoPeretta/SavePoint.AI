@@ -2,6 +2,7 @@ import { HttpResponse, delay, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import gameRegions from '../tests/fixtures/igdb/game-regions.json';
 import token from '../tests/fixtures/igdb/token.json';
+import { gameDataResponseSchema } from '../shared/game-data';
 import { server } from '../tests/support/msw-server';
 
 const SUPABASE_URL = 'http://supabase.test';
@@ -104,6 +105,14 @@ describe('GET /api/game-data: dados do IGDB pela ordem de regiões', () => {
                 origin: 'brazil',
               },
             },
+            releasesByOrigin: {
+              switch: {
+                brazil: { precision: 'day', date: '2027-03-15' },
+                worldwide: { precision: 'day', date: '2027-05-20' },
+                europe: { precision: 'day', date: '2027-04-10' },
+                japan: { precision: 'day', date: '2027-02-01' },
+              },
+            },
           },
         },
       },
@@ -119,6 +128,72 @@ describe('GET /api/game-data: dados do IGDB pela ordem de regiões', () => {
       sources: { igdb: { data: { releases: Record<string, unknown> } } };
     };
     expect(Object.keys(body.sources.igdb.data.releases)).toEqual(['switch']);
+  });
+
+  it('R28: completo e antecipado da mesma região vêm separados; vários registros da mesma origem se desempatam pela R27', async () => {
+    happyPath();
+    const at = (date: string): object => ({
+      platform: 130,
+      date_format: 0,
+      date: Date.parse(date) / 1000,
+      release_region: { region: 'Worldwide' },
+    });
+    server.use(
+      http.post(IGDB_URL, () =>
+        HttpResponse.json([
+          {
+            id: 1001,
+            name: 'Jogo',
+            platforms: [130],
+            release_dates: [
+              { ...at('2027-11-20'), status: { name: 'Full Release' } },
+              { ...at('2027-10-05'), status: { name: 'Full Release' } },
+              {
+                platform: 130,
+                date_format: 2,
+                y: 2027,
+                release_region: { region: 'Worldwide' },
+              },
+              { ...at('2027-04-02'), status: { name: 'Early Access' } },
+              { ...at('2027-03-15'), status: { name: 'Early Access' } },
+            ],
+          },
+        ]),
+      ),
+    );
+
+    const response = await getData(await loadHandler(), 'igdbId=1001');
+
+    const { igdb } = gameDataResponseSchema.parse(
+      await response.json(),
+    ).sources;
+    expect(igdb).toMatchObject({
+      status: 'ok',
+      data: {
+        releases: { switch: { date: '2027-10-05', origin: 'worldwide' } },
+      },
+    });
+    expect(igdb.status === 'ok' && igdb.data.releasesByOrigin).toEqual({
+      switch: {
+        worldwide: { precision: 'day', date: '2027-10-05' },
+        'worldwide:early': { precision: 'day', date: '2027-03-15' },
+      },
+    });
+  });
+
+  it('a resposta sem as datas por origem (função ainda não publicada) é aceita', () => {
+    const parsed = gameDataResponseSchema.parse({
+      sources: {
+        igdb: {
+          status: 'ok',
+          data: { coverUrl: null, genres: [], releases: {} },
+        },
+      },
+    });
+
+    expect(parsed.sources.igdb).toMatchObject({
+      data: { releasesByOrigin: {} },
+    });
   });
 
   it('S1: a consulta ao IGDB pede o id 1001, a região e a situação de cada registro', async () => {

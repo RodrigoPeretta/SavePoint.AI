@@ -72,6 +72,23 @@ function byPreference(a: RankedEntry, b: RankedEntry): number {
   );
 }
 
+function rankedEntries(
+  entries: readonly Readonly<ReleaseEntry>[],
+): RankedEntry[] {
+  return entries
+    .filter((entry) => !IGNORED_STATUSES.has(nameKey(entry.status)))
+    .map((entry) => ({
+      release: entry.release,
+      region: REGION_RANK.get(nameKey(entry.region)) ?? UNSPECIFIED_RANK,
+      early: EARLY_STATUSES.has(nameKey(entry.status)),
+    }));
+}
+
+function originOf(entry: RankedEntry): string {
+  const region = REGIONS[entry.region] ?? 'unspecified';
+  return entry.early ? `${region}:early` : region;
+}
+
 /**
  * R27: the release of one platform and where it came from, or `null` when no
  * entry is a release. TBD entries count only when no region has a date.
@@ -79,19 +96,24 @@ function byPreference(a: RankedEntry, b: RankedEntry): number {
 export function pickRelease(
   entries: readonly Readonly<ReleaseEntry>[],
 ): PickedRelease | null {
-  const ranked = entries
-    .filter((entry) => !IGNORED_STATUSES.has(nameKey(entry.status)))
-    .map((entry) => ({
-      release: entry.release,
-      region: REGION_RANK.get(nameKey(entry.region)) ?? UNSPECIFIED_RANK,
-      early: EARLY_STATUSES.has(nameKey(entry.status)),
-    }));
+  const ranked = rankedEntries(entries);
   const dated = ranked.filter((entry) => entry.release.precision !== 'tbd');
   const [best] = (dated.length > 0 ? dated : ranked).toSorted(byPreference);
-  if (best === undefined) return null;
-  const region = REGIONS[best.region] ?? 'unspecified';
-  return {
-    release: best.release,
-    origin: best.early ? `${region}:early` : region,
-  };
+  return best === undefined
+    ? null
+    : { release: best.release, origin: originOf(best) };
+}
+
+/**
+ * The release of each origin of one platform, with the ties of R27 (TBD, the
+ * vaguest, comes last): what R28 compares when the picked origin changes.
+ */
+export function releasesByOrigin(
+  entries: readonly Readonly<ReleaseEntry>[],
+): Record<string, Release> {
+  const found: Record<string, Release> = {};
+  for (const entry of rankedEntries(entries).toSorted(byPreference)) {
+    found[originOf(entry)] ??= entry.release;
+  }
+  return found;
 }

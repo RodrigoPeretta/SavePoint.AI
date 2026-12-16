@@ -40,7 +40,7 @@
 | Jogo adiado e depois antecipado continua com o selo "Adiado (n×)" até lançar. | PRD | SVC-DELAY-02 |
 | Quando a data de lançamento passa, o selo vira "Lançado". | PRD | SVC-DELAY-03, UI-REFRESH-08 |
 | Com datas de várias regiões, vale a ordem Brasil, mundial, América do Norte, Europa, outras; na mesma região, o lançamento completo vence o acesso antecipado e a data mais precisa vence a mais vaga, na busca e no Atualizar. Um "TBD" só vale quando nenhuma região tem data para a plataforma. | PRD | SVC-REGION-01, SVC-REGION-02, SVC-REFRESH-03, API-DATA-01, API-SEARCH-01 |
-| Se a região usada muda entre duas atualizações, a data muda e entra no histórico, mas não conta como adiamento. | PRD | SVC-REGION-03, SVC-DB-01 |
+| Se a região usada muda entre duas atualizações, a data muda e entra no histórico; só conta como adiamento se a região anterior também adiou e a data mostrada é adiamento. | PRD | SVC-REGION-03, SVC-REGION-04, SVC-DB-01, UI-REFRESH-10 |
 | Mudar a data à mão de um jeito que contaria como adiamento pergunta "Foi adiado ou é correção?"; a correção entra no histórico e não conta no selo. | PRD | SVC-FIX-01, UI-FIX-01, UI-FIX-02 |
 | Categoria diferente da sugerida, escolhida ao adicionar, não muda no Atualizar. | PRD | SVC-CAT-01, UI-REFRESH-05 |
 | Jogo De olho na lista de 2028 antecipado para 2027 aparece na lista de 2027; jogo De olho sem data que ganha uma data de 2028 aparece na lista de 2028. | PRD | SVC-YEAR-01; a lista na tela é contrato da F07 (aqui se prova o ano gravado) |
@@ -55,7 +55,7 @@
 | R25 cadeado | spec 3 | SVC-REFRESH-02, UI-REFRESH-02 |
 | R26 valor vazio; TBD explícito muda | spec 3 | SVC-REFRESH-03 |
 | R27 ordem de regiões; TBD só sem nenhuma data | spec 3 | SVC-REGION-01, SVC-REGION-02, SVC-REGION-03, SVC-REFRESH-03, API-DATA-01, API-SEARCH-01 |
-| R28 troca de origem não conta | spec 3 | SVC-REGION-03 |
+| R28 troca de origem só conta se a anterior também adiou | spec 3 | SVC-REGION-03, SVC-REGION-04, API-DATA-01, UI-REFRESH-10 |
 | R29 correção à mão | spec 3 | SVC-FIX-01, UI-FIX-01, UI-FIX-02 |
 | R30 ano da lista | spec 3 | SVC-YEAR-01, SVC-YEAR-02, UI-REFRESH-01, UI-FIX-01 |
 | R31 categoria trocada ao adicionar | spec 3 | SVC-CAT-01, UI-REFRESH-05 |
@@ -131,15 +131,24 @@
   - registros cancelados ("Cancelled", "Canceled") e "Offline" são ignorados;
   - "Early-Access", "early access" e "Early Access" são tratados igual.
 
-#### `SVC-REGION-03`: troca de origem não conta (R28)
+#### `SVC-REGION-03`: troca de origem sem adiamento na origem anterior não conta (R28)
 - given: um jogo com data 15/03/2027 de uma origem conhecida e, para cada caso, uma data nova 20/05/2027
 - when: o Atualizar é aplicado
 - then:
-  - de mundial para Brasil, e de acesso antecipado para completo na mesma região: a data muda, com a marca de que não conta;
-  - Brasil passa de 15/03/2027 para TBD e o mundial tem 20/05/2027: vale 20/05/2027, com origem mundial, e não conta;
+  - de mundial para Brasil, e de acesso antecipado para completo na mesma região, com a origem anterior parada, antecipada ou fora da resposta: a data muda, com a marca de que não conta;
   - de origem não registrada para qualquer região: não conta;
   - mundial → mundial: conta; data digitada à mão → IGDB: conta;
   - trocar a plataforma em "Editar" sem mudar a data deixa a origem como não registrada.
+
+#### `SVC-REGION-04`: troca de origem em que a anterior também adiou (R28)
+- given: um jogo com data 15/03/2027 de origem mundial, e uma resposta em que vale a data do Brasil e que traz também o registro mundial
+- when: o Atualizar é aplicado
+- then:
+  - mundial e Brasil em 20/09/2027: vale a do Brasil e conta;
+  - mundial só mais vago ("mar/2027") ou TBD, com o Brasil mais tarde: conta;
+  - mundial em 20/09/2027 e Brasil em 10/03/2027: a data muda e não é adiamento; Brasil em 15/03/2027: só a origem muda, sem mudança a mostrar;
+  - só a origem anterior, na plataforma do jogo, é comparada (Steam Deck lê a do PC);
+  - acesso antecipado e completo da mesma região são origens separadas, e vários registros da mesma origem se desempatam pela R27.
 
 ### Data mudada à mão
 
@@ -252,7 +261,8 @@
 - then:
   - 200 com `sources.igdb.status` = `ok`, capa, gêneros e o lançamento do Switch do Brasil, com `origin` = `brazil`;
   - a consulta ao IGDB pede o id 1001, a região e a situação de cada registro;
-  - plataforma sem registro legível não aparece em `releases`.
+  - plataforma sem registro legível não aparece em `releases`;
+  - `releasesByOrigin` traz a data de cada origem do Switch, com completo e antecipado separados e o desempate da R27; resposta sem o campo é aceita pelo app.
 
 #### `API-DATA-02`: IGDB fora do ar, ou sem o jogo
 - given: sessão válida
@@ -340,6 +350,13 @@
 - when: toca em "Atualizar"
 - then:
   - aparece "Não foi possível atualizar. Tente de novo.", o botão volta e o jogo não ganha "Atualização parcial".
+
+#### `UI-REFRESH-10`: adiamento com troca de região (R28)
+- given: jogo com data mundial 15/03/ANO+1, e a resposta com Brasil e mundial em 20/09/ANO+1
+- when: toca em "Atualizar" e, depois do resultado, toca de novo, com a mesma resposta
+- then:
+  - na primeira vez aparece "(adiado)" na mudança, o selo "Adiado (1×)" e a marca no histórico;
+  - na segunda aparece "Nada mudou.", o selo continua em 1× e o histórico continua com duas entradas.
 
 ### Data mudada à mão
 

@@ -40,6 +40,8 @@ supersedes: []
 **Trade-offs accepted:** nomes de região e de situação são lidos por texto, pelo expansor do IGDB (`release_region.region`, `status.name`), e comparados sem maiúsculas, espaços, hífens e sublinhados, porque a documentação não garante os códigos; nome desconhecido de região vale "sem região" e de situação vale lançamento completo. A região vence antes da precisão: "2027" do Brasil vence 15/03/2027 mundial. TBD fica fora dessa ordem (decidido pelo dono em 2026-12-16): se o Brasil passa de uma data para TBD e outra região tem data, vale a da outra região e a mudança não conta como adiamento (R28). Sem data em região nenhuma, a origem é a da primeira região com TBD, e R14 e R28 decidem se conta.
 **Reversibility:** easy, a escolha fica em `src/domain/games/igdb-release.ts`.
 **ADR candidate:** no. Regra de domínio, fácil de reverter.
+**Revisions:**
+- 2026-12-16: a troca de origem passa a contar como adiamento quando o registro atual da origem anterior, na mesma resposta do IGDB, também adiou pela R14 e a data mostrada também é adiamento (R28). Isso substitui a decisão do mesmo dia sobre o TBD: se o Brasil passa de uma data para TBD e vale a data mais tarde de outra região, conta. Para isso, `/api/game-data` envia também a data de cada origem (`releasesByOrigin`), com o desempate da R27; a busca não muda, e o banco também não. Why: a regra anterior escondia adiamentos reais quando o registro de uma região nova aparecia junto com o adiamento (decisão do dono). Quando a origem anterior adiou, mas a data mostrada não é adiamento, não conta: o selo ficaria ao lado de uma data igual ou mais cedo.
 
 ## Summary
 

@@ -5,6 +5,7 @@ import { RESULTS_MAX } from '../../../shared/games-search.js';
 import { genreKeysFromIgdb } from '../../../src/domain/games/genres.js';
 import {
   pickRelease,
+  releasesByOrigin,
   type ReleaseEntry,
 } from '../../../src/domain/games/igdb-release.js';
 import {
@@ -218,8 +219,10 @@ function platformKeys(game: RawGame): ReadonlySet<PlatformKey> {
   );
 }
 
-/** Release, cover and genres of a game: the same for the search and for one game (R27). */
-function toGameData(game: RawGame): IgdbGameData {
+/** The readable release records of each catalog platform. */
+function releaseEntries(
+  game: RawGame,
+): ReadonlyMap<PlatformKey, ReleaseEntry[]> {
   const keys = platformKeys(game);
   const entries = new Map<PlatformKey, ReleaseEntry[]>();
   for (const raw of game.release_dates ?? []) {
@@ -234,8 +237,13 @@ function toGameData(game: RawGame): IgdbGameData {
     };
     entries.set(key, [...(entries.get(key) ?? []), entry]);
   }
+  return entries;
+}
+
+/** Release, cover and genres of a game: the same for the search and for one game (R27). */
+function toCommonData(game: RawGame): Omit<IgdbGameData, 'releasesByOrigin'> {
   const releases: IgdbGameData['releases'] = {};
-  for (const [key, found] of entries) {
+  for (const [key, found] of releaseEntries(game)) {
     const picked = pickRelease(found);
     if (picked !== null) {
       releases[key] = { ...picked.release, origin: picked.origin };
@@ -251,6 +259,16 @@ function toGameData(game: RawGame): IgdbGameData {
   };
 }
 
+/** One game, also with the release of each origin (R28), which the search does not send. */
+function toGameData(game: RawGame): IgdbGameData {
+  const byOrigin: IgdbGameData['releasesByOrigin'] = {};
+  for (const [key, found] of releaseEntries(game)) {
+    const releases = releasesByOrigin(found);
+    if (Object.keys(releases).length > 0) byOrigin[key] = releases;
+  }
+  return { ...toCommonData(game), releasesByOrigin: byOrigin };
+}
+
 function toResult(game: RawGame): GameSearchResult {
   const keys = platformKeys(game);
   return {
@@ -263,7 +281,7 @@ function toResult(game: RawGame): GameSearchResult {
     platforms: PLATFORM_CATALOG.filter((item) => keys.has(item.key)).map(
       (item) => item.key,
     ),
-    ...toGameData(game),
+    ...toCommonData(game),
   };
 }
 
