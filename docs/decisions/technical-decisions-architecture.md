@@ -42,6 +42,8 @@ supersedes: []
 **Trade-offs accepted:** as regras rodam no navegador (sob RLS, o usuário só alcança os próprios dados); as gravações de um jogo e do seu histórico vindas do app não têm transação de banco, e a spec da F05 define como manter a consistência; uma tarefa que precise rodar com o app fechado exigiria rever esta decisão.
 **Reversibility:** moderate, mover o módulo de domínio para dentro de uma função é possível sem reescrevê-lo.
 **ADR candidate:** yes, estrutural (define quem grava e onde ficam as regras), será perguntado "por que não no servidor?" e deve durar.
+**Revisions:**
+- 2026-12-16: na edição manual, a mudança de data que contaria como adiamento pergunta ao dono se foi adiado ou se é correção, e a correção não conta (R29); as demais regras de data continuam iguais em todos os caminhos. A consistência entre jogo e histórico, deixada para a spec da F05, fica resolvida pelo trigger (detalhe-jogo/TD-01). Why: corrigir um erro de digitação marcaria um adiamento que não existiu (decisão do dono na spec da F05).
 
 ## TD-03: Stack do front
 

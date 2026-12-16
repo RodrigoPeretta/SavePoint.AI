@@ -50,6 +50,8 @@ Exemplos: FF VI pelo PS Plus, quero jogar → `ASSINATURA` + `NA_FILA`. Advance 
 - É adiamento quando esse dia fica **depois** do anterior, ou quando a data fica **mais vaga** (data exata que vira "2026"; qualquer data que vira "TBD").
 - Data que só fica mais precisa ("2026" → 15/03/2026) não é adiamento.
 - O contador n× soma cada adiamento. O selo "Adiado (n×)" continua enquanto o jogo não lança, mesmo que seja antecipado depois.
+- **Não conta como adiamento:** mudança em que a data do IGDB passou a vir de outra região ou de outro tipo de lançamento (ver F05); mudança feita à mão que o usuário marcou como correção; troca para uma data que já passou (correção de jogo antigo).
+- Data mudada à mão: só quando a mudança contaria como adiamento, o app pergunta "Foi adiado ou é correção?". A correção entra no histórico, mas não conta no selo.
 
 **Regra geral de telas** (da F17 em diante, em toda feature com tela): funcionam no celular (390×844) e no computador (1280×800), sem rolagem lateral e sem conteúdo cortado, conferidas nos dois tamanhos. No computador, tudo funciona por teclado, com foco visível.
 
@@ -110,13 +112,16 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 **Story:** Como usuário, quero tocar em Atualizar e ter data, capa e categoria em dia, sabendo quais jogos foram adiados.
 **Capacidades:**
 - **Atualizar um jogo** (Detalhe): busca no IGDB a data de lançamento da plataforma do cadastro, a capa e os gêneros (sugerem categoria se ela não tiver cadeado).
-- Ao salvar um jogo novo ligado ao IGDB, o Atualizar roda sozinho.
+- **Data com várias regiões no IGDB:** vale a primeira região com data para a plataforma, mesmo vaga, nesta ordem: Brasil, mundial, América do Norte, Europa, depois as outras. Um "TBD" só vale quando nenhuma região tem data. Dentro da região, o lançamento completo vence o acesso antecipado e a data mais precisa vence a mais vaga. A mesma regra vale na busca (F03) e no Atualizar.
+- Ao salvar um jogo novo ligado ao IGDB, o Atualizar roda sozinho; ao usar "Ligar ao IGDB", também.
+- Categoria diferente da sugerida, escolhida ao adicionar um jogo do IGDB, já nasce com cadeado.
 - **A1** Campo com cadeado não é sobrescrito. **A2** Valor vazio vindo da fonte não apaga valor existente.
 - **R13** Toda mudança de data entra no histórico (data, texto, quando foi registrada).
 - **R14** Adiamento conforme a regra da seção "Conceitos": selo "Adiado (n×)".
 - **R15** Quando a data de lançamento passa, o selo vira "Lançado".
-- Jogo de olho adiado para outro ano muda sozinho para a lista daquele ano; jogo que vira "TBD" vai para a lista do ano seguinte ao da lista em que estava.
-- **Atualizar tudo** (oferecido por cada lista): processa os jogos da lista em tela, respeitando filtros, em sequência com ~1 s entre jogos, com progresso ("7 de 31") e **Cancelar** (mantém o que já foi atualizado). **A3**
+- Jogo de olho cuja data muda para outro ano (adiado, antecipado ou que ganhou data) muda sozinho para a lista daquele ano; jogo que vira "TBD" vai para a lista do ano seguinte ao da lista em que estava. Vale também para data mudada à mão.
+- **Atualizar todos os jogos** (Configurações): o Atualizar tudo sobre todos os jogos da conta.
+- **Atualizar tudo** (oferecido por cada lista a partir da F07): processa os jogos da lista em tela, respeitando filtros, em sequência com ~1 s entre jogos, com progresso ("7 de 31") e **Cancelar** (mantém o que já foi atualizado). O progresso acompanha o usuário em todas as telas. **A3**
 - **A4** Resumo no fim ("2 adiados · 3 notas novas · 1 tempo atualizado · 1 falha"); tocar abre a lista das mudanças.
 - **A5** Falha numa fonte não impede as outras; o jogo fica marcado "Atualização parcial".
 - **A6** Cada jogo mostra "Atualizado há X dias". Jogo sem IGDB é pulado, com aviso.
@@ -393,8 +398,13 @@ Na v1 o SavePoint não terá:
 - "T3 2026" → 15/09/2026 não é adiamento; "2026" → 31/12/2026 não é adiamento; 15/03/2026 → "2026" é adiamento; qualquer data → "TBD" é adiamento.
 - Jogo adiado e depois antecipado continua com o selo "Adiado (n×)" até lançar.
 - Quando a data de lançamento passa, o selo vira "Lançado".
+- Com datas de várias regiões, vale a ordem Brasil, mundial, América do Norte, Europa, outras; na mesma região, o lançamento completo vence o acesso antecipado e a data mais precisa vence a mais vaga, na busca e no Atualizar. Um "TBD" só vale quando nenhuma região tem data para a plataforma.
+- Se a região usada muda entre duas atualizações, a data muda e entra no histórico, mas não conta como adiamento.
+- Mudar a data à mão de um jeito que contaria como adiamento pergunta "Foi adiado ou é correção?"; a correção entra no histórico e não conta no selo.
+- Categoria diferente da sugerida, escolhida ao adicionar, não muda no Atualizar.
+- Jogo De olho na lista de 2028 antecipado para 2027 aparece na lista de 2027; jogo De olho sem data que ganha uma data de 2028 aparece na lista de 2028.
 - Jogo De olho na lista de 2027 adiado para 2028 aparece na lista de 2028; jogo De olho na lista de 2027 que vira "TBD" aparece na lista de 2028.
-- Atualizar tudo processa só os jogos da lista em tela com os filtros aplicados, mostra "n de N" e pode ser cancelado mantendo os já atualizados.
+- O botão em Configurações atualiza todos os jogos da conta, mostra "n de N" e pode ser cancelado mantendo os já atualizados. (Que o Atualizar tudo de cada lista respeita os filtros dela é provado na F07, na F08 e na F09.)
 - Fechar o app no meio do Atualizar tudo mantém os jogos já atualizados, como no Cancelar.
 - No fim aparece o resumo das mudanças; tocar nele lista o que mudou por jogo.
 - Falha numa fonte marca o jogo "Atualização parcial" e não impede as outras fontes.
@@ -418,12 +428,14 @@ Na v1 o SavePoint não terá:
 - Jogos marcados "Esperando promoção" aparecem no ano novo com o selo, sem revisão.
 - Jogos lançados sem marcação continuam na lista do ano em que lançaram, com "Lançado", e Comprei / Não me interessou continuam disponíveis.
 - Jogos atualizados há mais de 30 dias geram a sugestão de atualizar.
+- O Atualizar tudo processa só os jogos do ano e dos filtros em tela.
 
 ### F08. Meus jogos
 - A lista mostra os jogos Comprado; "Incluir assinaturas" acrescenta os de Assinatura com o selo do serviço.
 - Os selos refletem o status do backlog (No backlog, Jogando, Zerado, Abandonado).
 - "Adicionar ao backlog" aparece só em jogos fora do backlog e os coloca Na fila.
 - Os filtros (plataforma, categoria, fora do backlog, não zerados) e a busca por título se combinam.
+- O Atualizar tudo processa só os jogos que a busca e os filtros deixam na lista.
 
 ### F09. Backlog
 - A lista mostra a seção "Jogando", com cartões em destaque, e depois a seção "Na fila", em qualquer ordenação; seção sem jogos não aparece.
@@ -555,3 +567,4 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 - 2026-12-15: refinado após o logotipo definitivo e dois ajustes visuais: F17 com cartão de memória e cristal no lugar do disquete (versões completa e simplificada) e com a capa desfocada no topo do Detalhe no celular, que sai da F16 (onde fica só o parallax); F09 em seções "Jogando" e "Na fila", com ordenação dentro de cada uma e chips extras em seções próprias.
 - 2026-12-15: F17 ajustada na spec, por decisão do dono: o cristal do logotipo é o da imagem de referência, sem a exigência de não lembrar a rupia; layout de computador a partir de 1024 px; ícones nas abas e cor nos botões Zerei, Abandonei, Sair e Excluir jogo, como nas telas de referência.
 - 2026-12-15: F17 ajustada na conferência humana, por decisão do dono: selos de plataforma com fundo cheio e só o nome, uma cor por plataforma, sem logotipo nem sigla; letra pixelada nos títulos das telas e no nome ao lado do logotipo.
+- 2026-12-16: F05 ajustada na spec, por decisão do dono: ordem fixa de regiões para a data do IGDB (na busca e no Atualizar), com "TBD" valendo só quando nenhuma região tem data, e troca de região não conta como adiamento; pergunta "Foi adiado ou é correção?" na data mudada à mão; a lista De olho segue toda mudança de ano; categoria trocada ao adicionar nasce com cadeado; "Atualizar todos os jogos" em Configurações, com o respeito aos filtros provado na F07, F08 e F09.
