@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { useUpdateGame, type Game } from '@/data/games';
 import { localToday, monthStart, yearOf } from '@/domain/dates';
-import { validateGameEdit, type EditRefusal } from '@/domain/games/edit-game';
+import {
+  validateGameEdit,
+  type DelayAnswer,
+  type EditRefusal,
+} from '@/domain/games/edit-game';
 import type {
   Release,
   ReleaseFields as Fields,
@@ -15,6 +19,7 @@ import { Message } from '@/ui/Message';
 import { Select } from '@/ui/Select';
 import { TextField } from '@/ui/TextField';
 import { CategoryField, categoryChoice } from './CategoryField';
+import { DelayQuestionDialog } from './DelayQuestionDialog';
 import { editMessage, platformName } from './detail-texts';
 import { SAVE_FAILED } from './messages';
 import { MonthYearFields, monthYearOf, typedMonth } from './MonthYearFields';
@@ -24,6 +29,11 @@ interface GameEditFormProps {
   game: Game;
   myPlatforms: readonly PlatformKey[];
   onDone: () => void;
+}
+
+interface ReleaseDraft {
+  readonly precision: ReleasePrecision | null;
+  readonly fields: Fields;
 }
 
 /** The stored release as the manual release controls hold it (F03 S10). */
@@ -52,7 +62,10 @@ function categoryValue(game: Game): string {
 /**
  * "Editar" (S4, S5, R17): every field of the game at once, in place of the read
  * view. "Salvar" checks the domain rules, writes the fields with the new locks
- * and goes back; "Cancelar" goes back without saving.
+ * and goes back; "Cancelar" goes back without saving. A date that would count as
+ * a delay is asked about first (R29). Release, cover and category follow the game
+ * until they are touched: a background refresh may change them while the form is
+ * open, and an untouched field must not be saved as a change by hand.
  */
 export function GameEditForm({
   game,
@@ -66,17 +79,22 @@ export function GameEditForm({
 
   const [title, setTitle] = useState(game.title);
   const [platform, setPlatform] = useState(game.platform);
-  const [precision, setPrecision] = useState<ReleasePrecision | null>(
-    game.release.precision,
-  );
-  const [fields, setFields] = useState<Fields>(() => fieldsOf(game.release));
-  const [coverUrl, setCoverUrl] = useState(game.coverUrl ?? '');
-  const [category, setCategory] = useState(() => categoryValue(game));
+  const [typedRelease, setTypedRelease] = useState<ReleaseDraft | null>(null);
+  const { precision, fields } = typedRelease ?? {
+    precision: game.release.precision,
+    fields: fieldsOf(game.release),
+  };
+  const [typedCover, setCoverUrl] = useState<string | null>(null);
+  const coverUrl = typedCover ?? game.coverUrl ?? '';
+  const [typedCategory, setCategory] = useState<string | null>(null);
+  const category = typedCategory ?? categoryValue(game);
   const [startedOn, setStartedOn] = useState(game.startedOn ?? '');
   const [abandoned, setAbandoned] = useState(() =>
     monthYearOf(game.abandonedMonth ?? monthStart(today)),
   );
   const [refusals, setRefusals] = useState<readonly EditRefusal[]>([]);
+  /** The new release while "Foi adiado ou é correção?" is open. */
+  const [asking, setAsking] = useState<Release | null>(null);
 
   // R5: the game's platform stays available even if no longer in Minhas plataformas.
   const platforms: readonly string[] = myPlatforms.some(
@@ -90,7 +108,8 @@ export function GameEditForm({
     return found === undefined ? undefined : editMessage(found, currentYear);
   };
 
-  const save = (): void => {
+  const save = (answer?: DelayAnswer): void => {
+    setAsking(null);
     if (update.isPending) return;
     const outcome = validateGameEdit(
       game,
@@ -107,12 +126,17 @@ export function GameEditForm({
       },
       myPlatforms,
       today,
+      answer,
     );
     if (!outcome.ok) {
       setRefusals(outcome.reason);
       return;
     }
     setRefusals([]);
+    if (outcome.value.needsDelayAnswer) {
+      setAsking(outcome.value.release);
+      return;
+    }
     update.mutate({ id: game.id, edit: outcome.value }, { onSuccess: onDone });
   };
 
@@ -144,8 +168,12 @@ export function GameEditForm({
           precision={precision}
           fields={fields}
           error={error('release-required', 'release-year-out-of-range')}
-          onPrecision={setPrecision}
-          onFields={setFields}
+          onPrecision={(next) => {
+            setTypedRelease({ precision: next, fields });
+          }}
+          onFields={(next) => {
+            setTypedRelease({ precision, fields: next });
+          }}
         />
         <TextField
           label="Capa"
@@ -189,13 +217,26 @@ export function GameEditForm({
       </div>
       {update.isError ? <Message tone="error">{SAVE_FAILED}</Message> : null}
       <div className="flex w-full flex-wrap gap-2">
-        <Button onClick={save} disabled={!online || update.isPending}>
+        <Button
+          onClick={() => {
+            save();
+          }}
+          disabled={!online || update.isPending}
+        >
           {update.isPending ? 'Salvando…' : 'Salvar'}
         </Button>
         <Button variant="secondary" onClick={onDone}>
           Cancelar
         </Button>
       </div>
+      <DelayQuestionDialog
+        from={game.release}
+        to={asking}
+        onAnswer={save}
+        onBack={() => {
+          setAsking(null);
+        }}
+      />
     </Card>
   );
 }

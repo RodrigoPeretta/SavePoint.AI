@@ -1,7 +1,7 @@
 import { isDelay, sameOrigin } from './delay.js';
 import type { GameState } from './game.js';
 import type { LockableField } from './locks.js';
-import type { Release } from './release.js';
+import { sameRelease, type Release } from './release.js';
 import {
   sourceRelease,
   suggestedGenre,
@@ -75,10 +75,6 @@ type RefreshState = Pick<
   | 'ownership'
   | 'watchYear'
 >;
-
-function sameRelease(a: Readonly<Release>, b: Readonly<Release>): boolean {
-  return a.precision === b.precision && a.date === b.date;
-}
 
 export function applyRefresh(
   game: Readonly<RefreshState>,

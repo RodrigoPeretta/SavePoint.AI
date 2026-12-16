@@ -79,6 +79,14 @@ export function validateRelease(
   };
 }
 
+/** Whether two releases are the same date with the same precision. */
+export function sameRelease(
+  a: Readonly<Release>,
+  b: Readonly<Release>,
+): boolean {
+  return a.precision === b.precision && a.date === b.date;
+}
+
 /** The year of the release period, or `null` when TBD. */
 export function releaseYear(release: Readonly<Release>): number | null {
   if (release.precision === 'tbd' || release.date === null) return null;

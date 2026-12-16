@@ -1,19 +1,23 @@
 import type { Result } from '../result.js';
+import { isDelay, UNKNOWN_ORIGIN } from './delay.js';
 import type { GameState } from './game.js';
 import { isGenreKey, type GenreKey } from './genres.js';
 import { lockedAfterEdit, type LockableField } from './locks.js';
 import { monthInRange } from './month-range.js';
 import {
   releaseFromFields,
+  sameRelease,
   type Release,
   type ReleaseFields,
   type ReleasePrecision,
 } from './release.js';
+import { watchYearAfterRelease } from './watch-year.js';
 
 /**
  * The "Editar" form of the detail (S4, S5): title, platform, release, cover,
  * category, start date and abandon month, checked together; a manual save
- * locks the lockable fields whose value changed (R17).
+ * locks the lockable fields whose value changed (R17). A date typed by hand
+ * that would count as a delay needs an answer before it is saved (R29).
  */
 
 const EDIT_TITLE_MAX = 200;
@@ -40,12 +44,26 @@ export interface GameEdit {
   readonly title: string;
   readonly platform: string;
   readonly release: Release;
+  /** `null` = typed by hand; `unknown` = kept across a platform change (S20). */
+  readonly releaseOrigin: string | null;
+  /** `false` only when the change was a correction (R29). */
+  readonly releaseCountsAsDelay: boolean;
+  /** R30: the list year follows the release. */
+  readonly watchYear: number | null;
   readonly coverUrl: string | null;
   readonly categoryGenre: GenreKey | null;
   readonly accountCategoryId: string | null;
   readonly startedOn: string | null;
   readonly abandonedMonth: string | null;
   readonly lockedFields: LockableField[];
+}
+
+/** The answer to "Foi adiado ou é correção?" (R29). */
+export type DelayAnswer = 'delay' | 'fix';
+
+interface ValidGameEdit extends GameEdit {
+  /** The change would count as a delay and has no answer yet: ask before saving. */
+  readonly needsDelayAnswer: boolean;
 }
 
 export type EditRefusal =
@@ -63,6 +81,9 @@ type EditState = Pick<
   GameState,
   | 'platform'
   | 'release'
+  | 'releaseOrigin'
+  | 'ownership'
+  | 'watchYear'
   | 'coverUrl'
   | 'categoryGenre'
   | 'accountCategoryId'
@@ -86,7 +107,7 @@ function coverOf(typed: string): Result<string | null, 'cover-invalid'> {
 }
 
 /**
- * S4, S5, R5, R17, R22: the fields to write, or every refusal in form order.
+ * S4, S5, R5, R17, R22, R29, R30: the fields to write, or every refusal in form order.
  * The platform may be one of Minhas plataformas or the game's own (even if
  * removed, R5). The abandon month is edited only while Abandonado.
  */
@@ -95,7 +116,8 @@ export function validateGameEdit(
   form: Readonly<GameEditForm>,
   myPlatforms: readonly string[],
   today: string,
-): Result<GameEdit, EditRefusal[]> {
+  delayAnswer?: DelayAnswer,
+): Result<ValidGameEdit, EditRefusal[]> {
   const refusals: EditRefusal[] = [];
 
   const title = form.title.trim();
@@ -143,12 +165,21 @@ export function validateGameEdit(
     categoryGenre,
     accountCategoryId,
   };
+  const dateChanged = !sameRelease(game.release, release.value);
+  const keptOrigin =
+    form.platform === game.platform ? game.releaseOrigin : UNKNOWN_ORIGIN;
   return {
     ok: true,
     value: {
       title,
       platform: form.platform,
       ...edited,
+      releaseOrigin: dateChanged ? null : keptOrigin,
+      releaseCountsAsDelay: delayAnswer !== 'fix',
+      watchYear: watchYearAfterRelease(game, release.value, today),
+      needsDelayAnswer:
+        delayAnswer === undefined &&
+        isDelay(game.release, release.value, today),
       startedOn: form.startedOn,
       abandonedMonth,
       lockedFields: lockedAfterEdit(game, edited, game.lockedFields),
