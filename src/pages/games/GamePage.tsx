@@ -20,6 +20,7 @@ import { GameEditForm } from './GameEditForm';
 import { GameView } from './GameView';
 import { LinkIgdbDialog } from './LinkIgdbDialog';
 import { OwnershipDialog } from './OwnershipDialog';
+import { RefreshPanel } from './RefreshPanel';
 import { ReleaseTimeline } from './ReleaseTimeline';
 
 type OpenDialog = 'ownership' | 'link' | 'delete' | null;
@@ -64,6 +65,7 @@ function GameDetail({
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4">
           <GameView game={game} categories={categories.data ?? []} />
+          <RefreshPanel game={game} categories={categories.data ?? []} />
           <div className="flex flex-wrap gap-2">
             <Button
               variant="secondary"

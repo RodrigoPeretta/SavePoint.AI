@@ -160,7 +160,8 @@ function toGame(row: GameRow): Game {
 const COLUMNS =
   'id, title, platform, igdb_id, cover_url, release_precision, release_date, ownership, subscription_service, subscription_service_name, subscription_ends_on, watch_year, purchase_planned, purchased_on, backlog_status, backlog_added_at, category_genre, account_category_id, locked_fields, started_on, abandoned_month, pre_completion_status, game_completions(id, completed_month, rating, comment, created_at), refreshed_at, failed_sources, release_origin, release_history(id, release_precision, release_date, recorded_at, counts_as_delay), created_at';
 
-const GAMES_KEY = ['games'] as const;
+/** Query key of the collection: every write of a game invalidates it. */
+export const GAMES_KEY = ['games'] as const;
 
 async function fetchGames(): Promise<Game[]> {
   const { data, error } = await supabase()
@@ -183,6 +184,23 @@ function useGames<T>(select: (games: Game[]) => T): UseQueryResult<T> {
 /** One game of the collection, or `null` when the account has no game with that id. */
 export function useGame(id: string): UseQueryResult<Game | null> {
   return useGames((games) => games.find((game) => game.id === id) ?? null);
+}
+
+const versionedRowSchema = rowSchema.extend({ updated_at: z.string() });
+
+/** One game as stored right now with its version (`updated_at`), or `null` when it is gone. */
+export async function readGame(
+  id: string,
+): Promise<{ readonly game: Game; readonly updatedAt: string } | null> {
+  const { data, error } = await supabase()
+    .from('games')
+    .select(`${COLUMNS}, updated_at`)
+    .eq('id', id)
+    .maybeSingle();
+  if (error !== null) throw error;
+  if (data === null) return null;
+  const row = versionedRowSchema.parse(data);
+  return { game: toGame(row), updatedAt: row.updated_at };
 }
 
 export interface AddGameRequest {
@@ -265,13 +283,12 @@ function toInsert(game: NewGame, now: string): GameInsert {
 
 /**
  * Saves a game built by the domain (R7 to R10). Unless told to ignore it, a
- * duplicate on the same platform (R16) is returned instead of saving.
+ * duplicate on the same platform (R16) is returned instead of saving. `onSaved`
+ * runs even if the screen that saved is gone by then.
  */
-export function useAddGame(): UseMutationResult<
-  AddGameOutcome,
-  Error,
-  AddGameRequest
-> {
+export function useAddGame(
+  onSaved: (id: string, game: NewGame) => void,
+): UseMutationResult<AddGameOutcome, Error, AddGameRequest> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ game, ignoreDuplicate }: AddGameRequest) => {
@@ -287,8 +304,9 @@ export function useAddGame(): UseMutationResult<
       if (error !== null) throw error;
       return { kind: 'saved', id: z.string().parse(data.id) } as const;
     },
-    onSuccess: async (outcome) => {
+    onSuccess: async (outcome, { game }) => {
       if (outcome.kind === 'saved') {
+        onSaved(outcome.id, game);
         await queryClient.invalidateQueries({ queryKey: GAMES_KEY });
       }
     },
@@ -319,6 +337,8 @@ type GameFields = Partial<{
   subscriptionService: GameState['subscriptionService'];
   subscriptionServiceName: string | null;
   subscriptionEndsOn: string | null;
+  refreshedAt: string;
+  failedSources: readonly string[];
 }>;
 
 const COLUMN_OF = {
@@ -342,6 +362,8 @@ const COLUMN_OF = {
   subscriptionService: 'subscription_service',
   subscriptionServiceName: 'subscription_service_name',
   subscriptionEndsOn: 'subscription_ends_on',
+  refreshedAt: 'refreshed_at',
+  failedSources: 'failed_sources',
 } as const satisfies Record<
   Exclude<keyof GameFields, 'release' | 'lockedFields'>,
   keyof GameUpdate
@@ -372,14 +394,35 @@ async function updateGame(id: string, fields: GameFields): Promise<void> {
   if (error !== null) throw error;
 }
 
+/**
+ * Writes the fields only if the game is still at the version read (S9);
+ * `false` when it changed or is gone, and then nothing is written.
+ */
+export async function writeGameIfUnchanged(
+  id: string,
+  updatedAt: string,
+  fields: GameFields,
+): Promise<boolean> {
+  const { data, error } = await supabase()
+    .from('games')
+    .update(toUpdate(fields))
+    .eq('id', id)
+    .eq('updated_at', updatedAt)
+    .select('id');
+  if (error !== null) throw error;
+  return data.length > 0;
+}
+
 /** A mutation that writes and then reads the collection again. */
 function useGamesMutation<V>(
   write: (variables: V) => Promise<void>,
+  onWritten?: (variables: V) => void,
 ): UseMutationResult<void, Error, V> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: write,
-    onSuccess: async () => {
+    onSuccess: async (_result, variables) => {
+      onWritten?.(variables);
       await queryClient.invalidateQueries({ queryKey: GAMES_KEY });
     },
   });
@@ -405,13 +448,22 @@ export function useUnlockField(): UseMutationResult<
   );
 }
 
-/** S7, R18: links the game to an IGDB result. */
-export function useLinkIgdb(): UseMutationResult<
-  void,
-  Error,
-  { readonly id: string; readonly patch: IgdbLinkPatch }
-> {
-  return useGamesMutation(async ({ id, patch }) => updateGame(id, patch));
+interface LinkRequest {
+  readonly id: string;
+  readonly patch: IgdbLinkPatch;
+}
+
+/**
+ * S7, R18: links the game to an IGDB result. `onLinked` runs even if the
+ * dialog is closed by then.
+ */
+export function useLinkIgdb(
+  onLinked: (request: LinkRequest) => void,
+): UseMutationResult<void, Error, LinkRequest> {
+  return useGamesMutation(
+    async ({ id, patch }: LinkRequest) => updateGame(id, patch),
+    onLinked,
+  );
 }
 
 /** S8, R23: writes the new ownership. */

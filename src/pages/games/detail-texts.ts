@@ -5,13 +5,18 @@ import type { BacklogAction } from '@/domain/games/backlog';
 import type { EditRefusal } from '@/domain/games/edit-game';
 import { genreName, isGenreKey } from '@/domain/games/genres';
 import type { LockableField } from '@/domain/games/locks';
+import type { GameChange } from '@/domain/games/refresh';
 import {
   SUBSCRIPTION_SERVICES,
   WATCH_YEAR_AHEAD,
   WATCH_YEAR_MIN,
 } from '@/domain/games/new-game';
 import type { OwnershipRefusal } from '@/domain/games/ownership';
-import { RELEASE_YEAR_AHEAD, RELEASE_YEAR_MIN } from '@/domain/games/release';
+import {
+  formatRelease,
+  RELEASE_YEAR_AHEAD,
+  RELEASE_YEAR_MIN,
+} from '@/domain/games/release';
 import { isPlatformKey, platformByKey } from '@/domain/platforms/catalog';
 
 /** Texts of the detail (S1, S5, S8, S9), derived from the game. */
@@ -88,7 +93,7 @@ export function backlogText(game: Game): string {
 }
 
 export function categoryText(
-  game: Game,
+  game: Pick<Game, 'categoryGenre' | 'accountCategoryId'>,
   categories: readonly AccountCategory[],
 ): string {
   if (game.categoryGenre !== null && isGenreKey(game.categoryGenre)) {
@@ -96,6 +101,50 @@ export function categoryText(
   }
   const own = categories.find((item) => item.id === game.accountCategoryId);
   return own?.name ?? 'Sem categoria';
+}
+
+/** S4: "Lançamento: 15/03/2027 → 20/05/2027 (adiado)", "Capa nova"... */
+export function changeText(
+  change: GameChange,
+  categories: readonly AccountCategory[],
+): string {
+  switch (change.kind) {
+    case 'release':
+      return `Lançamento: ${formatRelease(change.from)} → ${formatRelease(change.to)}${change.delay ? ' (adiado)' : ''}`;
+    case 'watch-year':
+      return `Lista De olho: ${String(change.from)} → ${String(change.to)}`;
+    case 'cover':
+      return 'Capa nova';
+    case 'category': {
+      const from = categoryText(
+        {
+          categoryGenre: change.from,
+          accountCategoryId: change.fromAccountCategoryId,
+        },
+        categories,
+      );
+      const to = categoryText(
+        { categoryGenre: change.to, accountCategoryId: null },
+        categories,
+      );
+      return `Categoria: ${from} → ${to}`;
+    }
+  }
+}
+
+/** S5: why IGDB gave nothing. */
+export const SOURCE_FAILURES = {
+  'source-down': 'O IGDB não respondeu. O jogo ficou como estava.',
+  'not-found': 'O IGDB não tem mais este jogo.',
+} as const;
+
+/** S7: "Atualizado hoje", "Atualizado há 12 dias", "Nunca atualizado". */
+export function ageText(days: number | null): string {
+  if (days === null) return 'Nunca atualizado';
+  if (days <= 0) return 'Atualizado hoje';
+  return days === 1
+    ? 'Atualizado há 1 dia'
+    : `Atualizado há ${String(days)} dias`;
 }
 
 export function platformName(platform: string): string {

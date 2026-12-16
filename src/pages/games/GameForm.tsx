@@ -1,6 +1,7 @@
 import type { GameSearchResult } from '@shared/games-search';
 import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { useBackgroundRefresh } from '@/data/game-refresh';
 import { useAddGame, type DuplicateGame } from '@/data/games';
 import { localToday, yearOf } from '@/domain/dates';
 import {
@@ -64,7 +65,11 @@ export function GameForm({
   const navigate = useNavigate();
   const location = useLocation();
   const online = useOnline();
-  const addGame = useAddGame();
+  const refresh = useBackgroundRefresh();
+  // S8: a game saved from IGDB refreshes itself.
+  const addGame = useAddGame((id, { igdbId }) => {
+    if (igdbId !== null) refresh({ id, igdbId });
+  });
   const saveRef = useRef<HTMLButtonElement>(null);
   const igdb = source.kind === 'igdb' ? source.result : null;
   // The tab "+" was opened from, kept for the game's "Voltar" (BackLink).

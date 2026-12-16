@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import type { AccountCategory } from '@/data/categories';
 import type { Game } from '@/data/games';
+import { localToday } from '@/domain/dates';
+import { releaseBadge } from '@/domain/games/delay';
 import { formatRelease } from '@/domain/games/release';
 import { isPlatformKey } from '@/domain/platforms/catalog';
+import { Badge } from '@/ui/Badge';
 import { Card } from '@/ui/Card';
 import { PlatformBadge } from '@/ui/PlatformBadge';
 import {
@@ -68,6 +71,26 @@ function GameCover({
   );
 }
 
+/** S5, S10: "Adiado (n×)" or "Lançado", and "Atualização parcial". */
+function GameBadges({ game }: { game: Game }): React.JSX.Element | null {
+  const badge = releaseBadge(game, localToday());
+  const partial = game.failedSources.length > 0;
+  if (badge === null && !partial) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {badge?.kind === 'delayed' ? (
+        <Badge tone="warning" solid>
+          {`Adiado (${String(badge.count)}×)`}
+        </Badge>
+      ) : null}
+      {badge?.kind === 'released' ? (
+        <Badge tone="success">Lançado</Badge>
+      ) : null}
+      {partial ? <Badge tone="warning">Atualização parcial</Badge> : null}
+    </div>
+  );
+}
+
 /**
  * Read view of the game (S1): cover (or initial), platform badge,
  * ownership, backlog, category, release and the IGDB link state; every locked
@@ -80,6 +103,7 @@ export function GameView({
   const platform = isPlatformKey(game.platform) ? game.platform : null;
   return (
     <Card>
+      <GameBadges game={game} />
       <div className="flex w-full min-w-0 items-start gap-4">
         <div className="flex shrink-0 flex-col items-center gap-2">
           <GameCover title={game.title} coverUrl={game.coverUrl} />

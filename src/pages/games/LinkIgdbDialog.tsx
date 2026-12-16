@@ -1,5 +1,6 @@
 import type { GameSearchResult } from '@shared/games-search';
 import { useState } from 'react';
+import { useBackgroundRefresh } from '@/data/game-refresh';
 import { useLinkIgdb, type Game } from '@/data/games';
 import { genreName, isGenreKey } from '@/domain/games/genres';
 import { linkToIgdb, type IgdbLinkPatch } from '@/domain/games/link-igdb';
@@ -53,7 +54,11 @@ function LinkForm({
   myPlatforms: readonly PlatformKey[];
   onClose: () => void;
 }): React.JSX.Element {
-  const link = useLinkIgdb();
+  const refresh = useBackgroundRefresh();
+  // S8: a game just linked refreshes itself.
+  const link = useLinkIgdb(({ id, patch }) => {
+    refresh({ id, igdbId: patch.igdbId });
+  });
   const own = isPlatformKey(game.platform) ? game.platform : null;
   // The game's platform is always a filter option, even if no longer in Minhas plataformas (R5).
   const platforms =
