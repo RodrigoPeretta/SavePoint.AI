@@ -4,7 +4,7 @@ import {
   refreshable,
   type RefreshResult,
 } from '@/domain/games/refresh-summary';
-import { startRefresh, type RefreshTarget } from './game-refresh';
+import { joinOrStartRefresh, type RefreshTarget } from './game-refresh';
 import { fetchGames } from './games';
 
 /**
@@ -72,7 +72,10 @@ async function refreshOne(
   game: RefreshTarget & { readonly title: string },
 ): Promise<RefreshResult> {
   const { id, igdbId, title } = game;
-  const { changes, failure } = await startRefresh(queryClient, { id, igdbId });
+  const { changes, failure } = await joinOrStartRefresh(queryClient, {
+    id,
+    igdbId,
+  });
   return failure === null
     ? { gameId: id, title, status: 'refreshed', changes }
     : { gameId: id, title, status: 'failed', reason: failure };

@@ -77,7 +77,7 @@ function refreshKey(id: string): readonly ['refresh', string] {
  * it goes on when the screen that started it closes (S8), and the Detalhe shows
  * it whoever started it.
  */
-export async function startRefresh(
+async function startRefresh(
   queryClient: QueryClient,
   target: RefreshTarget,
 ): Promise<RefreshOutcome> {
@@ -94,6 +94,28 @@ export async function startRefresh(
       },
     })
     .execute(target);
+}
+
+/**
+ * The Atualizar of a game as a step of a sequence: when one of this game is
+ * already running, waits for it and gives its outcome (or its error) instead of
+ * asking the sources twice. The latest one, which has the current IGDB link.
+ */
+export async function joinOrStartRefresh(
+  queryClient: QueryClient,
+  target: RefreshTarget,
+): Promise<RefreshOutcome> {
+  const running = queryClient
+    .getMutationCache()
+    .findAll({
+      mutationKey: refreshKey(target.id),
+      exact: true,
+      status: 'pending',
+    })
+    .at(-1);
+  if (running === undefined) return startRefresh(queryClient, target);
+  // On a mutation that is running, `continue` only returns its promise.
+  return (await running.continue()) as RefreshOutcome;
 }
 
 /**

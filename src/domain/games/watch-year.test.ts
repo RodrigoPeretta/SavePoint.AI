@@ -48,6 +48,12 @@ describe('R30: a lista De olho segue a data', () => {
 
     expect(watchYearAfterRelease(game, TBD, TODAY)).toBe(2028);
   });
+
+  it('R30: lista 2028, 15/03/2027 → TBD vai para 2029: conta o ano da lista, não o do lançamento antigo', () => {
+    const game = watching(day('2027-03-15'), 2028);
+
+    expect(watchYearAfterRelease(game, TBD, TODAY)).toBe(2029);
+  });
 });
 
 // covers SVC-YEAR-02 (R30)
@@ -71,6 +77,12 @@ describe('R30: quando a lista não muda', () => {
     expect(watchYearAfterRelease(game, day('2037-01-01'), TODAY)).toBe(2027);
     expect(watchYearAfterRelease(game, day('2000-01-01'), TODAY)).toBe(2000);
     expect(watchYearAfterRelease(game, day('2036-12-31'), TODAY)).toBe(2036);
+  });
+
+  it('R30: lista 2036 que vira TBD continua em 2036, porque 2037 passa do limite', () => {
+    const game = watching(day('2036-03-15'), 2036);
+
+    expect(watchYearAfterRelease(game, TBD, TODAY)).toBe(2036);
   });
 
   it('R30: jogo Comprado com ano da lista guardado não muda o ano', () => {

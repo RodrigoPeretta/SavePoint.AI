@@ -267,6 +267,18 @@ describe('R27: desempate dentro da região', () => {
     });
   });
 
+  it('R27: a região vem antes da situação: acesso antecipado do Brasil vence o lançamento completo mundial', () => {
+    const picked = pickRelease([
+      entry(day('2027-05-20'), 'Worldwide', 'Full Release'),
+      entry(day('2027-03-15'), 'Brazil', 'Early Access'),
+    ]);
+
+    expect(picked).toEqual({
+      release: day('2027-03-15'),
+      origin: 'brazil:early',
+    });
+  });
+
   it('R27: situação "Full release" e a desconhecida valem como completo (sem ":early")', () => {
     expect(
       pickRelease([entry(day('2027-03-15'), 'Brazil', 'Full release')])?.origin,
