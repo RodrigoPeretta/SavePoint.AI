@@ -19,6 +19,22 @@ export const MONTH_ABBREVIATIONS = [
   'dez',
 ] as const;
 
+/** Month names in pt-BR, January first. */
+export const MONTH_NAMES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+] as const;
+
 function isoDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
@@ -70,6 +86,12 @@ export function monthStart(date: string): string {
 export function formatMonth(month: string): string {
   const index = Number(month.slice(5, 7)) - 1;
   return `${MONTH_ABBREVIATIONS[index] ?? ''}/${month.slice(0, 4)}`;
+}
+
+/** A stored month (`YYYY-MM-01`) as the title of a group: `Setembro/2024`. */
+export function formatMonthTitle(month: string): string {
+  const index = Number(month.slice(5, 7)) - 1;
+  return `${MONTH_NAMES[index] ?? ''}/${month.slice(0, 4)}`;
 }
 
 /** A `YYYY-MM-DD` date as shown on screen: `10/12/2026`. */

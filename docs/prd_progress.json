@@ -174,15 +174,15 @@
         "F04",
         "F17"
       ],
-      "status": "pending",
+      "status": "implementing",
       "branch": "f10-zerados",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
       "lane": "light",
       "lane_reason": "no trigger",
-      "started_at": null,
-      "updated_at": null,
+      "started_at": "2026-12-16T23:17:34Z",
+      "updated_at": "2026-12-16T23:17:34Z",
       "completed_at": null
     },
     "F11": {

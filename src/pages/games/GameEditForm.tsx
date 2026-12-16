@@ -11,7 +11,7 @@ import type {
   ReleaseFields as Fields,
   ReleasePrecision,
 } from '@/domain/games/release';
-import type { PlatformKey } from '@/domain/platforms/catalog';
+import { platformName, type PlatformKey } from '@/domain/platforms/catalog';
 import { useOnline } from '@/lib/use-online';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -20,7 +20,7 @@ import { Select } from '@/ui/Select';
 import { TextField } from '@/ui/TextField';
 import { CategoryField, categoryChoice } from './CategoryField';
 import { DelayQuestionDialog } from './DelayQuestionDialog';
-import { editMessage, platformName } from './detail-texts';
+import { editMessage } from './detail-texts';
 import { SAVE_FAILED } from './messages';
 import { MonthYearFields, monthYearOf, typedMonth } from './MonthYearFields';
 import { ReleaseFields } from './ReleaseFields';

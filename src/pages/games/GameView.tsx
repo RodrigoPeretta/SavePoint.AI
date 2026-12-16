@@ -4,16 +4,11 @@ import type { Game } from '@/data/games';
 import { localToday } from '@/domain/dates';
 import { releaseBadge } from '@/domain/games/delay';
 import { formatRelease } from '@/domain/games/release';
-import { isPlatformKey } from '@/domain/platforms/catalog';
+import { isPlatformKey, platformName } from '@/domain/platforms/catalog';
 import { Badge } from '@/ui/Badge';
 import { Card } from '@/ui/Card';
 import { PlatformBadge } from '@/ui/PlatformBadge';
-import {
-  backlogText,
-  categoryText,
-  ownershipText,
-  platformName,
-} from './detail-texts';
+import { backlogText, categoryText, ownershipText } from './detail-texts';
 import { LockButton } from './LockButton';
 
 interface GameViewProps {

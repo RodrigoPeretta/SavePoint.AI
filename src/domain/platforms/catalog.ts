@@ -50,6 +50,11 @@ export function platformByKey(key: PlatformKey): Platform {
   return platform;
 }
 
+/** The name of a stored platform; one the catalog no longer has shows as stored. */
+export function platformName(platform: string): string {
+  return isPlatformKey(platform) ? platformByKey(platform).name : platform;
+}
+
 /**
  * The catalog keys an IGDB platform id stands for, when reading IGDB data back.
  * An IGDB id maps to the first catalog key that lists it, so PC (id 6) comes
