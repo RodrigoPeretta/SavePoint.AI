@@ -91,7 +91,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - Vercel: `VITE_*` variables are baked in at build time; after creating or changing one, Redeploy the deployment of the right branch (F01: preview built without them failed with a ZodError).
 - Production build checks (PWA, service worker): `npm run build`, then `npx vite preview --port <free port> --strictPort` (4173 may be held by Vite's lock), with a timeout, and stop the preview when done (F02: a preview on 4180 was left running).
 - `env:start` failing to start Postgres on a port nothing listens on: another program is using it as an outgoing port, which the script does not detect. Close that program and run it again (F17: Spotify on 54322).
-- Never print the contents of `.env.local`, not even filtered: it holds secrets. To check a value, test that it is set, without showing it (F17: two secrets leaked into the session output).
+- Never print the contents of `.env.local`, not even filtered: it holds secrets. `node .claude/hooks/env-names.js` lists the variables, which are filled, and the harmless values (ports, flags, local addresses); a hook blocks the rest (F17: two secrets leaked into the session output).
 - Machine-specific settings (ports, paths) live in untracked env files, never in decisions or tracked files.
 
 ## Quality gates
