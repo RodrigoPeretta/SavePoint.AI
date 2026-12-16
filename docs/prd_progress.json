@@ -174,15 +174,15 @@
         "F04",
         "F17"
       ],
-      "status": "implemented",
+      "status": "verified",
       "branch": "f10-zerados",
       "cycles": 0,
-      "report_path": null,
+      "report_path": "docs/F10-zerados/review-report-2026-12-16T23-40-33Z.md",
       "failure_reason": null,
       "lane": "light",
       "lane_reason": "no trigger",
       "started_at": "2026-12-16T23:17:34Z",
-      "updated_at": "2026-12-16T23:39:11Z",
+      "updated_at": "2026-12-16T23:54:29Z",
       "completed_at": null
     },
     "F11": {
