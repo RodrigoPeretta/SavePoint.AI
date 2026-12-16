@@ -1,13 +1,13 @@
-import { isCalendarDate } from '../dates';
-import type { Result } from '../result';
-import type { GameState } from './game';
+import { isCalendarDate } from '../dates.js';
+import type { Result } from '../result.js';
+import type { GameState } from './game.js';
 import {
   defaultWatchYear,
   subscription,
   watchYearInRange,
   type Ownership,
   type SubscriptionService,
-} from './new-game';
+} from './new-game.js';
 
 /**
  * Change of ownership on the detail (R23, with R7 and R9). Purchase and

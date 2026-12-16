@@ -1,8 +1,8 @@
-import { yearOf } from '../dates';
-import type { PlatformKey } from '../platforms/catalog';
-import type { Result } from '../result';
-import type { GenreKey } from './genres';
-import { releaseYear, validateRelease, type Release } from './release';
+import { yearOf } from '../dates.js';
+import type { PlatformKey } from '../platforms/catalog.js';
+import type { Result } from '../result.js';
+import type { GenreKey } from './genres.js';
+import { releaseYear, validateRelease, type Release } from './release.js';
 
 /**
  * A game about to be saved (R7 to R10, spec 4.3 "NewGame -> linha de games").

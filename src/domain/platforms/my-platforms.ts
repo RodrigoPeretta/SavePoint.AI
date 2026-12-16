@@ -1,5 +1,5 @@
-import type { Result } from '../result';
-import { PLATFORM_CATALOG, type PlatformKey } from './catalog';
+import type { Result } from '../result.js';
+import { PLATFORM_CATALOG, type PlatformKey } from './catalog.js';
 
 /**
  * Minhas plataformas: the platforms the account plays on (R4, R5, R6). The

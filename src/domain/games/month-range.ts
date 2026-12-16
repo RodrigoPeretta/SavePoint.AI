@@ -1,4 +1,4 @@
-import type { Result } from '../result';
+import type { Result } from '../result.js';
 
 /** First month a completion or abandonment may have (R20, R22). */
 const FIRST_MONTH = '1970-01';

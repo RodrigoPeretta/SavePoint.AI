@@ -1,4 +1,4 @@
-import type { Release } from './release';
+import type { Release } from './release.js';
 
 /**
  * Lock per field (R17, detalhe-jogo/TD-02): a field saved by hand with a value

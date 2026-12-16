@@ -1,14 +1,14 @@
-import type { Result } from '../result';
-import type { GameState } from './game';
-import { isGenreKey, type GenreKey } from './genres';
-import { lockedAfterEdit, type LockableField } from './locks';
-import { monthInRange } from './month-range';
+import type { Result } from '../result.js';
+import type { GameState } from './game.js';
+import { isGenreKey, type GenreKey } from './genres.js';
+import { lockedAfterEdit, type LockableField } from './locks.js';
+import { monthInRange } from './month-range.js';
 import {
   releaseFromFields,
   type Release,
   type ReleaseFields,
   type ReleasePrecision,
-} from './release';
+} from './release.js';
 
 /**
  * The "Editar" form of the detail (S4, S5): title, platform, release, cover,

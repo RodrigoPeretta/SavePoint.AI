@@ -131,6 +131,7 @@ Every shell command that is not on the allow list stops the work for a human app
 <!-- Filled from observed errors. One line per gotcha. -->
 - Run Vitest with an upper-case drive letter (`D:\...`); from `d:` every suite fails with "Cannot read properties of undefined (reading 'config')".
 - Scripts use LF line endings (`.gitattributes` takes care of it).
+- Relative imports in `api/`, `shared/` and `src/domain/` end in `.js` (`./env.js`, even though the file is `env.ts`): Vercel does not bundle the functions and Node refuses the import without it. Locally everything works, so check `/api/health` on the published app after a deploy (found after F17: every function answered 500 since F00).
 - Start the app only through `npm run env:start`, never `npx vite` or a dev server directly in the agent's shell (the command does not return).
 - A clone where `prepare` did not run commits without gates: `npm run env:start` checks the git hooks and activates them.
 - Hooks block any shell command whose text contains the `.claude/` path; write files that mention it with the Write tool.

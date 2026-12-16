@@ -1,6 +1,10 @@
-import type { LockableField } from './locks';
-import type { BacklogStatus, Ownership, SubscriptionService } from './new-game';
-import type { Release } from './release';
+import type { LockableField } from './locks.js';
+import type {
+  BacklogStatus,
+  Ownership,
+  SubscriptionService,
+} from './new-game.js';
+import type { Release } from './release.js';
 
 /**
  * A saved game as the F04 rules read it (spec 4.3): the camelCase shape of the

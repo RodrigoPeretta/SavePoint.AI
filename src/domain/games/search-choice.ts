@@ -2,9 +2,9 @@ import {
   PLATFORM_CATALOG,
   platformKeyFromIgdb,
   type PlatformKey,
-} from '../platforms/catalog';
-import { isGenreKey, type GenreKey } from './genres';
-import type { Release } from './release';
+} from '../platforms/catalog.js';
+import { isGenreKey, type GenreKey } from './genres.js';
+import type { Release } from './release.js';
 
 /**
  * Defaults of the form opened from an IGDB result (S7, R11). A result lists the

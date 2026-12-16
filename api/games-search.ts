@@ -3,11 +3,11 @@ import {
   QUERY_MIN,
   type GameSearchErrorReason,
   type GameSearchResponse,
-} from '../shared/games-search';
-import { isPlatformKey } from '../src/domain/platforms/catalog';
-import { requireUser } from './_lib/auth';
-import { json } from './_lib/http';
-import { searchIgdb } from './_lib/sources/igdb';
+} from '../shared/games-search.js';
+import { isPlatformKey } from '../src/domain/platforms/catalog.js';
+import { requireUser } from './_lib/auth.js';
+import { json } from './_lib/http.js';
+import { searchIgdb } from './_lib/sources/igdb.js';
 
 function refuse(reason: GameSearchErrorReason, status: number): Response {
   return json({ reason }, status);

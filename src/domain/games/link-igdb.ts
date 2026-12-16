@@ -1,9 +1,9 @@
-import { isPlatformKey } from '../platforms/catalog';
-import type { Result } from '../result';
-import type { GameState } from './game';
-import { LOCKABLE_FIELDS, type LockableField } from './locks';
-import type { Release } from './release';
-import { releaseOnPlatform, suggestedGenre } from './search-choice';
+import { isPlatformKey } from '../platforms/catalog.js';
+import type { Result } from '../result.js';
+import type { GameState } from './game.js';
+import { LOCKABLE_FIELDS, type LockableField } from './locks.js';
+import type { Release } from './release.js';
+import { releaseOnPlatform, suggestedGenre } from './search-choice.js';
 
 /**
  * "Ligar ao IGDB" (R18): links a game registered without IGDB to a search
