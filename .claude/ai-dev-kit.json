@@ -1,8 +1,8 @@
 {
   "kit": "ai-dev-kit",
-  "kit_version": "63449d4",
+  "kit_version": "9795d9a",
   "adopted": false,
-  "installed_at": "2026-12-16T12:47:47.645Z",
+  "installed_at": "2026-12-16T15:21:26.576Z",
   "files": [
     ".claude/agents/checker.md",
     ".claude/agents/decisions-correlator.md",
@@ -47,6 +47,7 @@
     ".claude/skills/architect/reference/architecture-template.md",
     ".claude/skills/build/SKILL.md",
     ".claude/skills/close-feature/SKILL.md",
+    ".claude/skills/close-feature/scripts/ci-status.mjs",
     ".claude/skills/decide/SKILL.md",
     ".claude/skills/evaluator/SKILL.md",
     ".claude/skills/evaluator/reference/report-template.md",
@@ -80,6 +81,7 @@
     ".claude/skills/review-feature/scripts/check-coverage.mjs",
     ".claude/skills/spec-writer/SKILL.md",
     ".claude/skills/spec-writer/reference/spec-and-plan.md",
+    ".claude/skills/spec-writer/scripts/contract-check.mjs",
     ".claude/skills/start-project/SKILL.md",
     ".claude/skills/status/SKILL.md",
     ".claude/skills/status/scripts/plan.mjs",
