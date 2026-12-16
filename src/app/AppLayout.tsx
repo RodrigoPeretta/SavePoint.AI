@@ -7,10 +7,12 @@ import {
 } from '@/lib/main-content';
 import { useContentFocus } from '@/lib/use-content-focus';
 import { SideNav } from '@/ui/SideNav';
+import { RefreshAllBar } from './RefreshAllBar';
 
 /**
  * Layout route of every screen with a session (S2): the side navigation and
- * "Pular para o conteúdo" of the desktop layout, and the screen. It stays mounted
+ * "Pular para o conteúdo" of the desktop layout, the strip of the Atualizar tudo
+ * (F05 S14), and the screen. It stays mounted
  * from one screen to the next. The layout changes at 1024 px by CSS only (S1).
  */
 export function AppLayout(): React.JSX.Element {
@@ -30,12 +32,15 @@ export function AppLayout(): React.JSX.Element {
         Pular para o conteúdo
       </a>
       <SideNav account={account} />
-      <div
-        id={SCREEN_AREA_ID}
-        tabIndex={-1}
-        className="min-w-0 flex-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-      >
-        <Outlet />
+      <div className="min-w-0 flex-1">
+        <RefreshAllBar />
+        <div
+          id={SCREEN_AREA_ID}
+          tabIndex={-1}
+          className="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        >
+          <Outlet />
+        </div>
       </div>
     </div>
   );

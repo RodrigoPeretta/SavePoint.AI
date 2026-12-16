@@ -7,8 +7,10 @@ import {
   useSetMyPlatforms,
   useSetSound,
 } from '@/data/preferences';
+import { useRefreshAll, useStartRefreshAll } from '@/data/refresh-all';
 import { PLATFORM_CATALOG, type PlatformKey } from '@/domain/platforms/catalog';
 import { togglePlatform } from '@/domain/platforms/my-platforms';
+import { useOnline } from '@/lib/use-online';
 import { BackLink } from '@/ui/BackLink';
 import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
@@ -23,8 +25,8 @@ type HealthQuery = ReturnType<typeof useHealth>;
 const SAVE_FAILED = 'Não foi possível salvar. Tente de novo.';
 
 /**
- * Configurações (S11): Minhas plataformas, Som, Dados (Importar and Exportar
- * arrive in F14/F15), Conta ("Sair") and Ambiente (F01). Preferences are saved
+ * Configurações (S11): Minhas plataformas, Som, Dados (Atualizar todos, F05
+ * S13; Importar and Exportar arrive in F14/F15), Conta ("Sair") and Ambiente (F01). Preferences are saved
  * on every tap, with the switches disabled while saving (S13, S14); a failed
  * save shows an error and the switch goes back (S15).
  */
@@ -122,6 +124,7 @@ export function SettingsPage(): React.JSX.Element {
           )}
         </Card>
         <Card title="Dados">
+          <RefreshAllButton />
           <Button variant="secondary" disabled>
             Importar <Badge>Em breve</Badge>
           </Button>
@@ -150,6 +153,27 @@ export function SettingsPage(): React.JSX.Element {
         </Card>
       </div>
     </PageShell>
+  );
+}
+
+/** S13, S16: refreshes every game; the progress is in the strip of the layout. */
+function RefreshAllButton(): React.JSX.Element {
+  const online = useOnline();
+  const { status } = useRefreshAll();
+  const start = useStartRefreshAll();
+  const busy = status === 'starting' || status === 'running';
+  const off = busy || !online;
+  return (
+    <Button
+      variant="secondary"
+      // Not `disabled`: the button keeps the focus while it runs (F17 S27).
+      aria-disabled={off}
+      onClick={() => {
+        if (!off) start(null);
+      }}
+    >
+      {busy ? 'Atualizando…' : 'Atualizar todos os jogos'}
+    </Button>
   );
 }
 

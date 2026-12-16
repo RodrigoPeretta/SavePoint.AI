@@ -163,7 +163,8 @@ const COLUMNS =
 /** Query key of the collection: every write of a game invalidates it. */
 export const GAMES_KEY = ['games'] as const;
 
-async function fetchGames(): Promise<Game[]> {
+/** Every game of the account as stored right now, newest first. */
+export async function fetchGames(): Promise<Game[]> {
   const { data, error } = await supabase()
     .from('games')
     .select(COLUMNS)

@@ -86,7 +86,16 @@
   /* Room the offline notice takes at the top: 0 while there is none (F17 S8).
      The page scrolls a focused control clear of it (S27). */
   --offline-notice-height: 0rem;
-  scroll-padding-block: calc(var(--offline-notice-height) + 0.5rem) 0.5rem;
+  /* The same for the strip of the Atualizar tudo (F05 S14). */
+  --progress-bar-height: 0rem;
+  scroll-padding-block: calc(
+      var(--offline-notice-height) + var(--progress-bar-height) + 0.5rem
+    )
+    0.5rem;
+}
+
+:root:has([data-progress-bar]) {
+  --progress-bar-height: 7rem;
 }
 
 :root:has([data-offline-notice]) {
@@ -94,6 +103,9 @@
 }
 
 @media (width >= 64rem) {
+  :root:has([data-progress-bar]) {
+    --progress-bar-height: 4.25rem;
+  }
   :root:has([data-offline-notice]) {
     --offline-notice-height: 2.5rem;
   }
