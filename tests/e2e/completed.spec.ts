@@ -102,14 +102,14 @@ test.describe('Zerados: filtros', () => {
     await loginWithPassword(page, account);
     await openCompleted(page);
 
-    const options = await page
-      .getByRole('radio')
-      .evaluateAll((elements) =>
-        elements.map((element) => element.textContent.trim()),
-      );
-    expect(options).toEqual(['Todas', 'Switch', 'PS5', 'PC']);
+    await expect(page.getByRole('radio')).toHaveText([
+      'Todas',
+      'Switch',
+      'PS5',
+      'PC',
+    ]);
 
-    await page.getByRole('radio', { name: 'Switch' }).click();
+    await page.getByRole('radio', { name: 'Switch', exact: true }).click();
 
     await expect(page.getByText(`1 zerado em ${String(YEAR)}`)).toBeVisible();
     await expect(page.getByText('Metroid Dread')).toBeVisible();
@@ -130,7 +130,7 @@ test.describe('Zerados: abrir e voltar', () => {
     await loginWithPassword(page, account);
     await openCompleted(page);
     await page.getByRole('combobox').selectOption({ label: String(PREVIOUS) });
-    await page.getByRole('radio', { name: 'Switch' }).click();
+    await page.getByRole('radio', { name: 'Switch', exact: true }).click();
     await expect(
       page.getByText(`2 zerados em ${String(PREVIOUS)}`),
     ).toBeVisible();
@@ -157,14 +157,18 @@ test.describe('Zerados: abrir e voltar', () => {
     await expect(
       page.getByText(`2 zerados em ${String(PREVIOUS)}`),
     ).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'Switch' })).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: 'Switch', exact: true }),
+    ).toBeChecked();
 
     await mainNav(page).getByRole('link', { name: 'De olho' }).click();
     await expect(page).toHaveURL(/\/de-olho/);
     await mainNav(page).getByRole('link', { name: 'Zerados' }).click();
 
     await expect(page.getByText(`3 zerados em ${String(YEAR)}`)).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'Todas' })).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: 'Todas', exact: true }),
+    ).toBeChecked();
   });
 });
 
@@ -225,9 +229,11 @@ test.describe('Zerados: layout e teclado', () => {
       page.getByText(`2 zerados em ${String(PREVIOUS)}`),
     ).toBeVisible();
 
-    await tabTo(page, page.getByRole('radio', { name: 'Todas' }));
+    await tabTo(page, page.getByRole('radio', { name: 'Todas', exact: true }));
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('radio', { name: 'Switch' })).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: 'Switch', exact: true }),
+    ).toBeChecked();
 
     const card = page
       .getByRole('link', { name: /Celeste/ })
