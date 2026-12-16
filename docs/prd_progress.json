@@ -91,15 +91,15 @@
         "F04",
         "F17"
       ],
-      "status": "pending",
+      "status": "implementing",
       "lane": "full",
       "lane_reason": "mundo externo (função /api nova que consulta o IGDB); estrutura de dados (instante e situação da última atualização); tamanho (15 critérios no PRD)",
       "branch": "f05-atualizar-igdb-adiamento",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
-      "started_at": null,
-      "updated_at": null,
+      "started_at": "2026-12-16T16:43:36Z",
+      "updated_at": "2026-12-16T16:43:36Z",
       "completed_at": null
     },
     "F06": {

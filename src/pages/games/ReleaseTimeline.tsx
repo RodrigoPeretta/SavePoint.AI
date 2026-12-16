@@ -1,9 +1,8 @@
-import { useReleaseHistory } from '@/data/release-history';
 import { formatDay, localDateOf } from '@/domain/dates';
+import type { ReleaseHistoryEntry } from '@/domain/games/game';
 import { formatRelease } from '@/domain/games/release';
 import { Badge } from '@/ui/Badge';
 import { Card } from '@/ui/Card';
-import { Message } from '@/ui/Message';
 
 /**
  * "Histórico de lançamento" (S3, R13): every release the game had, oldest
@@ -11,23 +10,15 @@ import { Message } from '@/ui/Message';
  * current release.
  */
 export function ReleaseTimeline({
-  gameId,
+  history,
 }: {
-  gameId: string;
+  history: readonly ReleaseHistoryEntry[];
 }): React.JSX.Element {
-  const history = useReleaseHistory(gameId);
-  let content: React.JSX.Element;
-  if (history.data === undefined) {
-    content = history.isError ? (
-      <Message tone="error">Não foi possível carregar o histórico.</Message>
-    ) : (
-      <Message>Carregando…</Message>
-    );
-  } else {
-    const last = history.data.length - 1;
-    content = (
+  const last = history.length - 1;
+  return (
+    <Card title="Histórico de lançamento">
       <ol className="flex w-full flex-col gap-2">
-        {history.data.map((entry, index) => (
+        {history.map((entry, index) => (
           <li
             key={entry.id}
             className="flex flex-wrap items-center gap-x-3 gap-y-1 border-l-2 border-border pl-3 text-sm"
@@ -42,7 +33,6 @@ export function ReleaseTimeline({
           </li>
         ))}
       </ol>
-    );
-  }
-  return <Card title="Histórico de lançamento">{content}</Card>;
+    </Card>
+  );
 }

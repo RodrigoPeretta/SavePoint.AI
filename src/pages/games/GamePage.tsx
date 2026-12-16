@@ -96,7 +96,7 @@ function GameDetail({
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <Completions completions={game.completions} />
-          <ReleaseTimeline gameId={game.id} />
+          <ReleaseTimeline history={game.releaseHistory} />
           <ExternalLinks title={game.title} platform={game.platform} />
           <Button
             variant="danger"
