@@ -30,6 +30,8 @@ interface IgdbData {
   coverUrl: string | null;
   genres: string[];
   releases: Record<string, IgdbRelease>;
+  /** The release of each origin, per platform (R28). */
+  releasesByOrigin: Record<string, Record<string, Release>>;
 }
 
 type Sources = Parameters<typeof applyRefresh>[1];
@@ -38,7 +40,13 @@ function ok(data: Partial<IgdbData> = {}): Sources {
   return {
     igdb: {
       status: 'ok',
-      data: { coverUrl: null, genres: [], releases: {}, ...data },
+      data: {
+        coverUrl: null,
+        genres: [],
+        releases: {},
+        releasesByOrigin: {},
+        ...data,
+      },
     },
   } as Sources;
 }
@@ -284,7 +292,7 @@ describe('R26: valor vazio não apaga; TBD explícito muda', () => {
 });
 
 // covers SVC-REGION-03 (R28)
-describe('R28: troca de origem muda a data e não conta como adiamento', () => {
+describe('R28: troca de origem sem registro da origem anterior muda a data e não conta como adiamento', () => {
   const NEXT = day('2027-09-10');
 
   it.each([
@@ -338,6 +346,163 @@ describe('R28: troca de origem muda a data e não conta como adiamento', () => {
       expect.objectContaining({ kind: 'release', delay: true }),
     );
   });
+});
+
+// covers SVC-REGION-04 (R28)
+describe('R28: troca de origem em que a origem anterior também adiou', () => {
+  const month = (date: string): Release => ({ precision: 'month', date });
+  const year = (date: string): Release => ({ precision: 'year', date });
+
+  /** Stored 15/03/2027 worldwide; IGDB now picks Brazil and still has `worldwide`. */
+  function brazilAppears(
+    brazil: Release,
+    worldwide: Release | null,
+    extra: Parameters<typeof makeGame>[0] = {},
+  ): ReturnType<typeof applied> {
+    return applied(
+      game({ release: day('2027-03-15'), ...extra }),
+      ok({
+        releases: { switch: { ...brazil, origin: 'brazil' } },
+        releasesByOrigin: {
+          switch: { brazil, ...(worldwide === null ? {} : { worldwide }) },
+        },
+      }),
+    );
+  }
+
+  it.each([
+    ['as duas para 20/09/2027', day('2027-09-20'), day('2027-09-20')],
+    ['a anterior só um dia depois', day('2027-09-20'), day('2027-03-16')],
+    ['a anterior só mais vaga', day('2027-09-20'), month('2027-03-01')],
+    ['a anterior virou TBD', day('2027-05-20'), TBD],
+    ['a mostrada só mais vaga', month('2027-03-01'), day('2027-09-20')],
+    ['a mostrada só um dia depois', day('2027-03-16'), day('2027-09-20')],
+  ])('R28: conta: %s', (_label, brazil, worldwide) => {
+    const { after, result } = brazilAppears(brazil, worldwide);
+
+    expect(after.release).toEqual(brazil);
+    expect(after.releaseOrigin).toBe('brazil');
+    expect(result.patch.releaseCountsAsDelay).toBe(true);
+    expect(result.changes).toContainEqual({
+      kind: 'release',
+      from: day('2027-03-15'),
+      to: brazil,
+      delay: true,
+    });
+  });
+
+  it.each([
+    ['a anterior não mudou', day('2027-03-15')],
+    ['a anterior foi antecipada', day('2027-03-14')],
+    ['a anterior não existe mais', null],
+    ['a anterior foi para uma data que já passou', day('2026-12-16')],
+  ])('R28: não conta: %s', (_label, worldwide) => {
+    const { after, result } = brazilAppears(day('2027-09-20'), worldwide);
+
+    expect(after.release).toEqual(day('2027-09-20'));
+    expect(after.releaseOrigin).toBe('brazil');
+    expect(result.patch.releaseCountsAsDelay).toBe(false);
+    expect(result.changes).toContainEqual(
+      expect.objectContaining({ kind: 'release', delay: false }),
+    );
+  });
+
+  it('R28: a anterior adiou, mas a data mostrada é mais cedo: a data muda e não é adiamento', () => {
+    const { after, result } = brazilAppears(
+      day('2027-03-10'),
+      day('2027-09-20'),
+    );
+
+    expect(after.release).toEqual(day('2027-03-10'));
+    expect(result.changes).toContainEqual(
+      expect.objectContaining({ kind: 'release', delay: false }),
+    );
+  });
+
+  it('R28: a anterior adiou, mas a data mostrada é a guardada: nada mudou, só a origem', () => {
+    const { after, result } = brazilAppears(
+      day('2027-03-15'),
+      day('2027-09-20'),
+    );
+
+    expect(after.releaseOrigin).toBe('brazil');
+    expect(result.changes).toEqual([]);
+  });
+
+  it('R28: a anterior "2027" foi para "2028", mas a data mostrada fica dentro de 2027: não é adiamento', () => {
+    const { result } = brazilAppears(day('2027-09-20'), year('2028-01-01'), {
+      release: year('2027-01-01'),
+    });
+
+    expect(result.changes).toContainEqual(
+      expect.objectContaining({ kind: 'release', delay: false }),
+    );
+  });
+
+  it('R28: origem não registrada não conta, mesmo com todas as origens mais tarde', () => {
+    const { result } = brazilAppears(day('2027-09-20'), day('2027-09-20'), {
+      releaseOrigin: 'unknown',
+    });
+
+    expect(result.patch.releaseCountsAsDelay).toBe(false);
+  });
+
+  it('R28: só a origem anterior é olhada: o adiamento de uma terceira região não conta', () => {
+    const { result } = brazilAppears(day('2027-09-20'), day('2027-09-20'), {
+      releaseOrigin: 'europe',
+    });
+
+    expect(result.patch.releaseCountsAsDelay).toBe(false);
+  });
+
+  it('R28: só a plataforma do jogo é olhada', () => {
+    const { result } = applied(
+      game({ release: day('2027-03-15') }),
+      ok({
+        releases: { switch: igdbRelease('2027-09-20', 'brazil') },
+        releasesByOrigin: {
+          switch: { brazil: day('2027-09-20') },
+          ps5: { worldwide: day('2027-09-20') },
+        },
+      }),
+    );
+
+    expect(result.patch.releaseCountsAsDelay).toBe(false);
+  });
+
+  it('R28: no Steam Deck a origem anterior é lida dos registros do PC', () => {
+    const { result } = applied(
+      game({ platform: 'steam-deck', release: day('2027-03-15') }),
+      ok({
+        releases: { pc: igdbRelease('2027-09-20', 'brazil') },
+        releasesByOrigin: {
+          pc: { brazil: day('2027-09-20'), worldwide: day('2027-09-20') },
+        },
+      }),
+    );
+
+    expect(result.patch.releaseCountsAsDelay).toBe(true);
+  });
+
+  it.each([
+    ['o antecipado também adiou', day('2027-09-20'), true],
+    ['o antecipado não mudou', day('2027-03-15'), false],
+  ])(
+    'R28: de acesso antecipado para completo na mesma região: %s',
+    (_label, early, counts) => {
+      const { result } = applied(
+        game({ release: day('2027-03-15'), releaseOrigin: 'worldwide:early' }),
+        ok({
+          releases: { switch: igdbRelease('2027-10-01', 'worldwide') },
+          releasesByOrigin: {
+            switch: { worldwide: day('2027-10-01'), 'worldwide:early': early },
+          },
+        }),
+      );
+
+      expect(result.patch.releaseCountsAsDelay).toBe(counts);
+    },
+  );
 });
 
 // covers SVC-REFRESH-04, SVC-CAT-01 (S5)

@@ -166,6 +166,61 @@ test.describe('Atualizar um jogo', () => {
     ]);
   });
 
+  // covers UI-REFRESH-10 (R28, S4, S10, S11)
+  test('R28: adiamento com troca de região mostra "Adiado (1×)"; atualizar de novo com a mesma resposta não muda nada', async ({
+    page,
+    account,
+  }) => {
+    await routeCovers(page, 'red');
+    const id = await insertGame(
+      account,
+      igdbRow(7010, {
+        title: 'Troca de Região',
+        release_date: `${String(Y + 1)}-03-15`,
+        cover_url: IGDB_COVER,
+      }),
+    );
+    const later = {
+      precision: 'day',
+      date: `${String(Y + 1)}-09-20`,
+    } as const;
+    const mock = await routeGameData(page, {
+      answer: () =>
+        gameDataOk({
+          coverUrl: IGDB_COVER,
+          genres: ['adventure'],
+          releases: switchRelease(later.date, 'brazil'),
+          releasesByOrigin: { switch: { brazil: later, worldwide: later } },
+        }),
+    });
+    await openDetail(page, account, id);
+
+    await button(page, 'Atualizar').click();
+
+    await expect(
+      page.getByText(
+        `Lançamento: 15/03/${String(Y + 1)} → 20/09/${String(Y + 1)} (adiado)`,
+      ),
+    ).toBeVisible();
+    await expect(page.getByText('Adiado (1×)')).toBeVisible();
+    await expect(timeline(page).nth(1)).toContainText('adiado');
+
+    await button(page, 'Atualizar').click();
+
+    await expect(page.getByText('Nada mudou.')).toBeVisible();
+    await expect(page.getByText('Adiado (1×)')).toBeVisible();
+    await expect(timeline(page)).toHaveCount(2);
+    expect(mock.calls).toHaveLength(2);
+    expect(await gameRow(account, id)).toMatchObject({
+      release_date: later.date,
+      release_origin: 'brazil',
+    });
+    expect(await readHistoryMarks(account, id)).toEqual([
+      { release_date: `${String(Y + 1)}-03-15`, counts_as_delay: true },
+      { release_date: later.date, counts_as_delay: true },
+    ]);
+  });
+
   // covers UI-REFRESH-02 (R25, S4)
   test('R25: com lançamento, capa e categoria travados nada muda', async ({
     page,
