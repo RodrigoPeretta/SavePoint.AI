@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
-type ButtonVariant = 'primary' | 'secondary';
+export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'danger';
 
 interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant;
@@ -11,6 +11,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-text-inverse hover:bg-accent-strong',
   secondary:
     'border border-border bg-surface-raised text-text hover:bg-surface',
+  success: 'bg-success text-text-inverse hover:bg-success-strong',
+  danger:
+    'border border-error bg-error-soft text-error hover:bg-error-soft-strong',
 };
 
 /** Base button: forwards every native button prop; type defaults to "button". */

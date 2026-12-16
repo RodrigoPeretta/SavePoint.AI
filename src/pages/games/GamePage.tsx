@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { useCategories } from '@/data/categories';
 import { useDeleteGame, useGame, type Game } from '@/data/games';
 import { useMyPlatforms } from '@/data/preferences';
 import type { PlatformKey } from '@/domain/platforms/catalog';
-import { BackLink } from '@/ui/BackLink';
+import { useContentFocus } from '@/lib/use-content-focus';
+import { BackLink, originTab } from '@/ui/BackLink';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { CoverBackdrop } from '@/ui/CoverBackdrop';
 import { Message } from '@/ui/Message';
 import { PageShell } from '@/ui/PageShell';
 import { TextLink } from '@/ui/TextLink';
@@ -39,6 +41,7 @@ function GameDetail({
   const categories = useCategories();
   const [editing, setEditing] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  useContentFocus(editing ? 'edit' : 'read');
   const close = (): void => {
     setDialog(null);
   };
@@ -57,49 +60,56 @@ function GameDetail({
 
   return (
     <>
-      <GameView game={game} categories={categories.data ?? []} />
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setEditing(true);
-          }}
-        >
-          Editar
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setDialog('ownership');
-          }}
-        >
-          Mudar posse
-        </Button>
-        {game.igdbId === null ? (
+      {/* Two columns on the desktop; the phone stacks them in the same order. */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
+          <GameView game={game} categories={categories.data ?? []} />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEditing(true);
+              }}
+            >
+              Editar
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setDialog('ownership');
+              }}
+            >
+              Mudar posse
+            </Button>
+            {game.igdbId === null ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setDialog('link');
+                }}
+              >
+                Ligar ao IGDB
+              </Button>
+            ) : null}
+          </div>
+          <BacklogActions game={game} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Completions completions={game.completions} />
+          <ReleaseTimeline gameId={game.id} />
+          <ExternalLinks title={game.title} platform={game.platform} />
           <Button
-            variant="secondary"
+            variant="danger"
+            className="self-start"
             onClick={() => {
-              setDialog('link');
+              remove.reset();
+              setDialog('delete');
             }}
           >
-            Ligar ao IGDB
+            Excluir jogo
           </Button>
-        ) : null}
+        </div>
       </div>
-      <BacklogActions game={game} />
-      <Completions completions={game.completions} />
-      <ReleaseTimeline gameId={game.id} />
-      <ExternalLinks title={game.title} platform={game.platform} />
-      <Button
-        variant="secondary"
-        className="self-start"
-        onClick={() => {
-          remove.reset();
-          setDialog('delete');
-        }}
-      >
-        Excluir jogo
-      </Button>
       <OwnershipDialog
         game={game}
         open={dialog === 'ownership'}
@@ -135,6 +145,7 @@ export function GamePage(): React.JSX.Element {
   const game = useGame(id);
   const myPlatforms = useMyPlatforms();
   const navigate = useNavigate();
+  const location = useLocation();
   const remove = useDeleteGame();
   const loadFailed = game.isError || myPlatforms.isError;
 
@@ -185,8 +196,14 @@ export function GamePage(): React.JSX.Element {
   }
 
   return (
-    <PageShell title={title} headerAction={<BackLink />}>
-      {content}
-    </PageShell>
+    <div className="relative isolate">
+      <CoverBackdrop
+        coverUrl={game.data?.coverUrl ?? null}
+        tab={originTab(location.state).key}
+      />
+      <PageShell title={title} titleFont="display" top={<BackLink overCover />}>
+        {content}
+      </PageShell>
+    </div>
   );
 }

@@ -2,7 +2,9 @@ import { Suspense } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import type { BackState } from '@/ui/BackLink';
 import { BottomNav, MAIN_TABS, tabForPath } from '@/ui/BottomNav';
+import { Brand } from '@/ui/Brand';
 import { FloatingActionButton } from '@/ui/FloatingActionButton';
+import { Icon } from '@/ui/icons';
 import { PageShell } from '@/ui/PageShell';
 import { Loading } from './Loading';
 
@@ -16,27 +18,16 @@ function SettingsLink({ from }: { from: string }): React.JSX.Element {
       title="Configurações"
       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="h-6 w-6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-      </svg>
+      <Icon name="settings" className="h-6 w-6" />
     </Link>
   );
 }
 
 /**
- * Layout route of the four tabs (S1-S4): header with the tab title and the
- * settings gear, the tab page, the "+" and the bottom navigation. `data-tab`
- * picks the background gradient of the tab (S7, tokens in theme.css).
+ * Layout route of the four tabs (S1-S4), inside AppLayout. `data-tab` picks the
+ * background gradient of the tab (S7, tokens in theme.css). The logo row, the "+"
+ * and the bottom navigation are the phone layout: on the desktop the side
+ * navigation takes their place (F17 S2, S5).
  */
 export function TabsLayout(): React.JSX.Element {
   const { pathname } = useLocation();
@@ -47,26 +38,21 @@ export function TabsLayout(): React.JSX.Element {
     <div data-tab={tab.key} className="min-h-dvh">
       <PageShell
         title={tab.name}
-        headerAction={<SettingsLink from={tab.path} />}
+        top={
+          <div className="flex items-center justify-between gap-4 lg:hidden">
+            <Brand />
+            <SettingsLink from={tab.path} />
+          </div>
+        }
       >
         <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>
         {/* Room for the "+" and the fixed bottom navigation. */}
-        <div aria-hidden="true" className="h-36 shrink-0" />
+        <div aria-hidden="true" className="h-36 shrink-0 lg:hidden" />
       </PageShell>
       <FloatingActionButton to="/adicionar" label="Adicionar jogo" state={back}>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="h-7 w-7"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+        <Icon name="add" className="h-7 w-7" />
       </FloatingActionButton>
       <BottomNav />
     </div>

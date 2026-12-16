@@ -6,6 +6,7 @@ export function WatchingPage(): React.JSX.Element {
     <EmptyState
       title="Nenhum jogo de olho."
       hint="Toque em + e escolha De olho para acompanhar um lançamento."
+      desktopHint="Clique em Adicionar jogo e escolha De olho para acompanhar um lançamento."
     />
   );
 }

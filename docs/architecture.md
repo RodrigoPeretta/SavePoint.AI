@@ -1,17 +1,17 @@
 # Arquitetura: SavePoint
 
-_Última atualização: 2026-12-09. Decisões: `docs/decisions/technical-decisions-architecture.md`. ADRs: `docs/adrs/`._
+_Última atualização: 2026-12-15. Decisões: `docs/decisions/technical-decisions-architecture.md`. ADRs: `docs/adrs/`._
 
 ## 1. Contexto e objetivos
 
-O SavePoint é um app pessoal, instalável no celular, que controla os jogos de olho de cada ano, a biblioteca, o backlog e os zerados. Ele substitui uma planilha anual (PRD §1–2). Na v1 tem um usuário, o dono, que entra com Google, mas os dados já ficam separados por conta (PRD §3).
+O SavePoint é um app pessoal para celular e computador, usado no navegador ou instalado (PWA), que controla os jogos de olho de cada ano, a biblioteca, o backlog e os zerados. Ele substitui uma planilha anual (PRD §1–2). Na v1 tem um usuário, o dono, que entra com Google, mas os dados já ficam separados por conta (PRD §3).
 
 Qualidades que moldam a arquitetura, a partir do PRD:
 - **Isolamento por conta garantido no banco**, inclusive contra chamada direta (F01).
 - **Dados externos sob demanda e falha isolada por fonte**: IGDB, HowLongToBeat e fonte da nota, onde "Atualização parcial" não bloqueia as outras (A5).
 - **Regras de data únicas** (histórico, adiamento, Lançado, troca de ano) para todos os caminhos que mudam um jogo: edição (F04), Atualizar (F05) e importação (F14).
 - **Custo zero e poucas peças**: uso pessoal em planos gratuitos.
-- **Uso agradável no celular**: PWA, tema por aba e, depois, animações (F16).
+- **Uso agradável no celular e no computador**: PWA, layout para os dois tamanhos (F17), tema por aba e, depois, animações (F16).
 
 ## 2. Visão geral
 
@@ -39,7 +39,7 @@ flowchart LR
 
 | Componente | Responsabilidade | Fala com | Decisões |
 |---|---|---|---|
-| **App PWA: telas** | Navegação (Backlog, Meus jogos, De olho, Zerados, Painel), Detalhe, Adicionar jogo, Configurações, tema por aba e por plataforma, mensagem "sem internet" | Domínio, Dados | TD-03 |
+| **App PWA: telas** | Navegação (Backlog, Meus jogos, De olho, Zerados, Painel), inferior no celular e lateral no computador (F17), Detalhe, Adicionar jogo, Configurações, tema por aba e por plataforma, mensagem "sem internet" | Domínio, Dados | TD-03 |
 | **App PWA: domínio** | Regras puras em TypeScript: precisão e "último dia possível" da data, adiamento (R14), Lançado (R15), histórico (R13), troca de ano no De olho, cadeado (A1), valor vazio (A2), transições de posse e backlog, mapeamento e junção da importação (I1–I4), contadores e agregados das listas e do Painel (F07, F09–F11), filtro e ordenação do "Qual jogo agora?" modo simples (F12) | (nenhum, puro) | TD-02, TD-08 |
 | **App PWA: dados** | Acesso ao Supabase (`supabase-js`, tipos gerados), carga da coleção da conta numa consulta, cache e invalidação (TanStack Query), filtro e ordenação no aparelho | Supabase Postgres, Supabase Auth | TD-04, TD-15 |
 | **App PWA: orquestrador do Atualizar** | Atualizar um jogo e Atualizar tudo (sequência com ~1 s de intervalo, progresso, Cancelar, resumo A4), também usado no fim da importação (I5) | Funções `/api`, Domínio, Dados | TD-02, TD-12 |
@@ -210,7 +210,7 @@ Vercel Hobby (SPA e funções no mesmo deploy) e Supabase Free (TD-16). A produ�
 | Atualizar tudo interrompido ao fechar o app | baixo | Aceito (TD-12); o que já foi atualizado fica |
 | Jogo recém-anunciado sem dados no IGDB; importação liga ao jogo errado | médio | Cadastro manual e "Ligar ao IGDB" (F03, F04); tela de confirmação (F14) |
 
-Perguntas em aberto (do PRD): **Q1** fonte da nota (até a onda 6) e **Q2** provedor de IA (até a onda 8). Nenhuma das duas muda a forma do sistema: entram como adaptadores na `/api`.
+Perguntas em aberto (do PRD): **Q1** fonte da nota (até a onda 7) e **Q2** provedor de IA (até a onda 9). Nenhuma das duas muda a forma do sistema: entram como adaptadores na `/api`.
 
 ## 10. Índice de decisões
 

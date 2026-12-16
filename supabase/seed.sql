@@ -2,7 +2,7 @@
 -- (`env:start` on a new branch, `env:reset`). Never runs in the cloud.
 --
 -- Test user, local only: dev@savepoint.local / savepoint-dev (email and password
--- sign-in is enabled only in supabase/config.toml).
+-- sign-in is enabled only in supabase/config.toml), with a name and no photo (F17).
 --
 -- The list of authorized accounts holds only this user locally (F01 S3). The
 -- direct insert into auth.users below does not go through the auth hook.
@@ -21,7 +21,7 @@ insert into auth.users (
   extensions.crypt('savepoint-dev', extensions.gen_salt('bf')),
   now(),
   '{"provider": "email", "providers": ["email"]}',
-  '{}',
+  '{"full_name": "Dev SavePoint"}',
   now(),
   now(),
   '', '', '', ''

@@ -182,12 +182,12 @@ export function GameForm({
                 className="h-24 w-18 shrink-0 rounded-sm object-cover"
               />
             )}
-            <h2 className="min-w-0 font-display text-xl font-semibold break-words text-text">
+            <h2 className="min-w-0 font-display text-xl font-semibold wrap-anywhere text-text">
               {igdb.title}
             </h2>
           </div>
         )}
-        <div className="flex w-full flex-col gap-3">
+        <div className="grid w-full items-start gap-3 lg:grid-cols-2 lg:gap-x-6">
           <Select
             label="Plataforma"
             value={platform ?? ''}
@@ -259,7 +259,7 @@ export function GameForm({
             save(false);
           }}
           disabled={!online}
-          className="w-full"
+          className="w-full lg:w-60"
         >
           Salvar
         </Button>

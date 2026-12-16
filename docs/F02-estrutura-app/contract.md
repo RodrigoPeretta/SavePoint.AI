@@ -154,6 +154,7 @@
   - o degradê de Configurações é diferente dos quatro das abas (neutro)
 
 #### `UI-THEME-02`: títulos com a fonte display
+- **Substituído em parte pela F17 (2026-12-15):** o `h1` das telas usa Jersey 10; a Chakra Petch fica nos demais títulos. Vale F17 UI-TITLE-01 e UI-TITLE-02.
 - when: abre `/`
 - then:
   - o `font-family` calculado do `h1` começa por "Chakra Petch"
@@ -162,6 +163,7 @@
   - o arquivo da fonte é servido pela origem do app (nenhuma requisição de fonte para outro domínio)
 
 #### `UI-THEME-03`: cada plataforma tem a sua cor
+- **Substituído pela F17 (2026-12-15):** selo de fundo cheio com o nome, uma cor por plataforma. Vale F17 UI-PLAT-01 a UI-PLAT-08.
 - when: abre `/configuracoes`
 - then:
   - cada plataforma de Minhas plataformas mostra um marcador de cor

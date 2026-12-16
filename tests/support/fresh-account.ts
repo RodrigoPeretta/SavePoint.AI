@@ -30,7 +30,9 @@ async function withDb(fn: (client: pg.Client) => Promise<void>): Promise<void> {
  * tests, which cannot use the vitest-based `createTestUser`. Pair it with
  * `deleteFreshAccount`.
  */
-export async function createFreshAccount(): Promise<FreshAccount> {
+export async function createFreshAccount(
+  options: { userMetadata?: Record<string, unknown> } = {},
+): Promise<FreshAccount> {
   const email = `fresh-${randomUUID()}@savepoint.test`;
   const password = `pw-${randomUUID()}`;
   await withDb(async (db) => {
@@ -43,6 +45,9 @@ export async function createFreshAccount(): Promise<FreshAccount> {
     email,
     password,
     email_confirm: true,
+    ...(options.userMetadata === undefined
+      ? {}
+      : { user_metadata: options.userMetadata }),
   });
   if (created.error !== null) throw created.error;
   return { id: created.data.user.id, email, password };

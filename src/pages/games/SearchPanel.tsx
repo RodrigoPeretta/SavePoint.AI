@@ -3,7 +3,7 @@ import { useGameSearch } from '@/data/games-search';
 import { platformByKey, type PlatformKey } from '@/domain/platforms/catalog';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { Button } from '@/ui/Button';
-import { ChipGroup } from '@/ui/ChipGroup';
+import { ChipGroup, type ChipOption } from '@/ui/ChipGroup';
 import { Message } from '@/ui/Message';
 import { TextField } from '@/ui/TextField';
 import { ResultCard } from './ResultCard';
@@ -51,9 +51,12 @@ function SearchStatus({
   if (search.data.length === 0)
     return <Message>Nenhum jogo encontrado.</Message>;
   return (
-    <ul className="flex flex-col gap-2" aria-label="Resultados">
+    <ul
+      className="grid gap-2 lg:@2xl:grid-cols-2 lg:@4xl:grid-cols-3"
+      aria-label="Resultados"
+    >
       {search.data.map((result) => (
-        <li key={result.igdbId}>
+        <li key={result.igdbId} className="min-w-0">
           <ResultCard result={result} onPick={onPick} />
         </li>
       ))}
@@ -76,11 +79,12 @@ export function SearchPanel({
 }: SearchPanelProps): React.JSX.Element {
   const debounced = useDebouncedValue(text, TYPING_PAUSE_MS);
   const search = useGameSearch(debounced, filter);
-  const chips = [
+  const chips: ChipOption[] = [
     { value: ALL, label: 'Todas' },
     ...myPlatforms.map((key) => ({
       value: key,
       label: platformByKey(key).name,
+      platform: key,
     })),
   ];
 
@@ -103,7 +107,8 @@ export function SearchPanel({
           onFilter(myPlatforms.find((key) => key === value) ?? null);
         }}
       />
-      <div aria-live="polite" className="flex flex-col gap-2">
+      {/* Columns follow the room of the panel: it also opens in a dialog. */}
+      <div aria-live="polite" className="@container flex flex-col gap-2">
         <SearchStatus
           text={text}
           waiting={text.trim() !== debounced.trim()}

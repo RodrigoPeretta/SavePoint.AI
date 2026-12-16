@@ -10,6 +10,7 @@ import {
 import { localPasswordLoginEnabled } from '@/data/env';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { FullLogo } from '@/ui/FullLogo';
 import { Message } from '@/ui/Message';
 import { PageShell } from '@/ui/PageShell';
 import { TextField } from '@/ui/TextField';
@@ -44,7 +45,7 @@ export function LoginPage(): React.JSX.Element {
   }, [hasErrorParams, location.pathname, navigate]);
 
   return (
-    <PageShell title="SavePoint">
+    <PageShell title={<FullLogo />} narrow>
       {returnError === 'not-authorized' ? (
         <Message tone="error">Acesso não autorizado</Message>
       ) : null}

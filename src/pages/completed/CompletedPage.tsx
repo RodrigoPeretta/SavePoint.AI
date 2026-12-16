@@ -6,6 +6,7 @@ export function CompletedPage(): React.JSX.Element {
     <EmptyState
       title="Nenhum jogo zerado ainda."
       hint="Quando você zerar um jogo, ele aparece aqui. Comece adicionando jogos com o +."
+      desktopHint="Quando você zerar um jogo, ele aparece aqui. Comece por Adicionar jogo."
     />
   );
 }

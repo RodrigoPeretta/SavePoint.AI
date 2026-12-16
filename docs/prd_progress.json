@@ -86,9 +86,10 @@
     "F05": {
       "name": "Atualizar: dados do IGDB e adiamento",
       "slug": "atualizar-igdb-adiamento",
-      "wave": 5,
+      "wave": 6,
       "depends_on": [
-        "F04"
+        "F04",
+        "F17"
       ],
       "status": "pending",
       "branch": null,
@@ -102,7 +103,7 @@
     "F06": {
       "name": "Nota e tempo de jogo",
       "slug": "nota-tempo",
-      "wave": 6,
+      "wave": 7,
       "depends_on": [
         "F05"
       ],
@@ -118,7 +119,7 @@
     "F07": {
       "name": "De olho",
       "slug": "de-olho",
-      "wave": 6,
+      "wave": 7,
       "depends_on": [
         "F05"
       ],
@@ -134,7 +135,7 @@
     "F08": {
       "name": "Meus jogos",
       "slug": "meus-jogos",
-      "wave": 6,
+      "wave": 7,
       "depends_on": [
         "F05"
       ],
@@ -150,7 +151,7 @@
     "F09": {
       "name": "Backlog",
       "slug": "backlog",
-      "wave": 6,
+      "wave": 7,
       "depends_on": [
         "F05"
       ],
@@ -166,9 +167,10 @@
     "F10": {
       "name": "Zerados",
       "slug": "zerados",
-      "wave": 5,
+      "wave": 6,
       "depends_on": [
-        "F04"
+        "F04",
+        "F17"
       ],
       "status": "pending",
       "branch": null,
@@ -182,7 +184,7 @@
     "F11": {
       "name": "Painel do ano",
       "slug": "painel-ano",
-      "wave": 7,
+      "wave": 8,
       "depends_on": [
         "F06",
         "F07",
@@ -201,7 +203,7 @@
     "F12": {
       "name": "Qual jogo agora?",
       "slug": "qual-jogo-agora",
-      "wave": 7,
+      "wave": 8,
       "depends_on": [
         "F06",
         "F09"
@@ -218,7 +220,7 @@
     "F13": {
       "name": "Recursos com IA",
       "slug": "recursos-ia",
-      "wave": 8,
+      "wave": 9,
       "depends_on": [
         "F05",
         "F12"
@@ -235,7 +237,7 @@
     "F14": {
       "name": "Importação",
       "slug": "importacao",
-      "wave": 7,
+      "wave": 8,
       "depends_on": [
         "F05",
         "F07"
@@ -252,9 +254,10 @@
     "F15": {
       "name": "Exportar dados",
       "slug": "exportar-dados",
-      "wave": 4,
+      "wave": 6,
       "depends_on": [
-        "F03"
+        "F03",
+        "F17"
       ],
       "status": "pending",
       "branch": null,
@@ -268,7 +271,7 @@
     "F16": {
       "name": "Transições e comemorações",
       "slug": "transicoes-comemoracoes",
-      "wave": 8,
+      "wave": 9,
       "depends_on": [
         "F07",
         "F08",
@@ -284,6 +287,24 @@
       "failure_reason": null,
       "started_at": null,
       "updated_at": null,
+      "completed_at": null
+    },
+    "F17": {
+      "name": "Layout para computador e novo visual",
+      "slug": "layout-computador-visual",
+      "wave": 5,
+      "depends_on": [
+        "F04"
+      ],
+      "status": "verified",
+      "branch": "f17-layout-computador-visual",
+      "cycles": 1,
+      "report_path": "docs/F17-layout-computador-visual/eval-report-2026-12-15T21-22-31Z.md",
+      "failure_reason": null,
+      "lane": "full",
+      "lane_reason": "Size (17 acceptance criteria), Foundation (likely new dependency: icon set), personal and external data (Google account name and photo)",
+      "started_at": "2026-12-15T13:35:01Z",
+      "updated_at": "2026-12-15T20:41:57Z",
       "completed_at": null
     }
   }

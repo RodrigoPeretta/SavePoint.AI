@@ -9,6 +9,7 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Categorias: gênero do catálogo (`GENRE_CATALOG`, `src/domain/games/genres.ts`) por chave em `category_genre`, ou categoria criada em `account_categories` por `account_category_id` (FK composta com `user_id`). (F03, adicionar-jogo/TD-02)
 - Plataformas ↔ IGDB: `igdbIds` por plataforma em `src/domain/platforms/catalog.ts`; na conversão de volta, a primeira chave do catálogo vence (id 6 → `pc`). (F03, adicionar-jogo/TD-04)
 - Comparação de títulos sem maiúsculas, acentos e espaços extras: `normalizeTitle` em `src/domain/games/duplicate.ts`. (F03)
+- Nome e foto da conta: `useAccount()` em `src/data/auth.ts` (da sessão, só para exibição, nunca para permissão). (F17, layout-visual/TD-02)
 - Coleção de jogos carregada uma vez e telas derivam dela: `src/data/games.ts` (chave de query `['games']`). (F03, architecture/TD-15)
 - Tipo do jogo no domínio: `GameState` em `src/domain/games/game.ts` (o `Game` de `src/data/games.ts` é esse tipo); regras recebem e devolvem patches com os nomes camelCase dele. (F04)
 - Meses guardados como o dia 1 (`YYYY-MM-01`): `monthStart`, `formatMonth` (`mar/2026`), `formatDay` e `isCalendarDate` em `src/domain/dates.ts`; faixa jan/1970 até o mês atual em `src/domain/games/month-range.ts`. (F04)
@@ -29,6 +30,16 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 
 - Componentes de formulário acessíveis em `src/ui/`: `Select` (select nativo com rótulo e erro), `RadioGroup` (rádios nativos), `ChipGroup` (chips `role="radio"` com roving tabindex), `Dialog` (Radix). (F03)
 - `Dialog` devolve o foco ao botão que o abriu (sem precisar do `Trigger` do Radix); `TextArea` com contador `<n>/<limite>` e erro acima do limite. (F04)
+- Dois layouts com corte em 1024 px só por CSS (`lg:` e `max-lg:` do Tailwind), sem ler a largura em JavaScript; o que não vale no tamanho atual fica com `display: none`. Como os dois ficam no DOM, testes buscam por papel ou filtram por visível. (F17)
+- Telas com sessão são filhas de `AppLayout` (`src/app/AppLayout.tsx`: navegação lateral, "Pular para o conteúdo"); as abas acrescentam `TabsLayout`. `PageShell` tem o único `<main>` e recebe em `top` a linha acima do título ("Voltar" ou o logotipo). (F17)
+- Plataforma na tela: `PlatformBadge` (`platform`, `name`: fundo cheio na cor da plataforma e o nome completo em branco, sem símbolo nem sigla); chip de plataforma: `platform` na opção do `ChipGroup`; as cores vêm de `PLATFORM_FILL` (`src/ui/platform-fill.ts`) e dos tokens `--color-platform-*`. Fora do catálogo, só o texto. (F17, layout-visual/TD-03)
+- Fontes dos títulos: nome da tela e "SavePoint" em Jersey 10 (`font-pixel` com `text-pixel-title` ou `text-pixel-brand`, sempre `font-normal`: a fonte só tem o peso 400); `titleFont="display"` no `PageShell` quando o título é texto do usuário, como o nome do jogo. Cartões, diálogos e listas vazias em Chakra Petch (`font-display`). Cada fonte tem o aviso e a licença OFL em `public/licenses/<fonte>.txt`, copiados do `LICENSE` do pacote `@fontsource`; fonte nova entra também ali. (F17, estrutura-app/TD-02)
+- Ícones de interface: `Icon` em `src/ui/icons.tsx`; desenho novo entra também em `public/licenses/bootstrap-icons.txt`. (F17, layout-visual/TD-03)
+- Lista vazia: `EmptyState` recebe `hint` (celular) e `desktopHint` (computador), cada um citando o botão que existe naquele tamanho. (F17)
+- Aba de origem de uma tela secundária: `originTab(location.state)` em `src/ui/BackLink.tsx`. (F17)
+- Foco que sumiria com o botão removido vai para o conteúdo: `useContentFocus(view)` (`src/lib/use-content-focus.ts`) na troca de tela ou de formulário; `Dialog` já faz isso ao fechar. (F17)
+- Controle que está gravando usa `aria-disabled` e ignora cliques, não `disabled`, que tira o foco do teclado (`src/ui/Toggle.tsx`). (F17)
+- Degradê por aba: `data-tab` no elemento; o tom é `--tone-<aba>` em `theme.css`. Botões `success` (verde) e `danger` (vermelho) em `Button`. (F17)
 
 ## Testes
 
@@ -37,3 +48,4 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Banco descartável num estado anterior: `createScratchDb({ exclude })`, `applyMigration(file)` e `migrationFile(suffix)` em `tests/support/scratch-db.ts`. (F04)
 - Respostas cruas do IGDB/Twitch para MSW em `tests/fixtures/igdb/`; respostas da função `/api/games-search` para rotas do e2e em `tests/fixtures/games-search/`. (F03)
 - E2E com capas do IGDB roteia `https://images.igdb.com/**` para um PNG 1×1, para não gerar erro de console. (F03, `tests/e2e/add-game.spec.ts`)
+- Layout nos dois tamanhos: `PHONE`, `DESKTOP`, `sideNav`, `mainNav`, `tabTo`, `walkWithTab`, medidas de contraste e de pixels e os jogos do contrato da F17 em `tests/support/layout.ts`; contas com nome e foto em `tests/support/layout-fixtures.ts`; capas de uma cor em `tests/fixtures/covers/`. (F17)

@@ -1,6 +1,8 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
+import { BackLink } from '@/ui/BackLink';
 import { PageShell } from '@/ui/PageShell';
+import { AppLayout } from './AppLayout';
 import { Loading } from './Loading';
 import { RedirectIfSignedIn, RequireSession } from './RequireSession';
 import { TabsLayout } from './TabsLayout';
@@ -40,11 +42,21 @@ const SettingsPage = lazy(async () => {
 });
 
 /** A whole screen loaded on demand, with "Carregando…" meanwhile. */
-function Screen({ children }: { children: ReactNode }): React.JSX.Element {
+function Screen({
+  children,
+  top,
+  titleFont,
+}: {
+  children: ReactNode;
+  /** Row above the title while it loads ("Voltar" of the secondary screens). */
+  top?: ReactNode;
+  /** Font of the screen's own title, so it does not change when the screen arrives (F17 S30). */
+  titleFont?: 'pixel' | 'display';
+}): React.JSX.Element {
   return (
     <Suspense
       fallback={
-        <PageShell title="SavePoint">
+        <PageShell title="SavePoint" titleFont={titleFont} top={top}>
           <Loading />
         </PageShell>
       }
@@ -56,9 +68,10 @@ function Screen({ children }: { children: ReactNode }): React.JSX.Element {
 
 /**
  * Routes of the app. `/entrar` is public; everything else needs a session
- * (F01 S7, F02 S5). The four tabs share the tabs layout (bottom navigation,
- * "+", settings gear); Configurações, Adicionar jogo and the game detail
- * (`/jogos/:id`, F04) are secondary screens without them.
+ * (F01 S7, F02 S5) and shares the app layout (side navigation on the desktop,
+ * F17 S2). The four tabs add the tabs layout (bottom navigation, "+" and settings
+ * gear on the phone); Configurações, Adicionar jogo and the game detail
+ * (`/jogos/:id`, F04) are secondary screens without it.
  * An unknown route (including `/painel`) goes to `/`.
  */
 export const router = createBrowserRouter([
@@ -76,45 +89,44 @@ export const router = createBrowserRouter([
     path: '/',
     element: (
       <RequireSession>
-        <TabsLayout />
+        <AppLayout />
       </RequireSession>
     ),
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'meus-jogos', element: <MyGamesPage /> },
-      { path: 'de-olho', element: <WatchingPage /> },
-      { path: 'zerados', element: <CompletedPage /> },
+      {
+        element: <TabsLayout />,
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: 'meus-jogos', element: <MyGamesPage /> },
+          { path: 'de-olho', element: <WatchingPage /> },
+          { path: 'zerados', element: <CompletedPage /> },
+        ],
+      },
+      {
+        path: 'adicionar',
+        element: (
+          <Screen top={<BackLink />}>
+            <AddGamePage />
+          </Screen>
+        ),
+      },
+      {
+        path: 'jogos/:id',
+        element: (
+          <Screen top={<BackLink />} titleFont="display">
+            <GamePage />
+          </Screen>
+        ),
+      },
+      {
+        path: 'configuracoes',
+        element: (
+          <Screen top={<BackLink />}>
+            <SettingsPage />
+          </Screen>
+        ),
+      },
     ],
-  },
-  {
-    path: '/adicionar',
-    element: (
-      <RequireSession>
-        <Screen>
-          <AddGamePage />
-        </Screen>
-      </RequireSession>
-    ),
-  },
-  {
-    path: '/jogos/:id',
-    element: (
-      <RequireSession>
-        <Screen>
-          <GamePage />
-        </Screen>
-      </RequireSession>
-    ),
-  },
-  {
-    path: '/configuracoes',
-    element: (
-      <RequireSession>
-        <Screen>
-          <SettingsPage />
-        </Screen>
-      </RequireSession>
-    ),
   },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);

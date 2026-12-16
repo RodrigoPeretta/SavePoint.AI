@@ -10,6 +10,7 @@ export function HomePage(): React.JSX.Element {
     <EmptyState
       title="Nenhum jogo ainda."
       hint="Toque em + e escolha Backlog para colocar um jogo na fila."
+      desktopHint="Clique em Adicionar jogo e escolha Backlog para colocar um jogo na fila."
     />
   );
 }

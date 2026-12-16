@@ -35,7 +35,7 @@ export function DeleteGameDialog({
       {failed ? (
         <Message tone="error">Não foi possível excluir. Tente de novo.</Message>
       ) : null}
-      <Button onClick={onConfirm} disabled={pending}>
+      <Button variant="danger" onClick={onConfirm} disabled={pending}>
         {pending ? 'Excluindo…' : 'Excluir'}
       </Button>
       <Button variant="secondary" onClick={onClose}>

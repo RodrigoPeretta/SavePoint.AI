@@ -12,8 +12,8 @@ interface FloatingActionButtonProps {
 }
 
 /**
- * Round floating action, above the bottom navigation (never over it, S24).
- * It navigates, so it is a link.
+ * Round floating action, above the bottom navigation (never over it, S24),
+ * phone layout only. It navigates, so it is a link.
  */
 export function FloatingActionButton({
   to,
@@ -26,7 +26,7 @@ export function FloatingActionButton({
       to={to}
       state={state}
       aria-label={label}
-      className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-text-inverse shadow-card transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-text-inverse shadow-card transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
     >
       {children}
     </Link>

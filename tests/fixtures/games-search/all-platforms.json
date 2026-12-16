@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "igdbId": 201,
+      "title": "Dez Plataformas",
+      "year": 2027,
+      "coverUrl": null,
+      "platforms": [
+        "mobile",
+        "3ds",
+        "steam-deck",
+        "pc",
+        "xbox-one",
+        "xbox-series",
+        "ps4",
+        "ps5",
+        "switch2",
+        "switch"
+      ],
+      "genres": [],
+      "releases": {}
+    }
+  ]
+}
