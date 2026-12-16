@@ -1,10 +1,12 @@
-import { isDelay, sameOrigin } from './delay.js';
+import { isDelay, mayCountAsDelay } from './delay.js';
 import type { GameState } from './game.js';
 import type { LockableField } from './locks.js';
 import { sameRelease, type Release } from './release.js';
 import {
+  releaseOfOrigin,
   sourceRelease,
   suggestedGenre,
+  type ReleasesByOrigin,
   type SourceRelease,
 } from './search-choice.js';
 import { watchYearAfterRelease } from './watch-year.js';
@@ -24,6 +26,7 @@ export interface GameSources {
           readonly coverUrl: string | null;
           readonly genres: readonly string[];
           readonly releases: Readonly<Record<string, SourceRelease>>;
+          readonly releasesByOrigin: ReleasesByOrigin;
         };
       }
     | {
@@ -97,18 +100,27 @@ export function applyRefresh(
   if (open('release') && found !== null) {
     const { release, origin } = found;
     const moved = !sameRelease(game.release, release);
-    const comparable = sameOrigin(game.releaseOrigin, origin);
+    const mayCount = mayCountAsDelay(
+      { release: game.release, origin: game.releaseOrigin },
+      origin,
+      releaseOfOrigin(
+        igdb.data.releasesByOrigin,
+        game.platform,
+        game.releaseOrigin,
+      ),
+      today,
+    );
     if (moved || origin !== game.releaseOrigin) {
       patch.release = release;
       patch.releaseOrigin = origin;
-      patch.releaseCountsAsDelay = comparable;
+      patch.releaseCountsAsDelay = mayCount;
     }
     if (moved) {
       changes.push({
         kind: 'release',
         from: game.release,
         to: release,
-        delay: comparable && isDelay(game.release, release, today),
+        delay: mayCount && isDelay(game.release, release, today),
       });
       const watchYear = watchYearAfterRelease(game, release, today);
       if (

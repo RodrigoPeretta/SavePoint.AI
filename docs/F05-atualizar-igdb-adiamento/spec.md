@@ -25,7 +25,7 @@ O app passa a buscar no IGDB a data, a capa e os gêneros de um jogo já cadastr
 
 **Business rules** (texto completo em `docs/rules.md`):
 - **R14** o que conta como adiamento e o contador; **R15** quando o jogo está lançado.
-- **R25** (A1) cadeado; **R26** (A2) valor vazio; **R27** ordem de regiões; **R28** troca de origem não conta; **R29** correção à mão; **R30** ano da lista De olho; **R31** categoria trocada ao adicionar; **R32** jogo sem IGDB.
+- **R25** (A1) cadeado; **R26** (A2) valor vazio; **R27** ordem de regiões; **R28** troca de origem só conta se a origem anterior também adiou; **R29** correção à mão; **R30** ano da lista De olho; **R31** categoria trocada ao adicionar; **R32** jogo sem IGDB.
 - R13 (histórico pelo banco), R17 e R18 continuam valendo.
 
 **Other requirements**
@@ -58,8 +58,8 @@ O app passa a buscar no IGDB a data, a capa e os gêneros de um jogo já cadastr
 - `api/game-data.ts`: função `GET` (copiar `api/games-search.ts`).
 - `api/_lib/sources/igdb.ts`: extrai de `searchIgdb` a chamada com token e renovação; acrescenta `fetchIgdbGame(igdbId): Promise<Result<IgdbGameData, 'source-down' | 'not-found'>>`; `FIELDS` ganha `release_dates.release_region.region` e `release_dates.status.name`; o mapeamento dos registros usa `pickRelease`, no lugar de `earlier`.
 - `shared/game-data.ts`: esquema Zod da resposta. `shared/games-search.ts`: cada item de `releases` ganha `origin: string`.
-- `src/domain/games/igdb-release.ts`: `pickRelease(entries)`, com `entries` de `{ release, region, status }`; devolve `{ release, origin } | null` (R27): havendo algum registro com data, os TBD são descartados antes da ordem de regiões. `origin` = chave da região (`brazil`, `worldwide`, `north_america`, `europe`, `australia`, `new_zealand`, `japan`, `asia`, `korea`, `china`, `unspecified`), com `:early` para acesso antecipado, alfa e beta.
-- `src/domain/games/delay.ts`: `lastPossibleDay(release)`, `isReleased(release, today)`, `isDelay(previous, next, recordedOn)`, `sameOrigin(previous, next)`, `delayCount(history)`, `releaseBadge(game, today)` (R14, R15, R28).
+- `src/domain/games/igdb-release.ts`: `pickRelease(entries)`, com `entries` de `{ release, region, status }`; devolve `{ release, origin } | null` (R27), e `releasesByOrigin(entries)`, a data de cada origem (R28): em `pickRelease`, havendo algum registro com data, os TBD são descartados antes da ordem de regiões. `origin` = chave da região (`brazil`, `worldwide`, `north_america`, `europe`, `australia`, `new_zealand`, `japan`, `asia`, `korea`, `china`, `unspecified`), com `:early` para acesso antecipado, alfa e beta.
+- `src/domain/games/delay.ts`: `lastPossibleDay(release)`, `isReleased(release, today)`, `isDelay(previous, next, recordedOn)`, `sameOrigin(previous, next)`, `mayCountAsDelay(current, nextOrigin, previousOriginNow, today)`, `delayCount(history)`, `releaseBadge(game, today)` (R14, R15, R28).
 - `src/domain/games/watch-year.ts`: `watchYearAfterRelease(game, nextRelease, today)` (R30), usado pelo Atualizar e por `validateGameEdit`.
 - `src/domain/games/refresh.ts`: `applyRefresh(game, sources, today)` → `{ patch, changes }` (R25, R26, R28, R30, S5); `changes` é a lista tipada que o Detalhe e o resumo mostram.
 - `src/domain/games/refresh-summary.ts`: `refreshable(games)`, `summarize(results)` (R32, S18). `src/domain/games/refresh-age.ts`: `daysSince(instant, today)` (S7).
@@ -93,10 +93,13 @@ Migração `supabase/migrations/<ts>_game_refresh.sql`, sem tabela nova (RLS e d
 { "sources": { "igdb": { "status": "ok", "data": {
   "coverUrl": "https://images.igdb.com/igdb/image/upload/t_cover_big/co5vmg.jpg",
   "genres": ["adventure", "rpg"],
-  "releases": { "switch": { "precision": "day", "date": "2027-03-15", "origin": "brazil" } } } } } }
+  "releases": { "switch": { "precision": "day", "date": "2027-03-15", "origin": "brazil" } },
+  "releasesByOrigin": { "switch": {
+    "brazil": { "precision": "day", "date": "2027-03-15" },
+    "worldwide": { "precision": "day", "date": "2027-05-20" } } } } } } }
 ```
 
-ou `{ "sources": { "igdb": { "status": "failed", "reason": "source-down" | "not-found" } } }`. Erros: 400 `{ "reason": "invalid-id" }`, 401 `{ "reason": "unauthorized" }`. Sem data em região nenhuma e com registro TBD, o lançamento vem como `precision: "tbd"`, com a origem da primeira região com TBD; plataforma sem registro legível não aparece em `releases`. Steam Deck usa o registro do PC, como na F03.
+ou `{ "sources": { "igdb": { "status": "failed", "reason": "source-down" | "not-found" } } }`. Erros: 400 `{ "reason": "invalid-id" }`, 401 `{ "reason": "unauthorized" }`. Sem data em região nenhuma e com registro TBD, o lançamento vem como `precision: "tbd"`, com a origem da primeira região com TBD; plataforma sem registro legível não aparece em `releases`. Steam Deck usa o registro do PC, como na F03. `releasesByOrigin` traz a data de cada origem da plataforma, inclusive TBD, com o desempate da R27 dentro da origem (R28); sem o campo, o app o lê como vazio e a troca de origem não conta.
 
 ### 4.4 Fluxo de uma atualização
 
@@ -106,7 +109,7 @@ ou `{ "sources": { "igdb": { "status": "failed", "reason": "source-down" | "not-
 4. Grava só se `updated_at` ainda for o lido; senão repete os passos 2 a 4 uma vez (S9). Jogo excluído no meio: termina sem erro.
 5. Invalida a coleção.
 
-A marca de adiamento da gravação é `sameOrigin(origem atual, origem nova)`: verdadeira quando a atual é nula (data à mão) ou igual à nova.
+A marca de adiamento da gravação é `mayCountAsDelay`: verdadeira quando a origem atual é nula (data à mão) ou igual à nova, ou quando a origem mudou e o registro de agora da origem atual adiou em relação à data guardada (R28). O selo ainda exige que a data mostrada seja adiamento pela R14.
 
 ### 4.5 Decisions applied
 
@@ -124,7 +127,7 @@ A marca de adiamento da gravação é `sameOrigin(origem atual, origem nova)`: v
 ## 6. Assumptions and local choices
 
 - O próprio dia do lançamento já conta como "Lançado" (R15): é quando o jogo está à venda.
-- TBD só vale quando nenhuma região tem data (decisão do dono, 2026-12-16): uma data conhecida em qualquer região informa mais que um TBD. Se o jogo vira TBD em todas e a primeira região com TBD não é a da data anterior, a mudança é troca de origem e não conta (R28).
+- TBD só vale quando nenhuma região tem data (decisão do dono, 2026-12-16): uma data conhecida em qualquer região informa mais que um TBD. Se o jogo vira TBD em todas e a primeira região com TBD não é a da data anterior, a mudança é troca de origem e conta se a região anterior também virou TBD (R28, revista em 2026-12-16).
 - Acesso antecipado que vira lançamento completo é troca de origem (R28), pelo mesmo motivo da troca de região: são lançamentos diferentes.
 - Data digitada à mão e depois atualizada pelo IGDB para mais tarde conta como adiamento: a data à mão é a referência que o dono tinha.
 - Registros do IGDB cancelados ou de encerramento de servidores não são lançamento e são ignorados.
@@ -132,6 +135,16 @@ A marca de adiamento da gravação é `sameOrigin(origem atual, origem nova)`: v
 - "Ligar ao IGDB" dispara o Atualizar para o jogo não ficar "Nunca atualizado" logo depois de ligado.
 - Jogo com IGDB mas com falha de rede até a `/api` não ganha "Atualização parcial": nenhuma fonte foi consultada.
 - Os nomes exatos de `status` e de `release_region` só aparecem em respostas reais; a conferência humana inclui buscar e atualizar um jogo de verdade.
+
+### Limites conhecidos da R28
+
+Aceitos pelo dono em 2026-12-16. Nestes casos um adiamento se perde:
+- **Adiamento depois da troca:** o registro do Brasil aparece com data mais tarde e o mundial, ainda parado, só adia numa atualização seguinte. O app já segue o Brasil.
+- **Registro trocado de origem:** o IGDB muda a região ou o tipo do próprio registro e adia a data junto. A origem anterior não existe mais na resposta, e não há como distinguir.
+- **Origem não registrada:** um jogo anterior à F05, ou que trocou de plataforma (S20), adia antes da primeira atualização.
+- **Já gravados:** mudanças gravadas como "não conta" antes desta revisão continuam assim; a resposta antiga do IGDB não foi guardada.
+
+No sentido contrário, basta a origem anterior ficar mais vaga (15/03/2027 → "mar/2027") para a troca contar, se a data mostrada também for adiamento.
 
 ## As built
 
@@ -145,3 +158,4 @@ Conferido pelo dono em 2026-12-16. Um ciclo de correção.
 - **R27:** registro de lançamento ilegível no IGDB é ignorado; só o formato 7 é TBD.
 - **Testes:** casos a mais para R27 (região antes de acesso antecipado) e R30 (TBD conta do ano da lista e respeita o limite), R-TEST-01 e R-TEST-02.
 - **Dívida:** TD-F05-01 aceita; TD-F05-02 agendada para a F06.
+- **R28, depois do fechamento (2026-12-16):** a troca de origem passou a contar quando a origem anterior também adiou (`docs/changes/2026-12-16-adiamento-na-troca-de-origem.md`).

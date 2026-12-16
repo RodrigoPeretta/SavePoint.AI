@@ -76,6 +76,25 @@ export function sameOrigin(previous: string | null, next: string): boolean {
 }
 
 /**
+ * R28: the mark of a new IGDB date, `true` when it may count as a delay (R14
+ * still compares the two dates shown). When the origin changed, it may only if
+ * the previous origin was delayed too: `previousOriginNow` is its release in
+ * the same answer, or `null` when it has none.
+ */
+export function mayCountAsDelay(
+  current: { readonly release: Release; readonly origin: string | null },
+  nextOrigin: string,
+  previousOriginNow: Readonly<Release> | null,
+  today: string,
+): boolean {
+  if (sameOrigin(current.origin, nextOrigin)) return true;
+  return (
+    previousOriginNow !== null &&
+    isDelay(current.release, previousOriginNow, today)
+  );
+}
+
+/**
  * The entries of a history (oldest first) that were a delay (R14): the first
  * one is the registration and never is; the others need their own mark (R28,
  * R29) and R14 against the entry before them.

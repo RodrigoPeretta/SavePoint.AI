@@ -26,17 +26,41 @@ export interface SourceRelease extends Release {
   readonly origin: string;
 }
 
+/** The source's data for the platform, borrowed from its alias when it has none. */
+function onPlatform<T>(
+  data: Readonly<Record<string, T>>,
+  platform: string,
+): T | undefined {
+  return (
+    data[platform] ??
+    (isPlatformKey(platform) ? data[igdbAlias(platform)] : undefined)
+  );
+}
+
 /** The source's release on the platform, or `null` when it has no record for it. */
 export function sourceRelease(
   releases: Readonly<Record<string, SourceRelease>>,
   platform: string,
 ): { readonly release: Release; readonly origin: string } | null {
-  const found =
-    releases[platform] ??
-    (isPlatformKey(platform) ? releases[igdbAlias(platform)] : undefined);
+  const found = onPlatform(releases, platform);
   if (found === undefined) return null;
   const { precision, date, origin } = found;
   return { release: { precision, date }, origin };
+}
+
+/** The release of each origin, per platform key. */
+export type ReleasesByOrigin = Readonly<
+  Record<string, Readonly<Record<string, Release>>>
+>;
+
+/** The release the source has now for one origin on the platform, or `null` (R28). */
+export function releaseOfOrigin(
+  byOrigin: ReleasesByOrigin,
+  platform: string,
+  origin: string | null,
+): Release | null {
+  if (origin === null) return null;
+  return onPlatform(byOrigin, platform)?.[origin] ?? null;
 }
 
 /** S7: the release on the chosen platform, or TBD without origin when the result has none for it. */
