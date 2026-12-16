@@ -130,7 +130,8 @@ test.describe('Atualizar todos', () => {
     await expect(progress(page, 4)).toBeVisible();
     await read();
     await navigateInApp(page, `/jogos/${ids[0] ?? ''}`);
-    await expect(progress(page, 4)).toBeVisible();
+    // the second game starts only after 500 ms of mock plus the 1 s pause
+    await expect(page.getByText(/Atualizando [2-4] de 4/)).toBeVisible();
     await read();
     await link(page, 'Configurações').click();
     const busy = button(page, 'Atualizando…');

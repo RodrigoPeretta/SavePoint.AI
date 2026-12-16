@@ -23,6 +23,7 @@ import {
   gameDataFailed,
   gameDataOk,
   igdbRow,
+  navigateInApp,
   routeGameData,
   switchRelease,
 } from '../support/refresh-mocks';
@@ -146,6 +147,12 @@ for (const [label, size] of [
     await expect(bar.first()).toBeVisible();
     await expectFits(page, 'faixa em curso');
     const nav = size.width >= 1000 ? sideNav(page) : mainNav(page);
+    // Configurações has no navigation or "+": measure where they exist.
+    await navigateInApp(page, '/');
+    await expect(nav).toBeVisible();
+    await expect(addGameControls(page).first()).toBeVisible();
+    await expect(bar.first()).toBeVisible();
+    await expectFits(page, 'faixa em curso na página inicial');
     expect(await overlaps(bar.first(), nav)).toBe(false);
     for (const control of await addGameControls(page).all()) {
       expect(await overlaps(bar.first(), control)).toBe(false);

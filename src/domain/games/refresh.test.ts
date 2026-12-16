@@ -44,7 +44,7 @@ function ok(data: Partial<IgdbData> = {}): Sources {
 }
 
 function failed(reason: 'source-down' | 'not-found' = 'source-down'): Sources {
-  return { igdb: { status: 'failed', reason } } as Sources;
+  return { igdb: { status: 'failed', reason } };
 }
 
 function igdbRelease(
