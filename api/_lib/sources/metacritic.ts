@@ -84,12 +84,26 @@ function platformScores(html: string): MetacriticData['platforms'] {
   return scores;
 }
 
+/** The year Metacritic appends to the name of a game with more than one page. */
+const YEAR_SUFFIX = /^(.+?)\s*\((\d{4})\)$/;
+
+/**
+ * The names a page may stand for: as written and, for "Name (1998)", without
+ * the year, which the year rule of R37 checks through `datePublished`.
+ */
+function namesOf(name: string): string[] {
+  const bare = YEAR_SUFFIX.exec(name.trim())?.[1];
+  return bare === undefined ? [name] : [name, bare];
+}
+
 function readPage(slug: string, html: string): Page | null {
   for (const [, text = ''] of html.matchAll(JSON_LD)) {
     const game = videoGameSchema.safeParse(parseJson(text));
     if (!game.success) continue;
     const { name, datePublished, aggregateRating } = game.data;
-    const year = /^\d{4}/.exec(datePublished ?? '')?.[0];
+    const year =
+      /^\d{4}/.exec(datePublished ?? '')?.[0] ??
+      YEAR_SUFFIX.exec(name.trim())?.[2];
     return {
       slug,
       name,
@@ -136,9 +150,13 @@ export async function fetchMetacritic(
       }
       const page = await openPage(slug, signal);
       if (!page.ok) return page;
-      return pickByNameAndYear(name, years, [page.value]) === null
-        ? { ok: false, reason: 'not-found' }
-        : page;
+      const accepted = namesOf(page.value.name).some(
+        (pageName) =>
+          pickByNameAndYear(name, years, [
+            { ...page.value, name: pageName },
+          ]) !== null,
+      );
+      return accepted ? page : { ok: false, reason: 'not-found' };
     },
   });
   if (found.status !== 'ok') return found;

@@ -10,6 +10,7 @@ import {
   FORBIDDEN,
   SERVER_ERROR,
   UNREADABLE,
+  fixtureText,
   htmlFixture,
   jsonFixture,
   routeSites,
@@ -339,6 +340,66 @@ describe('GET /api/game-data: primeira consulta, sem identificação', () => {
     );
 
     expect(body.sources.hltb).toEqual({ status: 'none' });
+  });
+
+  /** The Hades page with another name in its JSON-LD (the first `"name"` is the game's). */
+  function metacriticNamed(name: string, published = '2020-09-17'): SiteAnswer {
+    const body = fixtureText('metacritic/hades.html')
+      .replace('"name": "Hades"', `"name": ${JSON.stringify(name)}`)
+      .replace(
+        '"datePublished": "2020-09-17"',
+        `"datePublished": "${published}"`,
+      );
+    return { status: 200, body, contentType: 'text/html' };
+  }
+
+  // H-01: Metacritic names a game with more than one page "Name (YYYY)".
+  it('R37: página do Metacritic com o ano no nome ("Hades (2020)") é o mesmo jogo', async () => {
+    routeIgdb();
+    routeSites({
+      ...HADES_SITES,
+      metacritic: { hades: metacriticNamed('Hades (2020)') },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toEqual({
+      status: 'ok',
+      data: { slug: 'hades', overall: 93, platforms: { pc: 93, switch: 92 } },
+    });
+  });
+
+  it('R37: sem data de lançamento na página, vale o ano do nome ("Hades (2020)")', async () => {
+    routeIgdb();
+    routeSites({
+      ...HADES_SITES,
+      metacritic: { hades: metacriticNamed('Hades (2020)', '') },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toMatchObject({
+      status: 'ok',
+      data: { slug: 'hades', overall: 93 },
+    });
+  });
+
+  it('R37: página do Metacritic com o ano no nome a 2 ou mais de distância não é aceita', async () => {
+    routeIgdb();
+    routeSites({
+      ...HADES_SITES,
+      metacritic: { hades: metacriticNamed('Hades (1996)', '1996-05-01') },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toEqual({ status: 'none' });
   });
 });
 
