@@ -131,7 +131,7 @@ Ferramentas do repositório, ambiente local, quality gates e infraestrutura de t
 ### F06. Nota e tempo de jogo
 **Story:** Como usuário, quero a nota da crítica e o tempo de jogo de cada título sem digitar.
 **Capacidades:**
-- O Atualizar passa a trazer a nota da crítica da plataforma (fonte decidida por Q1: Metacritic lido da página ou OpenCritic) e o tempo do HowLongToBeat (Main + Extra e Main, em horas).
+- O Atualizar passa a trazer a nota da crítica da plataforma (Metacritic, lido da página do jogo) e o tempo do HowLongToBeat (Main + Extra e Main, em horas). Quando o HowLongToBeat não tem o tempo do jogo, vale o do IGDB, e a tela informa que veio do IGDB.
 - No primeiro acerto, guarda a identificação do jogo no HowLongToBeat e passa a usá-la em vez da busca por título.
 - Falha numa fonte: campo fica como está, jogo marcado "Atualização parcial", preenchimento manual possível.
 - O resumo do Atualizar conta notas novas e tempos atualizados.
@@ -412,6 +412,7 @@ Na v1 o SavePoint não terá:
 
 ### F06. Nota e tempo de jogo
 - Atualizar preenche a nota da crítica da plataforma do cadastro e as horas Main + Extra e Main do HowLongToBeat.
+- Jogo sem tempo no HowLongToBeat recebe o do IGDB, com a indicação de que veio do IGDB.
 - Após o primeiro acerto, o Atualizar seguinte usa a identificação guardada do HowLongToBeat, mesmo que o título do jogo tenha sido editado.
 - Falha na fonte da nota ou no HowLongToBeat deixa o campo como estava, marca "Atualização parcial" e permite preenchimento manual.
 - O resumo conta notas novas e tempos atualizados.
@@ -541,7 +542,7 @@ O MVP já permite largar a planilha. Painel, "Qual jogo agora?", IA e efeitos fi
 | Animações pesadas no celular | baixo | Regras D1–D5; efeitos só na v0.2 |
 
 ### Respondidas pela arquitetura
-As entradas desta seção (PWA com React + Vite, funções da Vercel em `/api`, Supabase, login com Google e lista de contas autorizadas, dados por conta também contra chamada direta ao banco, pausa do Supabase) estão decididas em `docs/architecture.md` e `docs/decisions/technical-decisions-architecture.md`. Continua pendente o teste da função publicada contra Metacritic e HowLongToBeat antes da F06 (Q1).
+As entradas desta seção (PWA com React + Vite, funções da Vercel em `/api`, Supabase, login com Google e lista de contas autorizadas, dados por conta também contra chamada direta ao banco, pausa do Supabase) estão decididas em `docs/architecture.md` e `docs/decisions/technical-decisions-architecture.md`. O teste da função publicada contra Metacritic e HowLongToBeat passou em 2026-12-16 (Q1).
 
 ### Entradas para a pesquisa da F17
 - Qual conjunto de ícones usar para as plataformas e qual é a licença dele.
@@ -555,7 +556,7 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 
 | # | Pergunta | Afeta | Responder até | Status |
 |---|----------|---------|---------------------|--------|
-| Q1 | Fonte da nota: Metacritic lido da página ou OpenCritic API (nota diferente). Responder com o resultado do teste da função publicada contra Metacritic e HowLongToBeat | F06 | onda 7 | aberta |
+| Q1 | Fonte da nota: Metacritic lido da página ou OpenCritic API (nota diferente). Responder com o resultado do teste da função publicada contra Metacritic e HowLongToBeat | F06 | onda 7 | respondida em 2026-12-16: Metacritic; os dois sites responderam à função publicada (nota-tempo/TD-01 e TD-02) |
 | Q2 | Provedor de IA (precisa buscar na web para o "Por que adiou?") | F13 | onda 9 | aberta |
 
 ## 13. Histórico
@@ -569,3 +570,4 @@ Não se aplica: projeto pessoal, uma pessoa decide, valida e constrói.
 - 2026-12-15: F17 ajustada na conferência humana, por decisão do dono: selos de plataforma com fundo cheio e só o nome, uma cor por plataforma, sem logotipo nem sigla; letra pixelada nos títulos das telas e no nome ao lado do logotipo.
 - 2026-12-16: F05 ajustada na spec, por decisão do dono: ordem fixa de regiões para a data do IGDB (na busca e no Atualizar), com "TBD" valendo só quando nenhuma região tem data, e troca de região não conta como adiamento; pergunta "Foi adiado ou é correção?" na data mudada à mão; a lista De olho segue toda mudança de ano; categoria trocada ao adicionar nasce com cadeado; "Atualizar todos os jogos" em Configurações, com o respeito aos filtros provado na F07, F08 e F09.
 - 2026-12-16: F05 corrigida depois de concluída, por decisão do dono: troca de região conta como adiamento quando a região anterior também adiou (ou virou "TBD") e a data mostrada também é adiamento; antes, nunca contava.
+- 2026-12-16: Q1 respondida na pesquisa da F06, por decisão do dono: nota do Metacritic; tempo do HowLongToBeat, com o do IGDB quando ele não tiver o jogo e a origem informada na tela (critério novo na F06).
