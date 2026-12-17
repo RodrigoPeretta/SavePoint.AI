@@ -9,7 +9,11 @@ import {
 } from '@tanstack/react-query';
 import { useState } from 'react';
 import { localToday } from '@/domain/dates';
-import { applyRefresh, type GameChange } from '@/domain/games/refresh';
+import {
+  applyRefresh,
+  type GameChange,
+  type RefreshFailure,
+} from '@/domain/games/refresh';
 import { apiGet } from './api-client';
 import { GAMES_KEY, readGame, writeGameIfUnchanged } from './games';
 import { sessionToken } from './session-token';
@@ -32,8 +36,8 @@ export interface RefreshTarget {
 
 export interface RefreshOutcome {
   readonly changes: readonly GameChange[];
-  /** Why IGDB gave nothing (S5), or `null` when it answered. */
-  readonly failure: 'source-down' | 'not-found' | null;
+  /** The sources that failed (F06 S7); the others were written. */
+  readonly failures: readonly RefreshFailure[];
 }
 
 async function fetchSources(
@@ -56,13 +60,17 @@ async function refreshGame({
   igdbId,
 }: RefreshTarget): Promise<RefreshOutcome> {
   const sources = await fetchSources(igdbId);
-  const failure = sources.igdb.status === 'failed' ? sources.igdb.reason : null;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const stored = await readGame(id);
-    if (stored === null) return { changes: [], failure };
-    const { patch, changes } = applyRefresh(stored.game, sources, localToday());
+    if (stored === null) return { changes: [], failures: [] };
+    const { patch, changes, failures } = applyRefresh(
+      stored.game,
+      sources,
+      localToday(),
+      stored.game,
+    );
     if (await writeGameIfUnchanged(id, stored.updatedAt, patch)) {
-      return { changes, failure };
+      return { changes, failures };
     }
   }
   throw new Error('the game kept changing while it was refreshed');

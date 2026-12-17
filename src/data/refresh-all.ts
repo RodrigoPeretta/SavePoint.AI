@@ -72,13 +72,11 @@ async function refreshOne(
   game: RefreshTarget & { readonly title: string },
 ): Promise<RefreshResult> {
   const { id, igdbId, title } = game;
-  const { changes, failure } = await joinOrStartRefresh(queryClient, {
+  const { changes, failures } = await joinOrStartRefresh(queryClient, {
     id,
     igdbId,
   });
-  return failure === null
-    ? { gameId: id, title, status: 'refreshed', changes }
-    : { gameId: id, title, status: 'failed', reason: failure };
+  return { gameId: id, title, status: 'refreshed', changes, failures };
 }
 
 /**

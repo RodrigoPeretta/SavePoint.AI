@@ -241,7 +241,9 @@ function releaseEntries(
 }
 
 /** Release, cover and genres of a game: the same for the search and for one game (R27). */
-function toCommonData(game: RawGame): Omit<IgdbGameData, 'releasesByOrigin'> {
+function toCommonData(
+  game: RawGame,
+): Omit<IgdbGameData, 'releasesByOrigin' | 'playtime'> {
   const releases: IgdbGameData['releases'] = {};
   for (const [key, found] of releaseEntries(game)) {
     const picked = pickRelease(found);
@@ -266,7 +268,11 @@ function toGameData(game: RawGame): IgdbGameData {
     const releases = releasesByOrigin(found);
     if (Object.keys(releases).length > 0) byOrigin[key] = releases;
   }
-  return { ...toCommonData(game), releasesByOrigin: byOrigin };
+  return {
+    ...toCommonData(game),
+    releasesByOrigin: byOrigin,
+    playtime: { status: 'ok', main: null, mainExtra: null },
+  };
 }
 
 function toResult(game: RawGame): GameSearchResult {

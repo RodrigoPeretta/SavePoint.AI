@@ -6,7 +6,7 @@ import { daysSince } from '@/domain/games/refresh-age';
 import { useOnline } from '@/lib/use-online';
 import { Button } from '@/ui/Button';
 import { Message } from '@/ui/Message';
-import { ageText, changeText, SOURCE_FAILURES } from './detail-texts';
+import { ageText, changeText, failureText } from './detail-texts';
 
 interface RefreshPanelProps {
   game: Game;
@@ -59,19 +59,33 @@ export function RefreshPanel({
           Não foi possível atualizar. Tente de novo.
         </Message>
       ) : null}
-      {outcome === null ? null : outcome.failure !== null ? (
-        <Message tone="error">{SOURCE_FAILURES[outcome.failure]}</Message>
-      ) : outcome.changes.length === 0 ? (
+      {outcome !== null &&
+      outcome.changes.length === 0 &&
+      outcome.failures.length === 0 ? (
         <Message>Nada mudou.</Message>
-      ) : (
+      ) : null}
+      {outcome === null || outcome.changes.length === 0 ? null : (
         <Message>
           <ul className="flex flex-col gap-1">
             {outcome.changes.map((change) => (
-              <li key={change.kind}>{changeText(change, categories)}</li>
+              <li
+                key={
+                  change.kind === 'source-page'
+                    ? `${change.kind}-${change.source}`
+                    : change.kind
+                }
+              >
+                {changeText(change, categories)}
+              </li>
             ))}
           </ul>
         </Message>
       )}
+      {outcome?.failures.map((failure) => (
+        <Message key={failure.source} tone="error">
+          {failureText(failure)}
+        </Message>
+      ))}
     </div>
   );
 }

@@ -38,6 +38,8 @@ export async function GET(request: Request): Promise<Response> {
       igdb: igdb.ok
         ? { status: 'ok', data: igdb.value }
         : { status: 'failed', reason: igdb.reason },
+      metacritic: { status: 'skipped' },
+      hltb: { status: 'skipped' },
     },
   };
   return json(body);

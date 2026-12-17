@@ -27,7 +27,7 @@ export interface SourceRelease extends Release {
 }
 
 /** The source's data for the platform, borrowed from its alias when it has none. */
-function onPlatform<T>(
+export function onPlatform<T>(
   data: Readonly<Record<string, T>>,
   platform: string,
 ): T | undefined {
