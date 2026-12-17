@@ -46,3 +46,10 @@ Achados não bloqueantes e atalhos aceitos. Cada item é decidido no `close-feat
 | ID | Origem | O que é | Por que não agora | Quando revisitar | Status |
 |---|---|---|---|---|---|
 | TD-F10-01 | spec (decidido pelo dono em 2026-12-16) | O cartão de Zerados não mostra a nota da crítica, que o PRD da F10 pede. | O dado só passa a existir na F06. | F06: acrescentar a nota da crítica ao cartão de Zerados (`src/pages/completed/`). | scheduled (F06) |
+
+## F06 Nota e tempo de jogo
+
+| ID | Origem | O que é | Por que não agora | Quando revisitar | Status |
+|---|---|---|---|---|---|
+| TD-F06-01 | revisão geral (R-CODE-01, MEDIUM) | `rowSchema` (`src/data/games.ts`) recusa a coleção inteira quando `locked_fields` traz um valor que aquela versão do app não conhece. Uma aba aberta com versão anterior à F06 mostra erro depois que um jogo recebe cadeado de nota ou de tempo. | A versão já publicada não pode ser mudada; recarregar a página resolve e nenhum dado se perde. Ler com tolerância só protege versões futuras e precisa de regra para não apagar, ao salvar, o cadeado desconhecido. | Próxima feature que acrescentar um valor a `locked_fields`. Até o merge da F06: não gravar cadeado de nota ou de tempo pelo preview do pull request. | open |
+| TD-F06-02 | avaliador (lacunas de cobertura) | Sem teste automático na tela: "O IGDB não informou o tempo de jogo." e "O Metacritic mudou de página: confira o link em Editar.". | Regras testadas no domínio; os dois avisos foram vistos no app pelo avaliador, com respostas simuladas. | Próxima feature que mexer no resultado do Atualizar. | open |
