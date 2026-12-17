@@ -64,3 +64,14 @@ A aba Zerados deixa de ser uma tela vazia e mostra o histórico de zeradas da co
 - Plataforma em chips coloridos (`ChipGroup`, como em Adicionar jogo); ano em `Select`, porque a lista cresce.
 - O mês fica só no título do grupo, não se repete no cartão.
 - Filtros no endereço e não guardados na conta: o PRD pede que a lista abra no ano atual.
+
+## As built
+
+Conferido pelo dono em 2026-12-16. Nenhum ciclo de correção; revisão sem achados.
+
+- **S2:** plataformas fora do catálogo ficam no fim, em ordem alfabética.
+- **S6:** valor padrão de filtro não vai para o endereço. Os filtros só são mantidos na volta do Detalhe aberto por um cartão; vindo de Configurações ou de Adicionar jogo, a aba abre no padrão.
+- **S7:** depois de "Ver todos os anos", que some ao ser usado, o foco vai para o conteúdo.
+- **4:** `GameCover` tem três tamanhos (`small`, `card`, `large`). `MONTH_NAMES` ficou em `src/domain/dates.ts`, e `ReleaseFields.tsx` passou a usá-la em vez de uma cópia.
+- **Testes:** dois e2e corrigidos depois do código (leitura dos chips sem espera; "Switch" casava com "Switch 2").
+- **Dívida:** TD-F10-01 agendada para a F06; TD-F17-01 resolvida nos cartões de jogo.
