@@ -105,19 +105,38 @@ function down(why: string, detail?: unknown): SourceDown {
 
 // Process-wide value with an expiry (guideline N7): the Twitch app token.
 let cachedToken: { value: string; expiresAt: number } | null = null;
+/** The token request in flight, shared by the queries that run in parallel. */
+let pendingToken: Promise<Result<string, 'source-down'>> | null = null;
 
+/**
+ * The cached token, or a new one when there is none, it is about to expire or
+ * it is the one IGDB `refused`. Two queries refused with the same token renew
+ * it only once.
+ */
 async function twitchToken(
   clientId: string,
   clientSecret: string,
-  renew: boolean,
+  refused: string | null,
 ): Promise<Result<string, 'source-down'>> {
   if (
-    !renew &&
     cachedToken !== null &&
+    cachedToken.value !== refused &&
     Date.now() < cachedToken.expiresAt - TOKEN_MARGIN_MS
   ) {
     return { ok: true, value: cachedToken.value };
   }
+  pendingToken ??= requestToken(clientId, clientSecret);
+  try {
+    return await pendingToken;
+  } finally {
+    pendingToken = null;
+  }
+}
+
+async function requestToken(
+  clientId: string,
+  clientSecret: string,
+): Promise<Result<string, 'source-down'>> {
   const url = new URL(TWITCH_URL);
   url.searchParams.set('client_id', clientId);
   url.searchParams.set('client_secret', clientSecret);
@@ -346,12 +365,12 @@ async function query<T>(
     return down('missing TWITCH_CLIENT_ID or TWITCH_CLIENT_SECRET');
   }
   try {
-    let token = await twitchToken(clientId, clientSecret, false);
+    let token = await twitchToken(clientId, clientSecret, null);
     if (!token.ok) return token;
     let response = await postQuery(url, clientId, token.value, body);
     if (response.status === 401) {
       // S4: the token may have been revoked; renew once and repeat.
-      token = await twitchToken(clientId, clientSecret, true);
+      token = await twitchToken(clientId, clientSecret, token.value);
       if (!token.ok) return token;
       response = await postQuery(url, clientId, token.value, body);
     }
@@ -416,18 +435,22 @@ export interface IgdbGame {
 export async function fetchIgdbGame(
   igdbId: number,
 ): Promise<Result<IgdbGame, 'source-down' | 'not-found'>> {
-  const found = await query(
-    GAMES_URL,
-    `fields ${FIELDS}; where id = ${String(igdbId)}; limit 1;`,
-    rawGamesSchema,
-  );
+  // Neither rejects. One after the other, they could outlast the app's wait (F06 S5).
+  const [found, playtime] = await Promise.all([
+    query(
+      GAMES_URL,
+      `fields ${FIELDS}; where id = ${String(igdbId)}; limit 1;`,
+      rawGamesSchema,
+    ),
+    fetchPlaytime(igdbId),
+  ]);
   if (!found.ok) return found;
   const [game] = found.value;
   if (game === undefined) return { ok: false, reason: 'not-found' };
   return {
     ok: true,
     value: {
-      data: toGameData(game, await fetchPlaytime(igdbId)),
+      data: toGameData(game, playtime),
       name: game.name,
       years: releaseYears(game),
     },
