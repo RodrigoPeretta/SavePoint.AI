@@ -41,7 +41,7 @@ function changed(
         current.categoryGenre !== edited.categoryGenre ||
         current.accountCategoryId !== edited.accountCategoryId
       );
-    // Their locks have exceptions (R17, R38), which `edit-game.ts` knows.
+    // Their locks have exceptions (R17, R38): `edit-game.ts` adds them to `locked`.
     case 'score':
     case 'playtime':
       return false;

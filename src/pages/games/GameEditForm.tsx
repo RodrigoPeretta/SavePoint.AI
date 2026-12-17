@@ -1,16 +1,20 @@
 import { useState } from 'react';
+import { useBackgroundRefresh } from '@/data/game-refresh';
 import { useUpdateGame, type Game } from '@/data/games';
 import { localToday, monthStart, yearOf } from '@/domain/dates';
 import {
+  changesSources,
   validateGameEdit,
   type DelayAnswer,
   type EditRefusal,
 } from '@/domain/games/edit-game';
+import { hoursText } from '@/domain/games/playtime';
 import type {
   Release,
   ReleaseFields as Fields,
   ReleasePrecision,
 } from '@/domain/games/release';
+import { hltbUrl, metacriticUrl } from '@/domain/games/source-links';
 import { platformName, type PlatformKey } from '@/domain/platforms/catalog';
 import { useOnline } from '@/lib/use-online';
 import { Button } from '@/ui/Button';
@@ -59,13 +63,36 @@ function categoryValue(game: Game): string {
   return '';
 }
 
+interface SourceDraft {
+  readonly criticScore: string;
+  readonly playtimeMainExtra: string;
+  readonly playtimeMain: string;
+  readonly metacriticLink: string;
+  readonly hltbLink: string;
+}
+
+/** The stored score, times and pages as the fields show them (F06 S14). */
+function sourceFieldsOf(game: Game): SourceDraft {
+  const { criticScore, playtimeMain, playtimeMainExtra } = game;
+  return {
+    criticScore: criticScore === null ? '' : String(criticScore),
+    playtimeMainExtra:
+      playtimeMainExtra === null ? '' : hoursText(playtimeMainExtra),
+    playtimeMain: playtimeMain === null ? '' : hoursText(playtimeMain),
+    metacriticLink:
+      game.metacriticSlug === null ? '' : metacriticUrl(game.metacriticSlug),
+    hltbLink: game.hltbId === null ? '' : hltbUrl(game.hltbId),
+  };
+}
+
 /**
  * "Editar" (S4, S5, R17): every field of the game at once, in place of the read
  * view. "Salvar" checks the domain rules, writes the fields with the new locks
  * and goes back; "Cancelar" goes back without saving. A date that would count as
- * a delay is asked about first (R29). Release, cover and category follow the game
- * until they are touched: a background refresh may change them while the form is
- * open, and an untouched field must not be saved as a change by hand.
+ * a delay is asked about first (R29). What a source fills follows the game until
+ * it is touched: a background refresh may change it while the form is open, and an
+ * untouched field must not be saved as a change by hand. A new page or platform
+ * refreshes the game once saved (F06 S15).
  */
 export function GameEditForm({
   game,
@@ -73,7 +100,10 @@ export function GameEditForm({
   onDone,
 }: GameEditFormProps): React.JSX.Element {
   const online = useOnline();
-  const update = useUpdateGame();
+  const refreshGame = useBackgroundRefresh();
+  const update = useUpdateGame(({ id, refresh }) => {
+    if (refresh) refreshGame({ id });
+  });
   const today = localToday();
   const currentYear = yearOf(today);
 
@@ -88,6 +118,16 @@ export function GameEditForm({
   const coverUrl = typedCover ?? game.coverUrl ?? '';
   const [typedCategory, setCategory] = useState<string | null>(null);
   const category = typedCategory ?? categoryValue(game);
+  const [typedSources, setTypedSources] = useState<Partial<SourceDraft>>({});
+  const sources: SourceDraft = { ...sourceFieldsOf(game), ...typedSources };
+  const sourceField = (
+    name: keyof SourceDraft,
+  ): Pick<React.ComponentProps<typeof TextField>, 'value' | 'onChange'> => ({
+    value: sources[name],
+    onChange: ({ target }) => {
+      setTypedSources((typed) => ({ ...typed, [name]: target.value }));
+    },
+  });
   const [startedOn, setStartedOn] = useState(game.startedOn ?? '');
   const [abandoned, setAbandoned] = useState(() =>
     monthYearOf(game.abandonedMonth ?? monthStart(today)),
@@ -123,6 +163,7 @@ export function GameEditForm({
         startedOn:
           game.startedOn === null || startedOn === '' ? null : startedOn,
         abandonedMonth: isAbandoned ? typedMonth(abandoned) : null,
+        ...sources,
       },
       myPlatforms,
       today,
@@ -137,7 +178,15 @@ export function GameEditForm({
       setAsking(outcome.value.release);
       return;
     }
-    update.mutate({ id: game.id, edit: outcome.value }, { onSuccess: onDone });
+    const edit = outcome.value;
+    update.mutate(
+      {
+        id: game.id,
+        edit,
+        refresh: game.igdbId !== null && changesSources(game, edit),
+      },
+      { onSuccess: onDone },
+    );
   };
 
   return (
@@ -191,6 +240,45 @@ export function GameEditForm({
           value={category}
           onChange={setCategory}
           error={error('category-required')}
+        />
+        <TextField
+          label="Nota da crítica (0 a 100)"
+          inputMode="numeric"
+          maxLength={10}
+          error={error('score-invalid')}
+          {...sourceField('criticScore')}
+        />
+        <TextField
+          label="Main + Extra (horas)"
+          inputMode="decimal"
+          maxLength={10}
+          error={error('playtime-main-extra-invalid')}
+          {...sourceField('playtimeMainExtra')}
+        />
+        <TextField
+          label="Main (horas)"
+          inputMode="decimal"
+          maxLength={10}
+          error={error('playtime-main-invalid')}
+          {...sourceField('playtimeMain')}
+        />
+        <TextField
+          label="Link do Metacritic"
+          type="url"
+          inputMode="url"
+          placeholder="https://"
+          maxLength={600}
+          error={error('metacritic-link-invalid')}
+          {...sourceField('metacriticLink')}
+        />
+        <TextField
+          label="Link do HowLongToBeat"
+          type="url"
+          inputMode="url"
+          placeholder="https://"
+          maxLength={600}
+          error={error('hltb-link-invalid')}
+          {...sourceField('hltbLink')}
         />
         {game.startedOn === null ? null : (
           <TextField

@@ -19,7 +19,7 @@ export interface SiteTarget<Id> {
   readonly years: readonly number[];
 }
 
-export type SiteFailure = 'source-down' | 'not-found';
+type SiteFailure = 'source-down' | 'not-found';
 
 /** One page or search: `not-found` when there is none for the game. */
 export type PageResult<T> =

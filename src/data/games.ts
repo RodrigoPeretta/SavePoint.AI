@@ -460,13 +460,24 @@ function useGamesMutation<V>(
   });
 }
 
-/** S4: saves the "Editar" form as validated by the domain (locks included, R17). */
-export function useUpdateGame(): UseMutationResult<
-  void,
-  Error,
-  { readonly id: string; readonly edit: GameEdit }
-> {
-  return useGamesMutation(async ({ id, edit }) => updateGame(id, edit));
+interface EditRequest {
+  readonly id: string;
+  readonly edit: GameEdit;
+  /** The score or the time may come from elsewhere now (F06 S15). */
+  readonly refresh: boolean;
+}
+
+/**
+ * S4: saves the "Editar" form as validated by the domain (locks included, R17).
+ * `onSaved` runs even if the form is closed by then.
+ */
+export function useUpdateGame(
+  onSaved: (request: EditRequest) => void,
+): UseMutationResult<void, Error, EditRequest> {
+  return useGamesMutation(
+    async ({ id, edit }: EditRequest) => updateGame(id, edit),
+    onSaved,
+  );
 }
 
 /** S6, R17: removes the lock of one field; the value stays. */

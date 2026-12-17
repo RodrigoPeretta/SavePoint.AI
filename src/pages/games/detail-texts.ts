@@ -216,6 +216,15 @@ export function editMessage(reason: EditRefusal, currentYear: number): string {
       return 'Escolha a categoria.';
     case 'month-out-of-range':
       return MONTH_OUT_OF_RANGE;
+    case 'score-invalid':
+      return 'Nota de 0 a 100, sem casas decimais.';
+    case 'playtime-main-extra-invalid':
+    case 'playtime-main-invalid':
+      return 'Horas de 0,1 a 9999,9, com uma casa decimal.';
+    case 'metacritic-link-invalid':
+      return 'Use o link da página do jogo no Metacritic.';
+    case 'hltb-link-invalid':
+      return 'Use o link da página do jogo no HowLongToBeat.';
   }
 }
 
