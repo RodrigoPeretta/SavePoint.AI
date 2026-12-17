@@ -8,9 +8,9 @@ import {
   SOURCE_DOWN,
   SOURCE_NONE,
   gameDataOk,
-  hltbOk,
   igdbRow,
-  metacriticOk,
+  mockHltb,
+  mockMetacritic,
   routeGameData,
   switchRelease,
 } from '../support/refresh-mocks';
@@ -80,13 +80,13 @@ test.describe('Atualizar tudo: nota e tempo', () => {
       answer: (igdbId) => {
         if (igdbId === BASE_ID + 1) {
           return answerWith({
-            metacritic: metacriticOk('alfa', 93, { switch: 93 }),
-            hltb: hltbOk(1001, 23.6, 48.7),
+            metacritic: mockMetacritic('alfa', 93, { switch: 93 }),
+            hltb: mockHltb(1001, 23.6, 48.7),
           });
         }
         if (igdbId === BASE_ID + 2) {
           return answerWith({
-            metacritic: metacriticOk('beta', 85, { switch: 85 }),
+            metacritic: mockMetacritic('beta', 85, { switch: 85 }),
             hltb: SOURCE_DOWN,
           });
         }
@@ -121,7 +121,7 @@ test.describe('Atualizar tudo: nota e tempo', () => {
     const mock = await routeGameData(page, {
       answer: (igdbId, _index, call) =>
         answerWith({
-          metacritic: metacriticOk(`jogo-${String(igdbId)}`, 80, {
+          metacritic: mockMetacritic(`jogo-${String(igdbId)}`, 80, {
             switch: 80,
           }),
           hltb:
@@ -225,7 +225,7 @@ test.describe('Atualizar tudo: nota e tempo', () => {
       delayMs: 200,
       answer: (_igdbId, _index, call) =>
         answerWith({
-          hltb: hltbOk(call.hltb ?? 1, call.hltb === 200 ? 24 : 5, null),
+          hltb: mockHltb(call.hltb ?? 1, call.hltb === 200 ? 24 : 5, null),
         }),
     });
     await loginWithPassword(page, account);

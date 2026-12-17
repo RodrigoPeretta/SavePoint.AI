@@ -4,9 +4,9 @@ import { IGDB_COVER } from './layout';
 import { loginWithPassword } from './login';
 import {
   gameDataOk,
-  hltbOk,
   igdbRow,
-  metacriticOk,
+  mockHltb,
+  mockMetacritic,
   switchRelease,
   type MockGameData,
 } from './refresh-mocks';
@@ -57,8 +57,8 @@ export function hadesData(extra: MockGameData = {}): string {
     coverUrl: IGDB_COVER,
     genres: ['adventure'],
     releases: switchRelease('2027-03-15'),
-    metacritic: metacriticOk('hades', 93, { switch: 93, pc: 93 }),
-    hltb: hltbOk(62941, 23.6, 48.7),
+    metacritic: mockMetacritic('hades', 93, { switch: 93, pc: 93 }),
+    hltb: mockHltb(62941, 23.6, 48.7),
     ...extra,
   });
 }

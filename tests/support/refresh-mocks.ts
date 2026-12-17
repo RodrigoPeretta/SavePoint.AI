@@ -49,7 +49,7 @@ export interface MockGameData {
 }
 
 /** Sources of the sites for the answers. */
-export function metacriticOk(
+export function mockMetacritic(
   slug: string,
   overall: number | null,
   platforms: Record<string, number> = {},
@@ -57,7 +57,7 @@ export function metacriticOk(
   return { status: 'ok', data: { slug, overall, platforms } };
 }
 
-export function hltbOk(
+export function mockHltb(
   id: number,
   main: number | null,
   mainExtra: number | null,

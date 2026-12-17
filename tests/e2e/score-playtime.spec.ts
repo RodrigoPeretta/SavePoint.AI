@@ -9,8 +9,8 @@ import {
   SOURCE_GONE,
   SOURCE_NONE,
   gameDataFailed,
-  hltbOk,
-  metacriticOk,
+  mockHltb,
+  mockMetacritic,
   routeGameData,
 } from '../support/refresh-mocks';
 import {
@@ -107,7 +107,7 @@ test.describe('Atualizar: nota e tempo', () => {
     await routeGameData(page, {
       answer: () =>
         hadesData({
-          metacritic: metacriticOk('hades', 82, {}),
+          metacritic: mockMetacritic('hades', 82, {}),
           hltb: SOURCE_NONE,
           playtime: { status: 'ok', main: 20, mainExtra: 30.5 },
         }),
@@ -327,8 +327,8 @@ test.describe('Editar: nota, horas e links', () => {
     await routeGameData(page, {
       answer: () =>
         hadesData({
-          metacritic: metacriticOk('hades', 70, { switch: 70 }),
-          hltb: hltbOk(62941, 10, 20),
+          metacritic: mockMetacritic('hades', 70, { switch: 70 }),
+          hltb: mockHltb(62941, 10, 20),
         }),
     });
     await openDetail(page, account, id);
@@ -449,7 +449,7 @@ test.describe('Editar: nota, horas e links', () => {
     const mock = await routeGameData(page, {
       answer: () =>
         hadesData({
-          metacritic: metacriticOk('hades', 93, { switch: 93, ps5: 77 }),
+          metacritic: mockMetacritic('hades', 93, { switch: 93, ps5: 77 }),
         }),
     });
     await openDetail(page, account, id);
