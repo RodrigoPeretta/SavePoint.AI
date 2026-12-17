@@ -109,7 +109,7 @@
       "depends_on": [
         "F05"
       ],
-      "status": "verified",
+      "status": "implemented",
       "lane": "full",
       "lane_reason": "mundo externo (fonte da nota e HowLongToBeat); estrutura de dados (nota, horas, ids externos, cadeados e failed_sources)",
       "branch": "f06-nota-tempo",
