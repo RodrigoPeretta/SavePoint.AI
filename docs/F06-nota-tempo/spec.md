@@ -130,3 +130,13 @@ IGDB: 8 s por chamada, como hoje. Metacritic e HowLongToBeat: 10 s no total cada
 
 - A leitura depende do formato dos dois sites; quando mudar, a fonte falha até o adaptador ser corrigido.
 - Jogo cujo nome no IGDB difere do nome no site não é encontrado sozinho ("Pokémon HeartGold Version"): link ou valor à mão.
+
+## As built
+
+- Jogo e tempo do IGDB são pedidos em paralelo, com o pedido de token compartilhado: o pior caso cai de 66 s para 42 s (R-CODE-02, 277f229); jogo ausente do IGDB passa a custar também a consulta de tempo.
+- Metacritic: nome de página com " (AAAA)" no fim é comparado também sem o ano; sem `datePublished`, vale o ano do nome (H-01, 22330d3).
+- Metacritic: a procura pelo nome abre o endereço sem ano e `<endereço>-<ano>` para cada ano de lançamento no IGDB, em paralelo, e escolhe pela R37 (H-02, f7e6650). Candidata fora do ar só vale quando nenhuma página foi escolhida; a mesma página por dois endereços conta uma vez.
+- Decisões do desenvolvimento (`Ruling:`): jogo sem ano no IGDB não é procurado nos sites; "!" fica no endereço do Metacritic; `skip` recebe os sites separados por vírgula; página que deixou de existir conta como resposta do site (S10); mudança saindo de nota geral mostra "82 (nota geral) → 85"; o tempo não tocado da página antiga do HowLongToBeat sai mesmo com o outro digitado; cadeado existente fica ao colar um link novo; resposta sobre página que já não é a guardada não muda nada.
+- Dívida: TD-F06-01 a TD-F06-06 (`docs/tech-debt.md`), todas aceitas.
+- Conferência humana: H-01 e H-02 achados no site real com Ocarina of Time e corrigidos; aprovado pelo dono em 2026-12-17.
+

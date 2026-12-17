@@ -60,3 +60,6 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - E2E com capas do IGDB roteia `https://images.igdb.com/**` para um PNG 1×1, para não gerar erro de console. (F03, `tests/e2e/add-game.spec.ts`)
 - Layout nos dois tamanhos: `PHONE`, `DESKTOP`, `sideNav`, `mainNav`, `tabTo`, `walkWithTab`, medidas de contraste e de pixels e os jogos do contrato da F17 em `tests/support/layout.ts`; contas com nome e foto em `tests/support/layout-fixtures.ts`; capas de uma cor em `tests/fixtures/covers/`. (F17)
 - Histórico de zeradas do contrato da F10 e jogo com título e comentário no limite: `seedHistorico` e `seedLongCompletion` em `tests/support/completed-fixtures.ts`. (F10)
+- Sites externos em testes de unidade e integração (MSW): `routeSites`, `htmlFixture`, `jsonFixture` e as respostas prontas `NOT_FOUND`, `FORBIDDEN`, `SERVER_ERROR`, `CHALLENGE`, `UNREADABLE` em `tests/support/source-mocks.ts`; páginas em `tests/fixtures/metacritic/` e `tests/fixtures/howlongtobeat/`. (F06)
+- Sites externos no e2e: `mockMetacritic` e `mockHltb` em `tests/support/refresh-mocks.ts`. (F06)
+- Adaptador de um site novo: identificação honesta `USER_AGENT`, tempo limite `SITE_TIMEOUT_MS` e `lookUp` (link guardado primeiro, procura pelo nome só se a página sumiu) em `api/_lib/sources/site.ts`; nunca a busca do site. (F06)
