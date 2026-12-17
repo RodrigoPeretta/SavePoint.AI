@@ -3,6 +3,7 @@ import type { AccountCategory } from '@/data/categories';
 import type { Game } from '@/data/games';
 import { localToday } from '@/domain/dates';
 import { releaseBadge } from '@/domain/games/delay';
+import { formatHours } from '@/domain/games/playtime';
 import { formatRelease } from '@/domain/games/release';
 import { isPlatformKey, platformName } from '@/domain/platforms/catalog';
 import { Badge } from '@/ui/Badge';
@@ -54,10 +55,76 @@ function GameBadges({ game }: { game: Game }): React.JSX.Element | null {
   );
 }
 
+/** F06 S12: how to fill what no source found, in a game with IGDB and without the page. */
+function PasteHint({
+  site,
+  shown,
+}: {
+  site: string;
+  shown: boolean;
+}): React.JSX.Element | null {
+  if (!shown) return null;
+  return (
+    <span className="text-xs text-text-muted">
+      {`Se o jogo está no ${site}, cole o link em Editar.`}
+    </span>
+  );
+}
+
+/** F06 S12, R35: the critic score, saying when it is the overall one. */
+function CriticScore({ game }: { game: Game }): React.JSX.Element {
+  if (game.criticScore === null) {
+    return (
+      <span className="flex min-w-0 flex-col">
+        Sem nota
+        <PasteHint
+          site="Metacritic"
+          shown={game.igdbId !== null && game.metacriticSlug === null}
+        />
+      </span>
+    );
+  }
+  return (
+    <span>
+      {game.criticScore}
+      {game.criticScoreOrigin === 'overall' ? (
+        <span className="text-text-muted"> (nota geral)</span>
+      ) : null}
+    </span>
+  );
+}
+
+/** F06 S12, R36: the times there are, saying when they came from IGDB. */
+function Playtime({ game }: { game: Game }): React.JSX.Element {
+  const { playtimeMain: main, playtimeMainExtra: mainExtra } = game;
+  if (main === null && mainExtra === null) {
+    return (
+      <span className="flex min-w-0 flex-col">
+        Sem tempo
+        <PasteHint
+          site="HowLongToBeat"
+          shown={game.igdbId !== null && game.hltbId === null}
+        />
+      </span>
+    );
+  }
+  return (
+    <span className="flex min-w-0 flex-col">
+      {mainExtra === null ? null : (
+        <span>{`Main + Extra: ${formatHours(mainExtra)}`}</span>
+      )}
+      {main === null ? null : <span>{`Main: ${formatHours(main)}`}</span>}
+      {game.playtimeOrigin === 'igdb' ? (
+        <span className="text-xs text-text-muted">Fonte: IGDB</span>
+      ) : null}
+    </span>
+  );
+}
+
 /**
- * Read view of the game (S1): cover (or initial), platform badge,
- * ownership, backlog, category, release and the IGDB link state; every locked
- * field shows its lock button.
+ * Read view of the game (S1, F06 S12): cover (or initial), platform badge,
+ * ownership, backlog, category, release, critic score, play time and the IGDB
+ * link state; every locked field shows its lock button.
  */
 export function GameView({
   game,
@@ -96,6 +163,14 @@ export function GameView({
           <Row label="Lançamento">
             <span>{formatRelease(game.release)}</span>
             <LockButton game={game} field="release" />
+          </Row>
+          <Row label="Nota da crítica">
+            <CriticScore game={game} />
+            <LockButton game={game} field="score" />
+          </Row>
+          <Row label="Tempo de jogo">
+            <Playtime game={game} />
+            <LockButton game={game} field="playtime" />
           </Row>
           <Row label="IGDB">
             <span>{game.igdbId === null ? 'Sem IGDB' : 'Ligado ao IGDB'}</span>

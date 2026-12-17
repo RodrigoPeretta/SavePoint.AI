@@ -1,5 +1,6 @@
 import type { AccountCategory } from '@/data/categories';
 import type { Game } from '@/data/games';
+import type { SkippedSite } from '@/data/refresh-all';
 import { formatDay, formatMonth } from '@/domain/dates';
 import type { BacklogAction } from '@/domain/games/backlog';
 import type { EditRefusal } from '@/domain/games/edit-game';
@@ -151,7 +152,7 @@ export function changeText(
 }
 
 /** R35: "93", or "82 (nota geral)" for the overall score of the page. */
-export function scoreText(score: number, overall: boolean): string {
+function scoreText(score: number, overall: boolean): string {
   return overall ? `${String(score)} (nota geral)` : String(score);
 }
 
@@ -178,6 +179,11 @@ export function failureText(failure: RefreshFailure): string {
   return failure.reason === 'source-down'
     ? `O ${site} não respondeu.`
     : `A página do ${site} não existe mais. Troque o link em Editar.`;
+}
+
+/** F06 S10: the site the Atualizar tudo stopped asking. */
+export function skippedText({ site, games }: SkippedSite): string {
+  return `O ${SITE_NAMES[site]} parou de responder e foi pulado em ${String(games)} ${games === 1 ? 'jogo' : 'jogos'}.`;
 }
 
 /** S7: "Atualizado hoje", "Atualizado há 12 dias", "Nunca atualizado". */

@@ -36,7 +36,7 @@ export function RefreshPanel({
             // Not `disabled`: the button keeps the focus while it runs (F17 S27).
             aria-disabled={off}
             onClick={() => {
-              if (!off) start(igdbId);
+              if (!off) start();
             }}
           >
             {pending ? 'Atualizando…' : 'Atualizar'}

@@ -1,18 +1,13 @@
+import type { Game } from '@/data/games';
 import { externalLinks } from '@/domain/games/external-links';
 import { Card } from '@/ui/Card';
 
-/** S11: search links of Metacritic, HowLongToBeat and the platform's store, in a new tab. */
-export function ExternalLinks({
-  title,
-  platform,
-}: {
-  title: string;
-  platform: string;
-}): React.JSX.Element {
+/** S11, F06 S13: links of Metacritic, HowLongToBeat and the platform's store, in a new tab. */
+export function ExternalLinks({ game }: { game: Game }): React.JSX.Element {
   return (
     <Card title="Links">
       <ul className="flex flex-wrap gap-3">
-        {externalLinks(title, platform).map((link) => (
+        {externalLinks(game.title, game.platform, game).map((link) => (
           <li key={link.label}>
             <a
               href={link.url}

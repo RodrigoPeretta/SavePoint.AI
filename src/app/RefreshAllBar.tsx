@@ -10,7 +10,11 @@ import {
 import { summarize, type RefreshResult } from '@/domain/games/refresh-summary';
 import { MAIN_CONTENT_ID } from '@/lib/main-content';
 import { useContentFocus } from '@/lib/use-content-focus';
-import { changeText, failureText } from '@/pages/games/detail-texts';
+import {
+  changeText,
+  failureText,
+  skippedText,
+} from '@/pages/games/detail-texts';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Message } from '@/ui/Message';
@@ -150,6 +154,9 @@ export function RefreshAllBar(): React.JSX.Element {
         id={BAR_ID}
         label="Atualização dos jogos"
         text={barText(state)}
+        notes={
+          state.status === 'done' ? state.skipped?.map(skippedText) : undefined
+        }
         progress={
           state.status === 'running' ? (state.current - 1) / state.total : null
         }

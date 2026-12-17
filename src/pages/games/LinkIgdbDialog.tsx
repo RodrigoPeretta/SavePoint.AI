@@ -56,8 +56,8 @@ function LinkForm({
 }): React.JSX.Element {
   const refresh = useBackgroundRefresh();
   // S8: a game just linked refreshes itself.
-  const link = useLinkIgdb(({ id, patch }) => {
-    refresh({ id, igdbId: patch.igdbId });
+  const link = useLinkIgdb(({ id }) => {
+    refresh({ id });
   });
   const own = isPlatformKey(game.platform) ? game.platform : null;
   // The game's platform is always a filter option, even if no longer in Minhas plataformas (R5).
