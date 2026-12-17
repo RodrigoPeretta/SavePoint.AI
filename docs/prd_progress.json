@@ -174,7 +174,7 @@
         "F04",
         "F17"
       ],
-      "status": "verified",
+      "status": "done",
       "branch": "f10-zerados",
       "cycles": 0,
       "report_path": "docs/F10-zerados/review-report-2026-12-16T23-40-33Z.md",
@@ -182,8 +182,8 @@
       "lane": "light",
       "lane_reason": "no trigger",
       "started_at": "2026-12-16T23:17:34Z",
-      "updated_at": "2026-12-16T23:54:29Z",
-      "completed_at": null
+      "updated_at": "2026-12-17T00:35:05Z",
+      "completed_at": "2026-12-17T00:35:05Z"
     },
     "F11": {
       "name": "Painel do ano",
