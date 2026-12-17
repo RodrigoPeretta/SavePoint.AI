@@ -3,12 +3,12 @@
 <!-- STATUS PANEL: rewritten at every step change -->
 | | |
 |---|---|
-| **Now** | Fix cycle 2: H-01 from the human check |
+| **Now** | Done: success, waiting for the human check (after H-01) |
 | **Branch** | f06-nota-tempo (from develop @ 920be81) |
 | **Lane** | full |
 | **Cycle** | 2 of 3 |
-| **Contract** | clean on 8507d55: 39 pass, 1 manual (MAN-REAL-01) |
-| **Review** | clean after cycle 1; 1 debt (R-CODE-01) |
+| **Contract** | clean on 06f3692: 39 pass, 1 manual (MAN-REAL-01) |
+| **Review** | clean after cycle 2; debt R-CODE-01, R-SEC-01 |
 | **Started** | 2026-12-17T02:31Z |
 <!-- /STATUS PANEL -->
 
@@ -29,6 +29,11 @@
 | 7 Final contract | Evaluator F06 — final full contract | clean: 39 pass, 1 manual; status verified | 11m | 85k |
 | 8 Debt and human check | orchestrator | TD-F06-01, TD-F06-02; human-check-2026-12-17T04-45-00Z.md | - | - |
 | Human check | owner | H-01 (behavior): Ocarina of Time without the Metacritic score (8346e13) | - | - |
+| 5 Fix cycle 2 | Fixer F06 cycle 2 — H-01 | 22330d3; regression test red then green; 2 files, 87 lines | 4m | 65k |
+| 5 Re-review | Review F06 — general and security, H-01 fix diff | clean; R-SEC-01 LOW to debt (TD-F06-03) | 1m | 88k |
+| 5 Full gate | orchestrator | exit 0 on 06f3692: unit 698, integration 138, e2e 204, build | 11m | - |
+| 6 Sync | orchestrator | develop has no new commits | - | - |
+| 7 Final contract | Evaluator F06 — full contract after H-01 | clean: 39 pass, 1 manual; status verified | 24m | 72k |
 
 ## Log
 - 02:31Z preflight: develop has no new commits; env:start recreated the local database; check:fast exit 0.
@@ -43,6 +48,7 @@
 - 03:40Z 5eac443 checked (one test file, right role); status set to implemented (348e61d).
 - Cycle 1 lane: full (6 files, 204 lines, token handling shared with the F03 search). develop has no new commits, so one full evaluation after the gate serves both the cycle and step 7, if the fix-diff review is clean.
 - 05:10Z resumed from=5 with H-01 as blocking; status set back to implemented. Re-verification uses the full lane (human finding).
+- Cycle 2 lane: full (human finding), although the diff fits the fast lane. One full evaluation serves both the cycle and step 7.
 
 ## Investigations
 | What | Started | How it ended |
