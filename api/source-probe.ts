@@ -1,56 +1,55 @@
+import { HowLongToBeatService, toHours } from 'howlongtobeat-ts';
 import { json } from './_lib/http.js';
 
 /**
- * TEMPORARY (F06, PRD Q1): tells whether the published function can read the
- * score and play time pages. Fixed pages only, no input, no secrets. Removed
- * as soon as Q1 is answered.
+ * TEMPORARY (F06, PRD Q1): tells whether the published function can search
+ * HowLongToBeat by title. Fixed titles only, no input, no secrets. Removed as
+ * soon as Q1 is answered.
  */
 
-const USER_AGENT = 'SavePoint/0.1 (personal game backlog app)';
-const TIMEOUT_MS = 8_000;
-
-const PAGES = [
-  {
-    url: 'https://www.metacritic.com/game/hades/',
-    value: /"ratingValue":(\d+)/,
-  },
-  {
-    url: 'https://www.metacritic.com/game/donkey-kong-bananza/',
-    value: /"ratingValue":(\d+)/,
-  },
-  {
-    url: 'https://howlongtobeat.com/game/62941',
-    value: /"comp_plus":(\d+)/,
-  },
+const TITLES = [
+  'Hades',
+  'Final Fantasy VI',
+  'Advance Wars 1+2: Re-Boot Camp',
+  'Hollow Knight: Silksong',
+  'The Legend of Zelda: Ocarina of Time 3D',
+  'Pokémon Legends: Z-A',
+  'Donkey Kong Bananza',
 ] as const;
 
-async function probe(page: (typeof PAGES)[number]) {
-  const startedAt = Date.now();
-  try {
-    const response = await fetch(page.url, {
-      headers: { 'user-agent': USER_AGENT },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    const body = await response.text();
-    return {
-      url: page.url,
-      status: response.status,
-      bytes: body.length,
-      title: /<title[^>]*>([^<]*)/.exec(body)?.[1] ?? null,
-      value: page.value.exec(body)?.[1] ?? null,
-      ms: Date.now() - startedAt,
-    };
-  } catch (error) {
-    return {
-      url: page.url,
-      error: error instanceof Error ? error.name : 'unknown',
-      ms: Date.now() - startedAt,
-    };
-  }
-}
+const hltb = new HowLongToBeatService({
+  timeout: 8_000,
+  retries: 0,
+  userAgents: ['SavePoint/0.1 (personal game backlog app)'],
+});
 
 export async function GET(): Promise<Response> {
-  return json({
-    results: await Promise.all(PAGES.map(probe)),
-  });
+  const results = [];
+  for (const title of TITLES) {
+    const startedAt = Date.now();
+    const found = await hltb.searchOne(title);
+    const ms = Date.now() - startedAt;
+    if (found.success) {
+      const game = found.data;
+      results.push({
+        title,
+        found: game?.name ?? null,
+        id: game?.id ?? null,
+        similarity: game?.similarity ?? null,
+        main: toHours(game?.mainTime),
+        mainExtra: toHours(game?.mainExtraTime),
+        ms,
+      });
+    } else {
+      results.push({
+        title,
+        error: found.error,
+        kind: found.kind,
+        status: found.status,
+        ms,
+      });
+      break;
+    }
+  }
+  return json({ results });
 }
