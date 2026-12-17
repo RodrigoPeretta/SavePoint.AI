@@ -1,14 +1,17 @@
 import { HttpResponse, delay, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import gameRegions from '../tests/fixtures/igdb/game-regions.json';
+import timeToBeat from '../tests/fixtures/igdb/time-to-beat.json';
 import token from '../tests/fixtures/igdb/token.json';
 import { gameDataResponseSchema } from '../shared/game-data';
 import { server } from '../tests/support/msw-server';
+import { routeSites } from '../tests/support/source-mocks';
 
 const SUPABASE_URL = 'http://supabase.test';
 const AUTH_URL = `${SUPABASE_URL}/auth/v1/user`;
 const TWITCH_URL = 'https://id.twitch.tv/oauth2/token';
 const IGDB_URL = 'https://api.igdb.com/v4/games';
+const TIME_URL = 'https://api.igdb.com/v4/game_time_to_beats';
 
 interface Handler {
   GET: (request: Request) => Promise<Response>;
@@ -41,10 +44,16 @@ interface Calls {
   igdbBodies: string[];
 }
 
-/** Token accepted by Auth, Twitch answers `token.json`, IGDB answers `game-regions.json`. */
+/**
+ * Token accepted by Auth, Twitch answers `token.json`, IGDB answers
+ * `game-regions.json` and `time-to-beat.json`; the sites (F06) have no page for
+ * the game, which these F05 tests do not look at.
+ */
 function happyPath(): Calls {
   const calls: Calls = { twitch: 0, igdb: 0, igdbBodies: [] };
+  routeSites({});
   server.use(
+    http.post(TIME_URL, () => HttpResponse.json(timeToBeat)),
     http.get(AUTH_URL, () => HttpResponse.json({ id: 'user-1' })),
     http.post(TWITCH_URL, () => {
       calls.twitch += 1;
@@ -78,8 +87,13 @@ function warned(): string {
     .toLowerCase();
 }
 
+/** IGDB down with nothing stored: the sites have no name to search for (F06 S2). */
 const SOURCE_DOWN = {
-  sources: { igdb: { status: 'failed', reason: 'source-down' } },
+  sources: {
+    igdb: { status: 'failed', reason: 'source-down' },
+    metacritic: { status: 'skipped' },
+    hltb: { status: 'skipped' },
+  },
 };
 
 // covers API-DATA-01 (S1, S2, R27)
@@ -90,31 +104,25 @@ describe('GET /api/game-data: dados do IGDB pela ordem de regiões', () => {
     const response = await getData(await loadHandler(), 'igdbId=1001');
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
-      sources: {
-        igdb: {
-          status: 'ok',
-          data: {
-            coverUrl:
-              'https://images.igdb.com/igdb/image/upload/t_cover_big/co5vmg.jpg',
-            genres: ['adventure', 'rpg'],
-            releases: {
-              switch: {
-                precision: 'day',
-                date: '2027-03-15',
-                origin: 'brazil',
-              },
-            },
-            releasesByOrigin: {
-              switch: {
-                brazil: { precision: 'day', date: '2027-03-15' },
-                worldwide: { precision: 'day', date: '2027-05-20' },
-                europe: { precision: 'day', date: '2027-04-10' },
-                japan: { precision: 'day', date: '2027-02-01' },
-              },
-            },
+    const body = (await response.json()) as { sources: { igdb: unknown } };
+    expect(body.sources.igdb).toEqual({
+      status: 'ok',
+      data: {
+        coverUrl:
+          'https://images.igdb.com/igdb/image/upload/t_cover_big/co5vmg.jpg',
+        genres: ['adventure', 'rpg'],
+        releases: {
+          switch: { precision: 'day', date: '2027-03-15', origin: 'brazil' },
+        },
+        releasesByOrigin: {
+          switch: {
+            brazil: { precision: 'day', date: '2027-03-15' },
+            worldwide: { precision: 'day', date: '2027-05-20' },
+            europe: { precision: 'day', date: '2027-04-10' },
+            japan: { precision: 'day', date: '2027-02-01' },
           },
         },
+        playtime: { status: 'ok', main: 20.2, mainExtra: 30.7 },
       },
     });
   });
@@ -285,7 +293,11 @@ describe('GET /api/game-data: IGDB fora do ar, ou sem o jogo', () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      sources: { igdb: { status: 'failed', reason: 'not-found' } },
+      sources: {
+        igdb: { status: 'failed', reason: 'not-found' },
+        metacritic: { status: 'skipped' },
+        hltb: { status: 'skipped' },
+      },
     });
   });
 });

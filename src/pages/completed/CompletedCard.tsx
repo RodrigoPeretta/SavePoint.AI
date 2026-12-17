@@ -12,7 +12,8 @@ interface CompletedCardProps {
 }
 
 /**
- * One completion (S4): the whole card opens the game's detail. The cover is
+ * One completion (S4), with the critic score before the personal one (F06
+ * S16): the whole card opens the game's detail. The cover is
  * beside the text on the phone and above it on the desktop (S10).
  */
 export function CompletedCard({
@@ -37,6 +38,11 @@ export function CompletedCard({
           />
         ) : (
           <span className="wrap-anywhere">{platformName(game.platform)}</span>
+        )}
+        {game.criticScore === null ? null : (
+          <span>
+            {`Crítica: ${String(game.criticScore)}${game.criticScoreOrigin === 'overall' ? ' (geral)' : ''}`}
+          </span>
         )}
         {completion.rating === null ? null : (
           <span>{`Nota: ${String(completion.rating)}/10`}</span>

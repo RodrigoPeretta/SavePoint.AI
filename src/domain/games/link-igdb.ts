@@ -13,7 +13,7 @@ import {
  * result. The title stays. Release (other than TBD), cover and category already
  * filled stay and get a lock; TBD release, empty cover and empty category get
  * the IGDB data (release on the game's platform, cover, R11 suggestion) without
- * a lock.
+ * a lock. Critic score, play time and their locks stay as they are.
  */
 
 /** What the link reads from a search result (the shape of `GameSearchResult`). */
@@ -61,6 +61,8 @@ export function linkToIgdb(
     release: hasRelease,
     cover: hasCover,
     category: hasCategory,
+    score: false,
+    playtime: false,
   };
   const { release, origin } = hasRelease
     ? { release: game.release, origin: game.releaseOrigin }

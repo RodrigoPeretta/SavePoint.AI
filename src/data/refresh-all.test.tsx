@@ -56,6 +56,13 @@ function row(
     failed_sources: [],
     release_origin: null,
     release_history: [],
+    critic_score: null,
+    critic_score_origin: null,
+    metacritic_slug: null,
+    playtime_main: null,
+    playtime_main_extra: null,
+    playtime_origin: null,
+    hltb_id: null,
     created_at: createdAt,
     updated_at: createdAt,
   };
@@ -152,6 +159,7 @@ const refreshed = (id: string): unknown => ({
   title: `Jogo ${id}`,
   status: 'refreshed',
   changes: [{ kind: 'cover' }],
+  failures: [],
 });
 
 // Regression for review finding R-CODE-51 (F05 S8, S13, S15, S17): a game whose

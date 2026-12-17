@@ -4,8 +4,13 @@ import {
   refreshable,
   type RefreshResult,
 } from '@/domain/games/refresh-summary';
-import { joinOrStartRefresh, type RefreshTarget } from './game-refresh';
-import { fetchGames } from './games';
+import {
+  joinOrStartRefresh,
+  SITES,
+  type RefreshOutcome,
+  type Site,
+} from './game-refresh';
+import { fetchGames, type Game } from './games';
 
 /**
  * Atualizar tudo (F05 S13 to S18, architecture/TD-12): the sequence runs in the
@@ -15,6 +20,15 @@ import { fetchGames } from './games';
 
 /** Pause between the end of one game and the start of the next (S13). */
 const GAP_MS = 1_000;
+
+/** Games in a row a site may leave without an answer before it is skipped (F06 S10). */
+const DOWN_LIMIT = 3;
+
+/** A site that stopped answering and in how many games it was not asked. */
+export interface SkippedSite {
+  readonly site: Site;
+  readonly games: number;
+}
 
 export type RefreshAllState =
   | { readonly status: 'idle' }
@@ -35,6 +49,8 @@ export type RefreshAllState =
       readonly done: number;
       readonly total: number;
       readonly results: readonly RefreshResult[];
+      /** Left out when no site was skipped. */
+      readonly skipped?: readonly SkippedSite[];
     }
   /** The games could not be read. */
   | { readonly status: 'failed' }
@@ -67,18 +83,46 @@ async function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+/** F06 S10: the sites that stopped answering in this sequence. */
+class SiteWatch {
+  readonly #down = new Map<Site, number>();
+  readonly #skipped = new Map<Site, number>();
+
+  /** The sites not to ask about the next game. */
+  skip(): readonly Site[] {
+    return SITES.filter((site) => (this.#down.get(site) ?? 0) >= DOWN_LIMIT);
+  }
+
+  record(sent: readonly Site[], sites: RefreshOutcome['sites']): void {
+    for (const site of SITES) {
+      const state = sites[site];
+      if (sent.includes(site)) {
+        if (state === 'skipped') {
+          this.#skipped.set(site, (this.#skipped.get(site) ?? 0) + 1);
+        }
+      } else if (state === 'down') {
+        this.#down.set(site, (this.#down.get(site) ?? 0) + 1);
+      } else if (state === 'answered') {
+        this.#down.set(site, 0);
+      }
+    }
+  }
+
+  skipped(): readonly SkippedSite[] {
+    return [...this.#skipped].map(([site, games]) => ({ site, games }));
+  }
+}
+
 async function refreshOne(
   queryClient: QueryClient,
-  game: RefreshTarget & { readonly title: string },
+  { id, title }: Pick<Game, 'id' | 'title'>,
+  watch: SiteWatch,
 ): Promise<RefreshResult> {
-  const { id, igdbId, title } = game;
-  const { changes, failure } = await joinOrStartRefresh(queryClient, {
-    id,
-    igdbId,
-  });
-  return failure === null
-    ? { gameId: id, title, status: 'refreshed', changes }
-    : { gameId: id, title, status: 'failed', reason: failure };
+  const skip = watch.skip();
+  const outcome = await joinOrStartRefresh(queryClient, { id, skip });
+  watch.record(skip, outcome.sites);
+  const { changes, failures } = outcome;
+  return { gameId: id, title, status: 'refreshed', changes, failures };
 }
 
 /**
@@ -118,6 +162,7 @@ async function startRefreshAll(
   const targets = refreshable(games);
   const total = targets.length;
   const results: RefreshResult[] = [];
+  const watch = new SiteWatch();
   let end: 'finished' | 'cancelled' | 'offline' = 'finished';
   for (const game of targets) {
     if (results.length > 0) await pause(GAP_MS, run.signal);
@@ -131,7 +176,7 @@ async function startRefreshAll(
       cancelling: false,
     });
     try {
-      results.push(await refreshOne(queryClient, game));
+      results.push(await refreshOne(queryClient, game, watch));
     } catch {
       if (!window.navigator.onLine) {
         end = 'offline';
@@ -154,12 +199,14 @@ async function startRefreshAll(
       title,
       status: 'no-igdb',
     }));
+  const skipped = watch.skipped();
   finish({
     status: 'done',
     end,
     done: results.length,
     total,
     results: [...results, ...withoutIgdb],
+    ...(skipped.length > 0 ? { skipped } : {}),
   });
 }
 

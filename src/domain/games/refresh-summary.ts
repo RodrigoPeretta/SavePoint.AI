@@ -1,19 +1,21 @@
 import type { GameState } from './game.js';
-import type { GameChange } from './refresh.js';
+import type { GameChange, RefreshFailure } from './refresh.js';
 
-/** Summary of the Atualizar tudo (R32, S18). */
+/** Summary of the Atualizar tudo (R32, S18; F06 S9). */
 
 /** What happened to one game of the sequence. */
 export type RefreshResult = {
   readonly gameId: string;
   readonly title: string;
 } & (
-  | { readonly status: 'refreshed'; readonly changes: readonly GameChange[] }
   | {
-      readonly status: 'failed';
-      /** `not-saved`: the function was not reached or the write failed (S6). */
-      readonly reason: 'source-down' | 'not-found' | 'not-saved';
+      readonly status: 'refreshed';
+      readonly changes: readonly GameChange[];
+      /** The sources that failed; the others were written. */
+      readonly failures: readonly RefreshFailure[];
     }
+  /** The function was not reached or the write failed (F05 S6). */
+  | { readonly status: 'failed'; readonly reason: 'not-saved' }
   | { readonly status: 'no-igdb' }
 );
 
@@ -26,7 +28,15 @@ export function refreshable<T extends Pick<GameState, 'igdbId'>>(
   );
 }
 
-type Counter = 'delayed' | 'date' | 'cover' | 'category' | 'noIgdb' | 'failed';
+type Counter =
+  | 'delayed'
+  | 'date'
+  | 'cover'
+  | 'category'
+  | 'score'
+  | 'playtime'
+  | 'noIgdb'
+  | 'failed';
 
 /** Singular and plural of each count, in the order of the summary. */
 const LABELS: readonly (readonly [Counter, string, string])[] = [
@@ -34,6 +44,8 @@ const LABELS: readonly (readonly [Counter, string, string])[] = [
   ['date', 'data nova', 'datas novas'],
   ['cover', 'capa nova', 'capas novas'],
   ['category', 'categoria nova', 'categorias novas'],
+  ['score', 'nota nova', 'notas novas'],
+  ['playtime', 'tempo atualizado', 'tempos atualizados'],
   ['noIgdb', 'sem IGDB', 'sem IGDB'],
   ['failed', 'falha', 'falhas'],
 ];
@@ -41,18 +53,23 @@ const LABELS: readonly (readonly [Counter, string, string])[] = [
 function countersOf(result: RefreshResult): Counter[] {
   if (result.status === 'failed') return ['failed'];
   if (result.status === 'no-igdb') return ['noIgdb'];
-  return result.changes.flatMap((change): Counter[] => {
+  const changed = result.changes.flatMap((change): Counter[] => {
     switch (change.kind) {
       case 'release':
         return [change.delay ? 'delayed' : 'date'];
       case 'cover':
       case 'category':
+      case 'score':
+      case 'playtime':
         return [change.kind];
-      // It only follows the release, already counted.
+      // One only follows the release, already counted; the other is a warning.
       case 'watch-year':
+      case 'source-page':
         return [];
     }
   });
+  // Once for the game, however many sources failed (S9).
+  return result.failures.length === 0 ? changed : [...changed, 'failed'];
 }
 
 /**

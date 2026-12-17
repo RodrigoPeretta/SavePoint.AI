@@ -17,7 +17,11 @@ import type {
 } from '@/domain/games/game';
 import type { GenreKey } from '@/domain/games/genres';
 import type { IgdbLinkPatch } from '@/domain/games/link-igdb';
-import { unlock, type LockableField } from '@/domain/games/locks';
+import {
+  LOCKABLE_FIELDS,
+  unlock,
+  type LockableField,
+} from '@/domain/games/locks';
 import type { NewGame } from '@/domain/games/new-game';
 import type { OwnershipPatch } from '@/domain/games/ownership';
 import type { Release } from '@/domain/games/release';
@@ -75,7 +79,7 @@ const rowSchema = z.object({
   backlog_added_at: z.string().nullable(),
   category_genre: z.string().nullable(),
   account_category_id: z.string().nullable(),
-  locked_fields: z.array(z.enum(['release', 'cover', 'category'])),
+  locked_fields: z.array(z.enum(LOCKABLE_FIELDS)),
   started_on: z.string().nullable(),
   abandoned_month: z.string().nullable(),
   pre_completion_status: z
@@ -85,6 +89,13 @@ const rowSchema = z.object({
   refreshed_at: z.string().nullable(),
   failed_sources: z.array(z.string()),
   release_origin: z.string().nullable(),
+  critic_score: z.number().nullable(),
+  critic_score_origin: z.enum(['platform', 'overall']).nullable(),
+  metacritic_slug: z.string().nullable(),
+  playtime_main: z.number().nullable(),
+  playtime_main_extra: z.number().nullable(),
+  playtime_origin: z.enum(['hltb', 'igdb']).nullable(),
+  hltb_id: z.number().nullable(),
   release_history: z.array(historyRowSchema),
   created_at: z.string(),
 });
@@ -142,6 +153,13 @@ function toGame(row: GameRow): Game {
     refreshedAt: row.refreshed_at,
     failedSources: row.failed_sources,
     releaseOrigin: row.release_origin,
+    criticScore: row.critic_score,
+    criticScoreOrigin: row.critic_score_origin,
+    metacriticSlug: row.metacritic_slug,
+    playtimeMain: row.playtime_main,
+    playtimeMainExtra: row.playtime_main_extra,
+    playtimeOrigin: row.playtime_origin,
+    hltbId: row.hltb_id,
     releaseHistory: row.release_history
       .map((entry) => ({
         id: entry.id,
@@ -158,7 +176,7 @@ function toGame(row: GameRow): Game {
 }
 
 const COLUMNS =
-  'id, title, platform, igdb_id, cover_url, release_precision, release_date, ownership, subscription_service, subscription_service_name, subscription_ends_on, watch_year, purchase_planned, purchased_on, backlog_status, backlog_added_at, category_genre, account_category_id, locked_fields, started_on, abandoned_month, pre_completion_status, game_completions(id, completed_month, rating, comment, created_at), refreshed_at, failed_sources, release_origin, release_history(id, release_precision, release_date, recorded_at, counts_as_delay), created_at';
+  'id, title, platform, igdb_id, cover_url, release_precision, release_date, ownership, subscription_service, subscription_service_name, subscription_ends_on, watch_year, purchase_planned, purchased_on, backlog_status, backlog_added_at, category_genre, account_category_id, locked_fields, started_on, abandoned_month, pre_completion_status, game_completions(id, completed_month, rating, comment, created_at), refreshed_at, failed_sources, release_origin, critic_score, critic_score_origin, metacritic_slug, playtime_main, playtime_main_extra, playtime_origin, hltb_id, release_history(id, release_precision, release_date, recorded_at, counts_as_delay), created_at';
 
 /** Query key of the collection: every write of a game invalidates it. */
 export const GAMES_KEY = ['games'] as const;
@@ -339,6 +357,13 @@ type GameFields = Partial<{
   subscriptionEndsOn: string | null;
   refreshedAt: string;
   failedSources: readonly string[];
+  criticScore: number | null;
+  criticScoreOrigin: GameState['criticScoreOrigin'];
+  metacriticSlug: string | null;
+  playtimeMain: number | null;
+  playtimeMainExtra: number | null;
+  playtimeOrigin: GameState['playtimeOrigin'];
+  hltbId: number | null;
 }>;
 
 const COLUMN_OF = {
@@ -364,6 +389,13 @@ const COLUMN_OF = {
   subscriptionEndsOn: 'subscription_ends_on',
   refreshedAt: 'refreshed_at',
   failedSources: 'failed_sources',
+  criticScore: 'critic_score',
+  criticScoreOrigin: 'critic_score_origin',
+  metacriticSlug: 'metacritic_slug',
+  playtimeMain: 'playtime_main',
+  playtimeMainExtra: 'playtime_main_extra',
+  playtimeOrigin: 'playtime_origin',
+  hltbId: 'hltb_id',
 } as const satisfies Record<
   Exclude<keyof GameFields, 'release' | 'lockedFields'>,
   keyof GameUpdate
@@ -428,13 +460,24 @@ function useGamesMutation<V>(
   });
 }
 
-/** S4: saves the "Editar" form as validated by the domain (locks included, R17). */
-export function useUpdateGame(): UseMutationResult<
-  void,
-  Error,
-  { readonly id: string; readonly edit: GameEdit }
-> {
-  return useGamesMutation(async ({ id, edit }) => updateGame(id, edit));
+interface EditRequest {
+  readonly id: string;
+  readonly edit: GameEdit;
+  /** The score or the time may come from elsewhere now (F06 S15). */
+  readonly refresh: boolean;
+}
+
+/**
+ * S4: saves the "Editar" form as validated by the domain (locks included, R17).
+ * `onSaved` runs even if the form is closed by then.
+ */
+export function useUpdateGame(
+  onSaved: (request: EditRequest) => void,
+): UseMutationResult<void, Error, EditRequest> {
+  return useGamesMutation(
+    async ({ id, edit }: EditRequest) => updateGame(id, edit),
+    onSaved,
+  );
 }
 
 /** S6, R17: removes the lock of one field; the value stays. */

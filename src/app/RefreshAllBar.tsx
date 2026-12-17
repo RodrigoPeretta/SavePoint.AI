@@ -10,7 +10,11 @@ import {
 import { summarize, type RefreshResult } from '@/domain/games/refresh-summary';
 import { MAIN_CONTENT_ID } from '@/lib/main-content';
 import { useContentFocus } from '@/lib/use-content-focus';
-import { changeText, SOURCE_FAILURES } from '@/pages/games/detail-texts';
+import {
+  changeText,
+  failureText,
+  skippedText,
+} from '@/pages/games/detail-texts';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Message } from '@/ui/Message';
@@ -57,16 +61,15 @@ function ResultItem({
   let lines: string[];
   switch (result.status) {
     case 'refreshed':
-      lines = result.changes.map((change) =>
-        changeText(change, categories.data ?? []),
-      );
+      lines = [
+        ...result.changes.map((change) =>
+          changeText(change, categories.data ?? []),
+        ),
+        ...result.failures.map(failureText),
+      ];
       break;
     case 'failed':
-      lines = [
-        result.reason === 'not-saved'
-          ? 'Não foi possível atualizar.'
-          : SOURCE_FAILURES[result.reason],
-      ];
+      lines = ['Não foi possível atualizar.'];
       break;
     case 'no-igdb':
       lines = ['Sem IGDB'];
@@ -105,7 +108,10 @@ export function RefreshAllBar(): React.JSX.Element {
 
   const results = state.status === 'done' ? state.results : [];
   const listed = results.filter(
-    (result) => result.status !== 'refreshed' || result.changes.length > 0,
+    (result) =>
+      result.status !== 'refreshed' ||
+      result.changes.length > 0 ||
+      result.failures.length > 0,
   );
   const close = (): void => {
     setListing(false);
@@ -148,6 +154,9 @@ export function RefreshAllBar(): React.JSX.Element {
         id={BAR_ID}
         label="Atualização dos jogos"
         text={barText(state)}
+        notes={
+          state.status === 'done' ? state.skipped?.map(skippedText) : undefined
+        }
         progress={
           state.status === 'running' ? (state.current - 1) / state.total : null
         }

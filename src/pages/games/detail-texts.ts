@@ -1,11 +1,13 @@
 import type { AccountCategory } from '@/data/categories';
 import type { Game } from '@/data/games';
+import type { SkippedSite } from '@/data/refresh-all';
 import { formatDay, formatMonth } from '@/domain/dates';
 import type { BacklogAction } from '@/domain/games/backlog';
 import type { EditRefusal } from '@/domain/games/edit-game';
 import { genreName, isGenreKey } from '@/domain/games/genres';
 import type { LockableField } from '@/domain/games/locks';
-import type { GameChange } from '@/domain/games/refresh';
+import { formatHours } from '@/domain/games/playtime';
+import type { GameChange, RefreshFailure } from '@/domain/games/refresh';
 import {
   SUBSCRIPTION_SERVICES,
   WATCH_YEAR_AHEAD,
@@ -24,6 +26,8 @@ export const FIELD_NAMES: Record<LockableField, string> = {
   release: 'Lançamento',
   cover: 'Capa',
   category: 'Categoria',
+  score: 'Nota da crítica',
+  playtime: 'Tempo de jogo',
 };
 
 export const ACTION_NAMES: Record<BacklogAction, string> = {
@@ -128,14 +132,59 @@ export function changeText(
       );
       return `Categoria: ${from} → ${to}`;
     }
+    case 'score': {
+      const { from, fromOverall, to, overall } = change;
+      const after = scoreText(to, overall);
+      if (from === null) return `Nota da crítica: ${after}`;
+      // Said once when both scores are the overall one.
+      return `Nota da crítica: ${scoreText(from, fromOverall && !overall)} → ${after}`;
+    }
+    case 'playtime': {
+      const times = [
+        timeText(change.mainExtra, 'Main + Extra'),
+        timeText(change.main, 'Main'),
+      ].filter((text) => text !== null);
+      return `Tempo: ${times.join(' · ')}${change.origin === 'igdb' ? ' (IGDB)' : ''}`;
+    }
+    case 'source-page':
+      return `O ${SITE_NAMES[change.source]} mudou de página: confira o link em Editar.`;
   }
 }
 
-/** S5: why IGDB gave nothing. */
-export const SOURCE_FAILURES = {
-  'source-down': 'O IGDB não respondeu. O jogo ficou como estava.',
-  'not-found': 'O IGDB não tem mais este jogo.',
+/** R35: "93", or "82 (nota geral)" for the overall score of the page. */
+function scoreText(score: number, overall: boolean): string {
+  return overall ? `${String(score)} (nota geral)` : String(score);
+}
+
+function timeText(hours: number | null, name: string): string | null {
+  return hours === null ? null : `${formatHours(hours)} (${name})`;
+}
+
+const SITE_NAMES = {
+  metacritic: 'Metacritic',
+  hltb: 'HowLongToBeat',
 } as const;
+
+const IGDB_FAILURES = {
+  'source-down':
+    'O IGDB não respondeu. Data, capa e categoria ficaram como estavam.',
+  'not-found': 'O IGDB não tem mais este jogo.',
+  'no-playtime': 'O IGDB não informou o tempo de jogo.',
+} as const;
+
+/** F06 S7: what a source did not give. */
+export function failureText(failure: RefreshFailure): string {
+  if (failure.source === 'igdb') return IGDB_FAILURES[failure.reason];
+  const site = SITE_NAMES[failure.source];
+  return failure.reason === 'source-down'
+    ? `O ${site} não respondeu.`
+    : `A página do ${site} não existe mais. Troque o link em Editar.`;
+}
+
+/** F06 S10: the site the Atualizar tudo stopped asking. */
+export function skippedText({ site, games }: SkippedSite): string {
+  return `O ${SITE_NAMES[site]} parou de responder e foi pulado em ${String(games)} ${games === 1 ? 'jogo' : 'jogos'}.`;
+}
 
 /** S7: "Atualizado hoje", "Atualizado há 12 dias", "Nunca atualizado". */
 export function ageText(days: number | null): string {
@@ -167,6 +216,15 @@ export function editMessage(reason: EditRefusal, currentYear: number): string {
       return 'Escolha a categoria.';
     case 'month-out-of-range':
       return MONTH_OUT_OF_RANGE;
+    case 'score-invalid':
+      return 'Nota de 0 a 100, sem casas decimais.';
+    case 'playtime-main-extra-invalid':
+    case 'playtime-main-invalid':
+      return 'Horas de 0,1 a 9999,9, com uma casa decimal.';
+    case 'metacritic-link-invalid':
+      return 'Use o link da página do jogo no Metacritic.';
+    case 'hltb-link-invalid':
+      return 'Use o link da página do jogo no HowLongToBeat.';
   }
 }
 

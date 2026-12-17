@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { makeGame } from '../../../tests/factories/game';
+import {
+  DOWN,
+  GONE,
+  igdbOk,
+  sources as sourcesOf,
+} from '../../../tests/support/refresh-sources';
 import type { Release } from './release';
 import { applyRefresh } from './refresh';
 
 /**
- * Conventions (spec 4.1, 4.4): `applyRefresh(game, sources, today)` takes the
- * `sources` of the `/api/game-data` response and returns `{ patch, changes }`.
+ * Conventions (spec 4.1, 4.4; F06 4.1): `applyRefresh(game, sources, today,
+ * requested)` takes the `sources` of the `/api/game-data` response and the
+ * identification the request carried, and returns `{ patch, changes, failures }`.
  * `patch` holds the camelCase fields to write (`release`, `releaseOrigin`,
  * `releaseCountsAsDelay`, `coverUrl`, `categoryGenre`, `accountCategoryId`,
  * `watchYear`, `refreshedAt`, `failedSources`); a field the patch leaves out
@@ -16,6 +23,9 @@ import { applyRefresh } from './refresh';
  */
 
 const TODAY = '2026-12-16';
+
+/** F06 (S11): what the request carried; these F05 games have no identification. */
+const NOT_SENT = { metacriticSlug: null, hltbId: null };
 
 const day = (date: string): Release => ({ precision: 'day', date });
 const TBD: Release = { precision: 'tbd', date: null };
@@ -37,22 +47,11 @@ interface IgdbData {
 type Sources = Parameters<typeof applyRefresh>[1];
 
 function ok(data: Partial<IgdbData> = {}): Sources {
-  return {
-    igdb: {
-      status: 'ok',
-      data: {
-        coverUrl: null,
-        genres: [],
-        releases: {},
-        releasesByOrigin: {},
-        ...data,
-      },
-    },
-  } as Sources;
+  return sourcesOf({ igdb: igdbOk(data) });
 }
 
 function failed(reason: 'source-down' | 'not-found' = 'source-down'): Sources {
-  return { igdb: { status: 'failed', reason } };
+  return sourcesOf({ igdb: reason === 'source-down' ? DOWN : GONE });
 }
 
 function igdbRelease(
@@ -80,12 +79,12 @@ function game(
 /** The game after the patch is applied. */
 function applied(
   before: ReturnType<typeof makeGame>,
-  sources: Sources,
+  given: Sources,
 ): {
   after: ReturnType<typeof makeGame>;
   result: ReturnType<typeof applyRefresh>;
 } {
-  const result = applyRefresh(before, sources, TODAY);
+  const result = applyRefresh(before, given, TODAY, NOT_SENT);
   return { after: { ...before, ...result.patch }, result };
 }
 
@@ -132,7 +131,7 @@ describe('applyRefresh: data, capa e categoria vindas do IGDB', () => {
     const before = game({ platform: 'ps5' });
     const first = applied(before, sources);
 
-    const second = applyRefresh(first.after, sources, TODAY);
+    const second = applyRefresh(first.after, sources, TODAY, NOT_SENT);
 
     expect(second.changes).toEqual([]);
   });

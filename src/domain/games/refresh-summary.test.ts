@@ -6,7 +6,8 @@ import { refreshable, summarize } from './refresh-summary';
  * Conventions (spec 4.1): `summarize(results, cancelled = null)` reads one
  * result per game, `{ gameId, title, status: 'refreshed', changes }`,
  * `{ gameId, title, status: 'failed' }` or `{ gameId, title, status:
- * 'no-igdb' }` (`changes` as `applyRefresh` lists them), and returns the text
+ * 'no-igdb' }` (`changes` as `applyRefresh` lists them; F06: a `refreshed`
+ * result also has `failures`, the sources that failed), and returns the text
  * of the summary; `cancelled` is `{ done, total }` when the sequence was
  * cancelled. `refreshable(games)` returns the games with IGDB, in order.
  */
@@ -18,13 +19,17 @@ const LATER = { precision: 'day', date: '2027-05-20' } as const;
 
 let next = 0;
 
-function refreshed(changes: object[]): Results[number] {
+function refreshed(
+  changes: object[],
+  failures: object[] = [],
+): Results[number] {
   next += 1;
   return {
     gameId: `id-${String(next)}`,
     title: `Jogo ${String(next)}`,
     status: 'refreshed',
     changes,
+    failures,
   } as Results[number];
 }
 
@@ -43,6 +48,12 @@ const newDate = (): Results[number] =>
   refreshed([{ kind: 'release', from: LATER, to: DAY, delay: false }]);
 const newCover = (): Results[number] => refreshed([{ kind: 'cover' }]);
 const nothing = (): Results[number] => refreshed([]);
+const newScore = (failures: object[] = []): Results[number] =>
+  refreshed([{ kind: 'score', from: null, to: 93 }], failures);
+const newTime = (): Results[number] =>
+  refreshed([{ kind: 'playtime', origin: 'hltb' }]);
+const hltbDown = { source: 'hltb', reason: 'source-down' };
+const metacriticDown = { source: 'metacritic', reason: 'source-down' };
 
 // covers SVC-SUM-01 (R32)
 describe('R32: resumo do Atualizar tudo', () => {
@@ -95,6 +106,65 @@ describe('R32: resumo do Atualizar tudo', () => {
     const text = summarize([nothing()], { done: 1, total: 4 });
 
     expect(text.startsWith('Cancelado em 1 de 4')).toBe(true);
+  });
+});
+
+// covers SVC-SUM-01 (S9)
+describe('S9: notas e tempos no resumo', () => {
+  it('S9: "1 adiado · 3 notas novas · 1 tempo atualizado · 1 falha", nessa ordem', () => {
+    const results: Results = [
+      delayed(),
+      newScore(),
+      newScore(),
+      newScore(),
+      newTime(),
+      other('failed'),
+    ];
+
+    expect(summarize(results)).toBe(
+      '1 adiado · 3 notas novas · 1 tempo atualizado · 1 falha',
+    );
+  });
+
+  it('S9: singular e plural: "1 nota nova" e "2 tempos atualizados"', () => {
+    expect(summarize([newScore()])).toBe('1 nota nova');
+    expect(summarize([newTime(), newTime()])).toBe('2 tempos atualizados');
+  });
+
+  it('S9: as notas e os tempos entram depois da categoria nova e antes de "sem IGDB"', () => {
+    const results: Results = [
+      delayed(),
+      newDate(),
+      newCover(),
+      refreshed([{ kind: 'category', from: 'rpg', to: 'adventure' }]),
+      newScore(),
+      newTime(),
+      other('no-igdb'),
+      other('failed'),
+    ];
+
+    expect(summarize(results)).toBe(
+      '1 adiado · 1 data nova · 1 capa nova · 1 categoria nova · 1 nota nova · 1 tempo atualizado · 1 sem IGDB · 1 falha',
+    );
+  });
+
+  it('S9: jogo com nota nova e o HowLongToBeat em falha conta em "nota nova" e em "falha"', () => {
+    expect(summarize([newScore([hltbDown])])).toBe('1 nota nova · 1 falha');
+  });
+
+  it('S9: jogo com duas fontes em falha conta uma vez em "falha"', () => {
+    expect(summarize([refreshed([], [hltbDown, metacriticDown])])).toBe(
+      '1 falha',
+    );
+  });
+
+  it('S9: jogo com nota e tempo novos conta nas duas', () => {
+    const both = refreshed([
+      { kind: 'score', from: null, to: 93 },
+      { kind: 'playtime', origin: 'hltb' },
+    ]);
+
+    expect(summarize([both])).toBe('1 nota nova · 1 tempo atualizado');
   });
 });
 

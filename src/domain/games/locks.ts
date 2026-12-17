@@ -3,18 +3,22 @@ import { sameRelease, type Release } from './release.js';
 /**
  * Lock per field (R17, detalhe-jogo/TD-02): a field saved by hand with a value
  * different from the stored one is locked, so the external sources (F05) leave
- * it alone. Only release, cover and category have a lock in F04.
+ * it alone. Release, cover, category, critic score and play time have a lock;
+ * the two times share one (F06).
  */
-export type LockableField = 'release' | 'cover' | 'category';
+export type LockableField =
+  'release' | 'cover' | 'category' | 'score' | 'playtime';
 
 /** Canonical order of the lockable fields (the order the list is stored in). */
 export const LOCKABLE_FIELDS: readonly LockableField[] = [
   'release',
   'cover',
   'category',
+  'score',
+  'playtime',
 ];
 
-/** The values of a game that can be locked, as the form holds them. */
+/** The values whose lock depends only on having changed, as the form holds them. */
 export interface LockableValues {
   readonly release: Readonly<Release>;
   readonly coverUrl: string | null;
@@ -37,6 +41,10 @@ function changed(
         current.categoryGenre !== edited.categoryGenre ||
         current.accountCategoryId !== edited.accountCategoryId
       );
+    // Their locks have exceptions (R17, R38): `edit-game.ts` adds them to `locked`.
+    case 'score':
+    case 'playtime':
+      return false;
   }
 }
 

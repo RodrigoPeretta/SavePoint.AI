@@ -28,7 +28,7 @@ export interface GameFixture {
   backlogAddedAt: string | null;
   categoryGenre: string | null;
   accountCategoryId: string | null;
-  lockedFields: ('release' | 'cover' | 'category')[];
+  lockedFields: ('release' | 'cover' | 'category' | 'score' | 'playtime')[];
   startedOn: string | null;
   abandonedMonth: string | null;
   preCompletionStatus: 'FORA' | 'NA_FILA' | 'JOGANDO' | 'ABANDONADO' | null;
@@ -43,6 +43,15 @@ export interface GameFixture {
   refreshedAt: string | null;
   failedSources: string[];
   releaseOrigin: string | null;
+  /** F06 (spec 4.2): the critic score, where it came from, and the Metacritic page. */
+  criticScore: number | null;
+  criticScoreOrigin: 'platform' | 'overall' | null;
+  metacriticSlug: string | null;
+  /** F06: the two times in hours, where they came from, and the HowLongToBeat page. */
+  playtimeMain: number | null;
+  playtimeMainExtra: number | null;
+  playtimeOrigin: 'hltb' | 'igdb' | null;
+  hltbId: number | null;
   /** Oldest first (F05, spec 4.2). */
   releaseHistory: {
     id: string;
@@ -80,6 +89,13 @@ export function makeGame(extra: Partial<GameFixture> = {}): GameFixture {
     refreshedAt: null,
     failedSources: [],
     releaseOrigin: null,
+    criticScore: null,
+    criticScoreOrigin: null,
+    metacriticSlug: null,
+    playtimeMain: null,
+    playtimeMainExtra: null,
+    playtimeOrigin: null,
+    hltbId: null,
     releaseHistory: [],
     ...extra,
   };

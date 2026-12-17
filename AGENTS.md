@@ -94,6 +94,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - `env:start` failing to start Postgres on a port nothing listens on: another program is using it as an outgoing port, which the script does not detect. Close that program and run it again (F17: Spotify on 54322).
 - Never print the contents of `.env.local`, not even filtered: it holds secrets. `node .claude/hooks/env-names.js` lists the variables, which are filled, and the harmless values (ports, flags, local addresses); a hook blocks the rest (F17: two secrets leaked into the session output).
 - Machine-specific settings (ports, paths) live in untracked env files, never in decisions or tracked files.
+- The app started by `env:start` reloads `api/` modules on save (Vite SSR): a fix in a function needs no restart, and a restart may recreate the local database (F06: restarted for nothing after H-01).
 
 ## Quality gates
 
@@ -129,6 +130,7 @@ Every shell command that is not on the allow list stops the work for a human app
 - On the phone, Configurações, Adicionar jogo and the Detalhe have no bottom navigation or "+": an e2e that measures them goes to a tab first (F05: UI-LAYOUT-01 timed out).
 - A tab's `h1` comes from the tabs layout and shows while the list is still loading: wait for the list's own content with a retrying assertion (`toHaveText`), never `evaluateAll` right after the title (F10: the platform chips were read as an empty list).
 - Platform names contain one another ("Switch" matches "Switch 2"): look them up with `exact: true` (F10: strict mode violation in `completed.spec.ts`).
+- Metacritic puts a second page with the same name at `<slug>-<year>` and names the older one "Name (YYYY)" in its JSON-LD; a source fixture with one plain game (Hades) hides both. When changing a source adapter, add a fixture for the odd case (F06: H-01 and H-02 passed every gate and were found on the real site).
 
 ## Gotchas
 

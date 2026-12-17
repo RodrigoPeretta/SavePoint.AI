@@ -68,7 +68,7 @@ export function GameForm({
   const refresh = useBackgroundRefresh();
   // S8: a game saved from IGDB refreshes itself.
   const addGame = useAddGame((id, { igdbId }) => {
-    if (igdbId !== null) refresh({ id, igdbId });
+    if (igdbId !== null) refresh({ id });
   });
   const saveRef = useRef<HTMLButtonElement>(null);
   const igdb = source.kind === 'igdb' ? source.result : null;

@@ -69,6 +69,13 @@ function gameRow(input: RowInput): Record<string, unknown> {
     refreshed_at: null,
     failed_sources: [],
     release_origin: null,
+    critic_score: null,
+    critic_score_origin: null,
+    metacritic_slug: null,
+    playtime_main: null,
+    playtime_main_extra: null,
+    playtime_origin: null,
+    hltb_id: null,
     release_history: [],
     created_at: '2026-01-01T00:00:00.000Z',
   };

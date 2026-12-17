@@ -7,6 +7,31 @@ export interface MockRelease {
   origin: string;
 }
 
+/** The status of a site in an answer (F06 spec 4.3). */
+export type MockSource<T> =
+  | { status: 'ok'; data: T }
+  | { status: 'none' }
+  | { status: 'skipped' }
+  | { status: 'failed'; reason: 'source-down' | 'not-found' };
+
+export interface MockMetacritic {
+  slug: string;
+  overall: number | null;
+  /** Keys of the catalog (`switch`, `ps5`, `pc`...). */
+  platforms: Record<string, number>;
+}
+
+export interface MockHltb {
+  id: number;
+  main: number | null;
+  mainExtra: number | null;
+}
+
+/** The time of the IGDB (spec 4.3). */
+export type MockPlaytime =
+  | { status: 'ok'; main: number | null; mainExtra: number | null }
+  | { status: 'failed' };
+
 export interface MockGameData {
   coverUrl?: string | null;
   genres?: string[];
@@ -16,7 +41,33 @@ export interface MockGameData {
     string,
     Record<string, Pick<MockRelease, 'precision' | 'date'>>
   >;
+  /** The IGDB time; left out, the answer has no such field (the app reads `ok` with no numbers). */
+  playtime?: MockPlaytime;
+  /** Left out, the answer has no such source (the app reads `skipped`). */
+  metacritic?: MockSource<MockMetacritic>;
+  hltb?: MockSource<MockHltb>;
 }
+
+/** Sources of the sites for the answers. */
+export function mockMetacritic(
+  slug: string,
+  overall: number | null,
+  platforms: Record<string, number> = {},
+): MockSource<MockMetacritic> {
+  return { status: 'ok', data: { slug, overall, platforms } };
+}
+
+export function mockHltb(
+  id: number,
+  main: number | null,
+  mainExtra: number | null,
+): MockSource<MockHltb> {
+  return { status: 'ok', data: { id, main, mainExtra } };
+}
+
+export const SOURCE_NONE = { status: 'none' } as const;
+export const SOURCE_DOWN = { status: 'failed', reason: 'source-down' } as const;
+export const SOURCE_GONE = { status: 'failed', reason: 'not-found' } as const;
 
 /** Body of a `/api/game-data` answer with the IGDB source `ok`. */
 export function gameDataOk(data: MockGameData = {}): string {
@@ -29,17 +80,26 @@ export function gameDataOk(data: MockGameData = {}): string {
           genres: data.genres ?? [],
           releases: data.releases ?? {},
           releasesByOrigin: data.releasesByOrigin,
+          playtime: data.playtime,
         },
       },
+      metacritic: data.metacritic,
+      hltb: data.hltb,
     },
   });
 }
 
-/** Body of a `/api/game-data` answer with the IGDB source failed. */
+/** Body of a `/api/game-data` answer with the IGDB source failed (the sites as given, else not asked). */
 export function gameDataFailed(
   reason: 'source-down' | 'not-found' = 'source-down',
+  sites: {
+    metacritic?: MockSource<MockMetacritic>;
+    hltb?: MockSource<MockHltb>;
+  } = {},
 ): string {
-  return JSON.stringify({ sources: { igdb: { status: 'failed', reason } } });
+  return JSON.stringify({
+    sources: { igdb: { status: 'failed', reason }, ...sites },
+  });
 }
 
 /** A release on `switch`, the platform of the helpers' games. */
@@ -57,6 +117,10 @@ export interface GameDataCall {
   igdbId: number;
   startedAt: number;
   endedAt: number;
+  /** The identification and the sources the request carried (F06 S1, S10, S11); `null` = not sent. */
+  metacritic: string | null;
+  hltb: number | null;
+  skip: string | null;
 }
 
 export interface GameDataMock {
@@ -70,7 +134,11 @@ export interface GameDataMock {
 
 export interface GameDataOptions {
   /** The answer for the call; the default is IGDB down. */
-  answer?: (igdbId: number, index: number) => GameDataAnswer;
+  answer?: (
+    igdbId: number,
+    index: number,
+    call: GameDataCall,
+  ) => GameDataAnswer;
   /** How long each answer takes, in ms. */
   delayMs?: number;
 }
@@ -90,10 +158,17 @@ export async function routeGameData(
   let gate: Promise<void> = Promise.resolve();
   let open: (() => void) | null = null;
   await page.route('**/api/game-data*', async (route) => {
-    const igdbId = Number(
-      new URL(route.request().url()).searchParams.get('igdbId'),
-    );
-    const call: GameDataCall = { igdbId, startedAt: Date.now(), endedAt: 0 };
+    const params = new URL(route.request().url()).searchParams;
+    const igdbId = Number(params.get('igdbId'));
+    const hltb = params.get('hltb');
+    const call: GameDataCall = {
+      igdbId,
+      startedAt: Date.now(),
+      endedAt: 0,
+      metacritic: params.get('metacritic'),
+      hltb: hltb === null ? null : Number(hltb),
+      skip: params.get('skip'),
+    };
     const index = calls.length;
     calls.push(call);
     inFlight += 1;
@@ -107,7 +182,7 @@ export async function routeGameData(
       const answer =
         options.answer === undefined
           ? gameDataFailed()
-          : options.answer(igdbId, index);
+          : options.answer(igdbId, index, call);
       call.endedAt = Date.now();
       inFlight -= 1;
       if (answer === null) {

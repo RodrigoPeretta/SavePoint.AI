@@ -6,6 +6,8 @@ interface ProgressBarProps {
   label: string;
   /** What is going on, announced when it changes; `null` = nothing to show. */
   text: string | null;
+  /** More about the result, one per line, announced with the text. */
+  notes?: readonly string[];
   /** How far it got, from 0 to 1; `null` without a measure. */
   progress: number | null;
   /** The buttons of the strip. */
@@ -22,6 +24,7 @@ export function ProgressBar({
   id,
   label,
   text,
+  notes = [],
   progress,
   children,
 }: ProgressBarProps): React.JSX.Element {
@@ -51,6 +54,11 @@ export function ProgressBar({
           className="min-w-0 text-sm font-semibold wrap-anywhere text-text"
         >
           {text}
+          {notes.map((note) => (
+            <span key={note} className="block font-normal">
+              {note}
+            </span>
+          ))}
         </p>
         {shown ? <div className="flex flex-wrap gap-2">{children}</div> : null}
       </div>

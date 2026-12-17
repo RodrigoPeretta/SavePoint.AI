@@ -302,7 +302,9 @@ test.describe('Atualizar um jogo', () => {
       ).toBeVisible();
     };
     await expect(
-      page.getByText('O IGDB não respondeu. O jogo ficou como estava.'),
+      page.getByText(
+        'O IGDB não respondeu. Data, capa e categoria ficaram como estavam.',
+      ),
     ).toBeVisible();
     await check();
     await page.reload();
