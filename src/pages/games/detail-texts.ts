@@ -24,6 +24,8 @@ export const FIELD_NAMES: Record<LockableField, string> = {
   release: 'Lançamento',
   cover: 'Capa',
   category: 'Categoria',
+  score: 'Nota da crítica',
+  playtime: 'Tempo de jogo',
 };
 
 export const ACTION_NAMES: Record<BacklogAction, string> = {

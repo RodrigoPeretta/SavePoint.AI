@@ -109,15 +109,15 @@
       "depends_on": [
         "F05"
       ],
-      "status": "pending",
+      "status": "implementing",
       "lane": "full",
       "lane_reason": "mundo externo (fonte da nota e HowLongToBeat); estrutura de dados (nota, horas, ids externos, cadeados e failed_sources)",
       "branch": "f06-nota-tempo",
       "cycles": 0,
       "report_path": null,
       "failure_reason": null,
-      "started_at": null,
-      "updated_at": null,
+      "started_at": "2026-12-17T02:55:40.140Z",
+      "updated_at": "2026-12-17T02:55:40.140Z",
       "completed_at": null
     },
     "F07": {

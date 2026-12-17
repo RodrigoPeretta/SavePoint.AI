@@ -68,6 +68,19 @@ export interface GameState {
    * not recorded.
    */
   readonly releaseOrigin: string | null;
+  /** Score of the critics, 0 to 100 (R35, R38). */
+  readonly criticScore: number | null;
+  /** `overall` = the score of the whole page; `null` = typed by hand or no score. */
+  readonly criticScoreOrigin: 'platform' | 'overall' | null;
+  /** The game's page on Metacritic (R37). */
+  readonly metacriticSlug: string | null;
+  /** Hours, with one decimal place; both from the same source (R36). */
+  readonly playtimeMain: number | null;
+  readonly playtimeMainExtra: number | null;
+  /** `null` = typed by hand or no time. */
+  readonly playtimeOrigin: 'hltb' | 'igdb' | null;
+  /** The game's page on HowLongToBeat (R37). */
+  readonly hltbId: number | null;
   readonly releaseHistory: readonly ReleaseHistoryEntry[];
   readonly createdAt: string;
 }
