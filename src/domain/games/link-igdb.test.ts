@@ -111,3 +111,39 @@ describe('R18: jogo já ligado é recusado', () => {
     expect(outcome).toEqual({ ok: false, reason: 'already-linked' });
   });
 });
+
+// covers SVC-EDIT-04 (R18, F06)
+describe('R18: ligar ao IGDB não mexe em nota e tempo', () => {
+  it('R18: nota, tempo e os cadeados deles não mudam', () => {
+    const game = makeGame({
+      platform: 'switch',
+      categoryGenre: 'rpg',
+      criticScore: 70,
+      criticScoreOrigin: null,
+      playtimeMain: 5,
+      playtimeMainExtra: 8,
+      playtimeOrigin: null,
+      lockedFields: ['score', 'playtime'],
+    });
+
+    const after = linked(game, RESULT, 'switch');
+
+    expect(after.criticScore).toBe(70);
+    expect(after.criticScoreOrigin).toBeNull();
+    expect(after.playtimeMain).toBe(5);
+    expect(after.playtimeMainExtra).toBe(8);
+    expect(after.playtimeOrigin).toBeNull();
+    expect(after.lockedFields).toEqual(['category', 'score', 'playtime']);
+  });
+
+  it('R18: jogo sem nota e sem tempo não ganha esses cadeados', () => {
+    const game = makeGame({ platform: 'switch', categoryGenre: 'rpg' });
+
+    const after = linked(game, RESULT, 'switch');
+
+    expect(after.criticScore).toBeNull();
+    expect(after.playtimeMain).toBeNull();
+    expect(after.lockedFields).not.toContain('score');
+    expect(after.lockedFields).not.toContain('playtime');
+  });
+});

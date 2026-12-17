@@ -1,0 +1,23 @@
+{
+  "count": 1,
+  "pageCurrent": 1,
+  "data": [
+    {
+      "game_id": 777,
+      "game_name": "Hades",
+      "game_alias": "",
+      "game_type": "hack",
+      "game_image": "777_Hades.jpg",
+      "comp_lvl_sp": 1,
+      "comp_lvl_co": 0,
+      "comp_lvl_mp": 0,
+      "comp_main": 7200,
+      "comp_plus": 10800,
+      "comp_100": 14400,
+      "comp_all": 10800,
+      "review_score": 70,
+      "profile_platform": "PC",
+      "release_world": 2020
+    }
+  ]
+}

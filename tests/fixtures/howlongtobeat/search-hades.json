@@ -1,0 +1,57 @@
+{
+  "count": 3,
+  "pageCurrent": 1,
+  "data": [
+    {
+      "game_id": 118218,
+      "game_name": "Hades II",
+      "game_alias": "Hades 2",
+      "game_type": "game",
+      "game_image": "118218_Hades_II.jpg",
+      "comp_lvl_sp": 1,
+      "comp_lvl_co": 0,
+      "comp_lvl_mp": 0,
+      "comp_main": 115205,
+      "comp_plus": 194191,
+      "comp_100": 380387,
+      "comp_all": 202468,
+      "review_score": 90,
+      "profile_platform": "Nintendo Switch, PC",
+      "release_world": 2025
+    },
+    {
+      "game_id": 62941,
+      "game_name": "Hades",
+      "game_alias": "",
+      "game_type": "game",
+      "game_image": "62941_Hades.jpg",
+      "comp_lvl_sp": 1,
+      "comp_lvl_co": 0,
+      "comp_lvl_mp": 0,
+      "comp_main": 85025,
+      "comp_plus": 175369,
+      "comp_100": 343039,
+      "comp_all": 160533,
+      "review_score": 88,
+      "profile_platform": "Nintendo Switch, PC",
+      "release_world": 2020
+    },
+    {
+      "game_id": 5555,
+      "game_name": "Hades",
+      "game_alias": "",
+      "game_type": "game",
+      "game_image": "5555_Hades.jpg",
+      "comp_lvl_sp": 1,
+      "comp_lvl_co": 0,
+      "comp_lvl_mp": 0,
+      "comp_main": 36000,
+      "comp_plus": 72000,
+      "comp_100": 108000,
+      "comp_all": 72000,
+      "review_score": 50,
+      "profile_platform": "PC",
+      "release_world": 1996
+    }
+  ]
+}

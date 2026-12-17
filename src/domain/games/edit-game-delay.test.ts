@@ -32,6 +32,12 @@ const FORM = {
   accountCategoryId: null,
   startedOn: null,
   abandonedMonth: null,
+  // F06 (S14): the five new fields, as typed; empty = the game has no value
+  criticScore: '',
+  playtimeMainExtra: '',
+  playtimeMain: '',
+  metacriticLink: '',
+  hltbLink: '',
 } as const;
 
 type Form = Parameters<typeof validateGameEdit>[1];
