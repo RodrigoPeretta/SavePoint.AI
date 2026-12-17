@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { IgdbGameData } from '../../../shared/game-data.js';
+import { hoursFromSeconds } from '../../../src/domain/games/playtime.js';
 import type { GameSearchResult } from '../../../shared/games-search.js';
 import { RESULTS_MAX } from '../../../shared/games-search.js';
 import { genreKeysFromIgdb } from '../../../src/domain/games/genres.js';
@@ -23,14 +24,15 @@ import { env } from '../env.js';
 
 /**
  * IGDB adapter (guideline G9, architecture/TD-05, TD-14; F03 S1 to S4, F05
- * S2): the Twitch token kept for the function instance, the Apicalypse queries
- * (search and one game), the raw response schema and the mapping to the
+ * S2, F06): the Twitch token kept for the function instance, the Apicalypse
+ * queries (search, one game and its play time), the raw response schemas and the mapping to the
  * `shared/` contracts. Never throws: every failure is `source-down` with a
  * `console.warn` of the source and why.
  */
 
 const TWITCH_URL = 'https://id.twitch.tv/oauth2/token';
-const IGDB_URL = 'https://api.igdb.com/v4/games';
+const GAMES_URL = 'https://api.igdb.com/v4/games';
+const TIMES_URL = 'https://api.igdb.com/v4/game_time_to_beats';
 const COVER_URL = 'https://images.igdb.com/igdb/image/upload/t_cover_big';
 const TIMEOUT_MS = 8_000;
 /** The token is renewed this long before it expires (S4). */
@@ -77,7 +79,15 @@ const rawGameSchema = z.object({
   release_dates: z.array(rawReleaseSchema).optional(),
 });
 
-const rawResponseSchema = z.array(rawGameSchema);
+const rawGamesSchema = z.array(rawGameSchema);
+
+/** Seconds: `hastily` is the Main, `normally` the Main + Extra (nota-tempo/TD-02). */
+const rawTimesSchema = z.array(
+  z.object({
+    hastily: z.number().nullish(),
+    normally: z.number().nullish(),
+  }),
+);
 
 type RawGame = z.infer<typeof rawGameSchema>;
 type RawRelease = z.infer<typeof rawReleaseSchema>;
@@ -261,8 +271,22 @@ function toCommonData(
   };
 }
 
+/** The years of every release of the game, on any platform (R37). */
+function releaseYears(game: RawGame): number[] {
+  const years = (game.release_dates ?? []).map(
+    ({ y, date }) =>
+      y ?? (date === undefined ? null : Number(utcDate(date).slice(0, 4))),
+  );
+  const first = game.first_release_date;
+  if (first !== undefined) years.push(Number(utcDate(first).slice(0, 4)));
+  return [...new Set(years.filter((year) => year !== null))];
+}
+
 /** One game, also with the release of each origin (R28), which the search does not send. */
-function toGameData(game: RawGame): IgdbGameData {
+function toGameData(
+  game: RawGame,
+  playtime: IgdbGameData['playtime'],
+): IgdbGameData {
   const byOrigin: IgdbGameData['releasesByOrigin'] = {};
   for (const [key, found] of releaseEntries(game)) {
     const releases = releasesByOrigin(found);
@@ -271,7 +295,7 @@ function toGameData(game: RawGame): IgdbGameData {
   return {
     ...toCommonData(game),
     releasesByOrigin: byOrigin,
-    playtime: { status: 'ok', main: null, mainExtra: null },
+    playtime,
   };
 }
 
@@ -292,11 +316,12 @@ function toResult(game: RawGame): GameSearchResult {
 }
 
 async function postQuery(
+  url: string,
   clientId: string,
   token: string,
   body: string,
 ): Promise<Response> {
-  return fetch(IGDB_URL, {
+  return fetch(url, {
     method: 'POST',
     headers: {
       'client-id': clientId,
@@ -310,9 +335,11 @@ async function postQuery(
 }
 
 /** Sends an Apicalypse query with the token, renewing it once if refused (S4). */
-async function queryGames(
+async function query<T>(
+  url: string,
   body: string,
-): Promise<Result<RawGame[], 'source-down'>> {
+  schema: z.ZodType<T>,
+): Promise<Result<T, 'source-down'>> {
   const clientId = env.TWITCH_CLIENT_ID;
   const clientSecret = env.TWITCH_CLIENT_SECRET;
   if (clientId === undefined || clientSecret === undefined) {
@@ -321,17 +348,17 @@ async function queryGames(
   try {
     let token = await twitchToken(clientId, clientSecret, false);
     if (!token.ok) return token;
-    let response = await postQuery(clientId, token.value, body);
+    let response = await postQuery(url, clientId, token.value, body);
     if (response.status === 401) {
       // S4: the token may have been revoked; renew once and repeat.
       token = await twitchToken(clientId, clientSecret, true);
       if (!token.ok) return token;
-      response = await postQuery(clientId, token.value, body);
+      response = await postQuery(url, clientId, token.value, body);
     }
     if (!response.ok) {
       return down(`query answered ${String(response.status)}`);
     }
-    const parsed = rawResponseSchema.safeParse(await response.json());
+    const parsed = schema.safeParse(await response.json());
     if (!parsed.success) {
       return down('unexpected query response', parsed.error.message);
     }
@@ -351,21 +378,58 @@ export async function searchIgdb(
   text: string,
   platform: PlatformKey | null,
 ): Promise<Result<GameSearchResult[], 'source-down'>> {
-  const found = await queryGames(queryBody(text, platform));
+  const found = await query(
+    GAMES_URL,
+    queryBody(text, platform),
+    rawGamesSchema,
+  );
   if (!found.ok) return found;
   return { ok: true, value: found.value.slice(0, RESULTS_MAX).map(toResult) };
 }
 
-/** Cover, genres and releases of one game; `not-found` when IGDB has no such id (F05 S2). */
+/** The play time of a game; a failure here does not lose the rest of the game (F06 S5). */
+async function fetchPlaytime(
+  igdbId: number,
+): Promise<IgdbGameData['playtime']> {
+  const found = await query(
+    TIMES_URL,
+    `fields hastily, normally; where game_id = ${String(igdbId)}; limit 1;`,
+    rawTimesSchema,
+  );
+  if (!found.ok) return { status: 'failed' };
+  const [times] = found.value;
+  return {
+    status: 'ok',
+    main: hoursFromSeconds(times?.hastily),
+    mainExtra: hoursFromSeconds(times?.normally),
+  };
+}
+
+/** A game of IGDB, with what identifies it on the other sites (R37), which the app does not get. */
+export interface IgdbGame {
+  readonly data: IgdbGameData;
+  readonly name: string;
+  readonly years: readonly number[];
+}
+
+/** One game and its play time; `not-found` when IGDB has no such id (F05 S2). */
 export async function fetchIgdbGame(
   igdbId: number,
-): Promise<Result<IgdbGameData, 'source-down' | 'not-found'>> {
-  const found = await queryGames(
+): Promise<Result<IgdbGame, 'source-down' | 'not-found'>> {
+  const found = await query(
+    GAMES_URL,
     `fields ${FIELDS}; where id = ${String(igdbId)}; limit 1;`,
+    rawGamesSchema,
   );
   if (!found.ok) return found;
   const [game] = found.value;
-  return game === undefined
-    ? { ok: false, reason: 'not-found' }
-    : { ok: true, value: toGameData(game) };
+  if (game === undefined) return { ok: false, reason: 'not-found' };
+  return {
+    ok: true,
+    value: {
+      data: toGameData(game, await fetchPlaytime(igdbId)),
+      name: game.name,
+      years: releaseYears(game),
+    },
+  };
 }

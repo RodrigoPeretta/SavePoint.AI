@@ -1,0 +1,147 @@
+import { z } from 'zod';
+import type { GameDataResponse } from '../../../shared/game-data.js';
+import {
+  metacriticSlug,
+  pickByNameAndYear,
+} from '../../../src/domain/games/source-match.js';
+import type { PlatformKey } from '../../../src/domain/platforms/catalog.js';
+import {
+  lookUp,
+  SITE_TIMEOUT_MS,
+  USER_AGENT,
+  type PageResult,
+  type SiteTarget,
+} from './site.js';
+
+/**
+ * Metacritic adapter (guideline G9, nota-tempo/TD-01): the scores read from the
+ * page of the game. Name, year and overall score come from the JSON-LD of the
+ * page, the score of each platform from its cards. Never throws, and never uses
+ * the search of the site (S3).
+ */
+
+type MetacriticSource = GameDataResponse['sources']['metacritic'];
+type MetacriticData = Extract<MetacriticSource, { status: 'ok' }>['data'];
+
+interface Page extends MetacriticData {
+  readonly name: string;
+  readonly year: number | null;
+}
+
+/** The platform of a card, as its link names it. */
+const PLATFORM_KEYS: ReadonlyMap<string, PlatformKey> = new Map([
+  ['nintendo-switch', 'switch'],
+  ['nintendo-switch-2', 'switch2'],
+  ['playstation-5', 'ps5'],
+  ['playstation-4', 'ps4'],
+  ['xbox-series-x', 'xbox-series'],
+  ['xbox-one', 'xbox-one'],
+  ['pc', 'pc'],
+  ['3ds', '3ds'],
+  ['ios-iphoneipad', 'mobile'],
+]);
+
+const JSON_LD =
+  /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g;
+const SCORE_CARD =
+  /<a\b([^>]*data-testid="product-score-card"[^>]*)>([\s\S]*?)<\/a\s*>/g;
+
+const scoreSchema = z.number().int().min(0).max(100);
+
+const videoGameSchema = z.object({
+  '@type': z.literal('VideoGame'),
+  name: z.string().min(1),
+  datePublished: z.string().nullish(),
+  aggregateRating: z.object({ ratingValue: scoreSchema.nullish() }).nullish(),
+});
+
+function down(why: string, detail?: unknown): PageResult<never> {
+  if (detail === undefined) console.warn(`metacritic: ${why}`);
+  else console.warn(`metacritic: ${why}`, detail);
+  return { ok: false, reason: 'source-down' };
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Another block may be the one of the game; without any, the page is unreadable.
+    return null;
+  }
+}
+
+/** The score of each platform; a card without one ("tbd") is left out. */
+function platformScores(html: string): MetacriticData['platforms'] {
+  const scores: MetacriticData['platforms'] = {};
+  for (const [, attributes = '', content = ''] of html.matchAll(SCORE_CARD)) {
+    const platform = /[?&;]platform=([a-z0-9-]+)/.exec(attributes)?.[1];
+    const key = PLATFORM_KEYS.get(platform ?? '');
+    const score = scoreSchema.safeParse(
+      Number(/Metascore (\d+) out of 100/.exec(content)?.[1]),
+    );
+    if (key !== undefined && score.success) scores[key] = score.data;
+  }
+  return scores;
+}
+
+function readPage(slug: string, html: string): Page | null {
+  for (const [, text = ''] of html.matchAll(JSON_LD)) {
+    const game = videoGameSchema.safeParse(parseJson(text));
+    if (!game.success) continue;
+    const { name, datePublished, aggregateRating } = game.data;
+    const year = /^\d{4}/.exec(datePublished ?? '')?.[0];
+    return {
+      slug,
+      name,
+      year: year === undefined ? null : Number(year),
+      overall: aggregateRating?.ratingValue ?? null,
+      platforms: platformScores(html),
+    };
+  }
+  return null;
+}
+
+async function openPage(
+  slug: string,
+  signal: AbortSignal,
+): Promise<PageResult<Page>> {
+  try {
+    const response = await fetch(`https://www.metacritic.com/game/${slug}/`, {
+      headers: { 'user-agent': USER_AGENT, accept: 'text/html' },
+      signal,
+    });
+    if (response.status === 404) return { ok: false, reason: 'not-found' };
+    if (!response.ok) return down(`page answered ${String(response.status)}`);
+    const page = readPage(slug, await response.text());
+    // A challenge page has no game either.
+    return page === null
+      ? down('page without the data of a game')
+      : { ok: true, value: page };
+  } catch (error) {
+    return down(signal.aborted ? 'page timed out' : 'page failed', error);
+  }
+}
+
+/** The scores of the game's page on Metacritic, stored or found by name (R37, S4). */
+export async function fetchMetacritic(
+  target: SiteTarget<string>,
+): Promise<MetacriticSource> {
+  const signal = AbortSignal.timeout(SITE_TIMEOUT_MS);
+  const found = await lookUp(target, {
+    open: async (slug) => openPage(slug, signal),
+    find: async (name, years) => {
+      const slug = metacriticSlug(name);
+      if (slug === null || slug === target.saved) {
+        return { ok: false, reason: 'not-found' };
+      }
+      const page = await openPage(slug, signal);
+      if (!page.ok) return page;
+      return pickByNameAndYear(name, years, [page.value]) === null
+        ? { ok: false, reason: 'not-found' }
+        : page;
+    },
+  });
+  if (found.status !== 'ok') return found;
+  const { slug, overall, platforms } = found.data;
+  return { status: 'ok', data: { slug, overall, platforms } };
+}

@@ -95,4 +95,5 @@ export const gameDataResponseSchema = z.object({
 
 export type GameDataResponse = z.infer<typeof gameDataResponseSchema>;
 
-export type GameDataErrorReason = 'unauthorized' | 'invalid-id';
+export type GameDataErrorReason =
+  'unauthorized' | 'invalid-id' | 'invalid-parameter';
