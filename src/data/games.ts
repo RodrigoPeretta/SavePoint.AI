@@ -175,10 +175,9 @@ export async function fetchGames(): Promise<Game[]> {
 
 /**
  * The account's whole game collection, newest first (architecture/TD-15),
- * through `select`. Exported as `useGames()` by the first list screen (F07 to
- * F09); until then only `useGame` reads it (knip refuses unused exports).
+ * through `select`: every list screen derives from it.
  */
-function useGames<T>(select: (games: Game[]) => T): UseQueryResult<T> {
+export function useGames<T>(select: (games: Game[]) => T): UseQueryResult<T> {
   return useQuery({ queryKey: GAMES_KEY, queryFn: fetchGames, select });
 }
 

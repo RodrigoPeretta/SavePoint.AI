@@ -1,5 +1,6 @@
 import type { GameSearchResult } from '@shared/games-search';
 import { PLATFORM_CATALOG, type Platform } from '@/domain/platforms/catalog';
+import { GameCover } from '@/ui/GameCover';
 import { PlatformBadge } from '@/ui/PlatformBadge';
 
 interface ResultCardProps {
@@ -27,23 +28,7 @@ export function ResultCard({
       }}
       className="flex h-full w-full min-w-0 items-center gap-3 rounded-lg border border-border bg-surface p-3 text-left shadow-card transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      {result.coverUrl === null ? (
-        <span
-          aria-hidden="true"
-          className="flex h-16 w-12 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-raised font-display text-xl font-bold text-text-muted"
-        >
-          {result.title.charAt(0).toLocaleUpperCase('pt-BR')}
-        </span>
-      ) : (
-        <img
-          src={result.coverUrl}
-          alt={`Capa de ${result.title}`}
-          width={48}
-          height={64}
-          loading="lazy"
-          className="h-16 w-12 shrink-0 rounded-sm object-cover"
-        />
-      )}
+      <GameCover title={result.title} coverUrl={result.coverUrl} size="small" />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="font-semibold wrap-anywhere text-text">
           {result.title}

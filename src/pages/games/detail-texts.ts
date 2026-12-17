@@ -17,7 +17,6 @@ import {
   RELEASE_YEAR_AHEAD,
   RELEASE_YEAR_MIN,
 } from '@/domain/games/release';
-import { isPlatformKey, platformByKey } from '@/domain/platforms/catalog';
 
 /** Texts of the detail (S1, S5, S8, S9), derived from the game. */
 
@@ -145,10 +144,6 @@ export function ageText(days: number | null): string {
   return days === 1
     ? 'Atualizado há 1 dia'
     : `Atualizado há ${String(days)} dias`;
-}
-
-export function platformName(platform: string): string {
-  return isPlatformKey(platform) ? platformByKey(platform).name : platform;
 }
 
 /** S5: the message of each refusal of the "Editar" form. */

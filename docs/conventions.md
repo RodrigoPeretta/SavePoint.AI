@@ -20,6 +20,8 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Atualizar tudo de uma lista: `useStartRefreshAll()` (`src/data/refresh-all.ts`) recebe os ids a percorrer, ou `null` para todos; um por vez no app inteiro, com a faixa já no `AppLayout`. (F05)
 - Zeradas em `game_completions`, embutidas na coleção (`Game.completions`, mais recente primeiro); Zerei e Desfazer só pelas funções `complete_game`/`undo_completion` (`useCompleteGame`, `useUndoCompletion`). F10/F11 contam zeradas, não jogos `ZERADO`. (F04, detalhe-jogo/TD-03)
 - Ações de backlog reutilizáveis pelas listas: `availableActions` e `applyBacklogAction` em `src/domain/games/backlog.ts`, `useBacklogAction` em `src/data/games.ts`. (F04)
+- Lista de uma aba: `useGames(select)` em `src/data/games.ts` e regra pura no domínio que recebe os jogos e os filtros (referência: `src/domain/games/completed-list.ts` e `src/pages/completed/`). (F10, architecture/TD-15)
+- Nome de plataforma a partir da chave guardada, com ou sem catálogo: `platformName` em `src/domain/platforms/catalog.ts`; meses por extenso: `MONTH_NAMES` e `formatMonthTitle` ("Setembro/2024") em `src/domain/dates.ts`. (F10)
 - Adicionar jogo e Detalhe na mesma pasta de página `src/pages/games/` (uma página não importa outra). (F04)
 
 ## API
@@ -41,6 +43,8 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - Ícones de interface: `Icon` em `src/ui/icons.tsx`; desenho novo entra também em `public/licenses/bootstrap-icons.txt`. (F17, layout-visual/TD-03)
 - Lista vazia: `EmptyState` recebe `hint` (celular) e `desktopHint` (computador), cada um citando o botão que existe naquele tamanho. (F17)
 - Aba de origem de uma tela secundária: `originTab(location.state)` em `src/ui/BackLink.tsx`. (F17)
+- Filtros de uma lista no endereço (`useSearchParams` com `replace`), com o padrão fora dele; o cartão passa `BackState { from, search }` ao Detalhe e "Voltar" retorna à mesma vista. (F10)
+- Capa de jogo, com a inicial do título quando falta ou não carrega: `GameCover` em `src/ui/GameCover.tsx` (`small` na busca, `card` nas listas, `large` no Detalhe). (F10)
 - Foco que sumiria com o botão removido vai para o conteúdo: `useContentFocus(view)` (`src/lib/use-content-focus.ts`) na troca de tela ou de formulário; `Dialog` já faz isso ao fechar. (F17)
 - Controle que está gravando usa `aria-disabled` e ignora cliques, não `disabled`, que tira o foco do teclado (`src/ui/Toggle.tsx`). (F17)
 - Progresso de trabalho longo: `ProgressBar` (`src/ui/ProgressBar.tsx`), faixa no alto do conteúdo que ocupa espaço em vez de cobrir a tela. (F05)
@@ -55,3 +59,4 @@ Convenções criadas pelas features que as próximas devem reutilizar em vez de 
 - `/api/game-data` no e2e: a rota padrão de `tests/support/e2e-fixtures.ts` responde fonte fora do ar; `routeGameData`, `gameDataOk`, `gameDataFailed`, `igdbRow` e `navigateInApp` (troca de tela sem recarregar) em `tests/support/refresh-mocks.ts`. (F05)
 - E2E com capas do IGDB roteia `https://images.igdb.com/**` para um PNG 1×1, para não gerar erro de console. (F03, `tests/e2e/add-game.spec.ts`)
 - Layout nos dois tamanhos: `PHONE`, `DESKTOP`, `sideNav`, `mainNav`, `tabTo`, `walkWithTab`, medidas de contraste e de pixels e os jogos do contrato da F17 em `tests/support/layout.ts`; contas com nome e foto em `tests/support/layout-fixtures.ts`; capas de uma cor em `tests/fixtures/covers/`. (F17)
+- Histórico de zeradas do contrato da F10 e jogo com título e comentário no limite: `seedHistorico` e `seedLongCompletion` em `tests/support/completed-fixtures.ts`. (F10)

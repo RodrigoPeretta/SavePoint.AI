@@ -1,3 +1,4 @@
+import { MONTH_NAMES } from '@/domain/dates';
 import type {
   ReleaseFields as Fields,
   ReleasePrecision,
@@ -12,21 +13,6 @@ const KINDS: readonly { value: ReleasePrecision; label: string }[] = [
   { value: 'year', label: 'Ano' },
   { value: 'tbd', label: 'TBD' },
 ];
-
-const MONTHS = [
-  'Janeiro',
-  'Fevereiro',
-  'Março',
-  'Abril',
-  'Maio',
-  'Junho',
-  'Julho',
-  'Agosto',
-  'Setembro',
-  'Outubro',
-  'Novembro',
-  'Dezembro',
-] as const;
 
 interface ReleaseFieldsProps {
   precision: ReleasePrecision | null;
@@ -94,7 +80,7 @@ export function ReleaseFields({
             className="min-w-0 flex-1"
           >
             <option value="" />
-            {MONTHS.map((month, index) => (
+            {MONTH_NAMES.map((month, index) => (
               <option key={month} value={String(index + 1)}>
                 {month}
               </option>
