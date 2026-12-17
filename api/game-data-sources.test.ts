@@ -401,6 +401,148 @@ describe('GET /api/game-data: primeira consulta, sem identificação', () => {
 
     expect(body.sources.metacritic).toEqual({ status: 'none' });
   });
+
+  // H-02: Metacritic gives a second page with the same name the address
+  // "<slug>-<year>"; Ocarina of Time on Switch 2 (IGDB 2026) lives there.
+  const OCARINA = 'The Legend of Zelda: Ocarina of Time';
+  const OCARINA_SLUG = 'the-legend-of-zelda-ocarina-of-time';
+
+  /** IGDB knows a game named `OCARINA` released only in the given years. */
+  function routeOcarina(years: readonly number[]): void {
+    routeIgdb({ name: OCARINA });
+    const [game] = gameHades;
+    const releaseDates = years.map((year, index) => ({
+      ...game?.release_dates[0],
+      id: 100 + index,
+      y: year,
+      date: Date.UTC(year, 10, 5) / 1000,
+    }));
+    server.use(
+      http.post(IGDB_URL, () =>
+        HttpResponse.json([
+          {
+            ...game,
+            name: OCARINA,
+            first_release_date: releaseDates[0]?.date,
+            release_dates: releaseDates,
+          },
+        ]),
+      ),
+    );
+  }
+
+  it('R37: com a página sem ano de 1998, vale a "<endereço>-2026" de um jogo de 2026', async () => {
+    routeOcarina([2026]);
+    const sites = routeSites({
+      metacritic: {
+        [OCARINA_SLUG]: metacriticNamed(`${OCARINA} (1998)`, '1998-11-23'),
+        [`${OCARINA_SLUG}-2026`]: metacriticNamed(OCARINA, '2026-11-05'),
+      },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toEqual({
+      status: 'ok',
+      data: {
+        slug: `${OCARINA_SLUG}-2026`,
+        overall: 93,
+        platforms: { pc: 93, switch: 92 },
+      },
+    });
+    expect(sites.of('metacritic-search')).toEqual([]);
+  });
+
+  it('R37: a página sem ano continua valendo quando o ano dela é o do jogo', async () => {
+    routeIgdb();
+    routeSites({
+      ...HADES_SITES,
+      metacritic: {
+        hades: metacriticNamed('Hades (2020)'),
+        'hades-2018': metacriticNamed('Hades', '2019-01-10'),
+      },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toMatchObject({
+      status: 'ok',
+      data: { slug: 'hades' },
+    });
+  });
+
+  it('R37: duas páginas com o mesmo nome e o mesmo ano empatam e nenhuma é ligada', async () => {
+    routeOcarina([2026]);
+    routeSites({
+      metacritic: {
+        [OCARINA_SLUG]: metacriticNamed(OCARINA, '2026-03-01'),
+        [`${OCARINA_SLUG}-2026`]: metacriticNamed(OCARINA, '2026-11-05'),
+      },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toEqual({ status: 'none' });
+  });
+
+  it('R37: nenhuma página com o nome e um ano perto dá none', async () => {
+    routeOcarina([2026]);
+    routeSites({
+      metacritic: {
+        [OCARINA_SLUG]: metacriticNamed(`${OCARINA} (1998)`, '1998-11-23'),
+      },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toEqual({ status: 'none' });
+  });
+
+  it('S3: uma página fora do ar não derruba a fonte quando outra é a do jogo', async () => {
+    routeOcarina([2026]);
+    routeSites({
+      metacritic: {
+        [OCARINA_SLUG]: SERVER_ERROR,
+        [`${OCARINA_SLUG}-2026`]: metacriticNamed(OCARINA, '2026-11-05'),
+      },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toMatchObject({
+      status: 'ok',
+      data: { slug: `${OCARINA_SLUG}-2026` },
+    });
+  });
+
+  it('S3: sem página do jogo e com uma fora do ar, a fonte é failed/source-down', async () => {
+    routeOcarina([2026]);
+    routeSites({
+      metacritic: {
+        [OCARINA_SLUG]: metacriticNamed(`${OCARINA} (1998)`, '1998-11-23'),
+        [`${OCARINA_SLUG}-2026`]: SERVER_ERROR,
+      },
+    });
+
+    const body = await bodyOf(
+      await getData(await loadHandler(), `igdbId=${String(HADES_ID)}`),
+    );
+
+    expect(body.sources.metacritic).toEqual({
+      status: 'failed',
+      reason: 'source-down',
+    });
+  });
 });
 
 const BAD_ANSWERS: readonly (readonly [string, SiteAnswer])[] = [
