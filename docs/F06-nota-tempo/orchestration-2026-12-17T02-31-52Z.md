@@ -3,10 +3,10 @@
 <!-- STATUS PANEL: rewritten at every step change -->
 | | |
 |---|---|
-| **Now** | Done: success, waiting for the human check |
+| **Now** | Fix cycle 2: H-01 from the human check |
 | **Branch** | f06-nota-tempo (from develop @ 920be81) |
 | **Lane** | full |
-| **Cycle** | 1 of 3 |
+| **Cycle** | 2 of 3 |
 | **Contract** | clean on 8507d55: 39 pass, 1 manual (MAN-REAL-01) |
 | **Review** | clean after cycle 1; 1 debt (R-CODE-01) |
 | **Started** | 2026-12-17T02:31Z |
@@ -28,6 +28,7 @@
 | 6 Sync | orchestrator | develop has no new commits | - | - |
 | 7 Final contract | Evaluator F06 — final full contract | clean: 39 pass, 1 manual; status verified | 11m | 85k |
 | 8 Debt and human check | orchestrator | TD-F06-01, TD-F06-02; human-check-2026-12-17T04-45-00Z.md | - | - |
+| Human check | owner | H-01 (behavior): Ocarina of Time without the Metacritic score (8346e13) | - | - |
 
 ## Log
 - 02:31Z preflight: develop has no new commits; env:start recreated the local database; check:fast exit 0.
@@ -41,10 +42,12 @@
 - Risk for the review: an app version older than F06 (published before the merge, or still cached by the PWA) rejects the whole collection when a row has a score or playtime lock (strict enum in its row schema).
 - 03:40Z 5eac443 checked (one test file, right role); status set to implemented (348e61d).
 - Cycle 1 lane: full (6 files, 204 lines, token handling shared with the F03 search). develop has no new commits, so one full evaluation after the gate serves both the cycle and step 7, if the fix-diff review is clean.
+- 05:10Z resumed from=5 with H-01 as blocking; status set back to implemented. Re-verification uses the full lane (human finding).
 
 ## Investigations
 | What | Started | How it ended |
 |---|---|---|
+| H-01: real Metacritic page of Ocarina of Time, fetched once with the app's user agent | 05:05Z | 200 with the score; JSON-LD name "The Legend of Zelda: Ocarina of Time (1998)" fails sameName. Hades, Celeste and Elden Ring come without the year. Closed: root cause. |
 | Full gate from Git Bash: all 68 unit suites fail with "Vitest failed to find the runner" | 03:35Z | Lower-case drive letter (known gotcha in AGENTS.md), not the code. Repeated from PowerShell in D:. |
 
 ## Discrepancies and fallbacks

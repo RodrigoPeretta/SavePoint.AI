@@ -109,11 +109,11 @@
       "depends_on": [
         "F05"
       ],
-      "status": "verified",
+      "status": "implemented",
       "lane": "full",
       "lane_reason": "mundo externo (fonte da nota e HowLongToBeat); estrutura de dados (nota, horas, ids externos, cadeados e failed_sources)",
       "branch": "f06-nota-tempo",
-      "cycles": 1,
+      "cycles": 2,
       "report_path": "docs/F06-nota-tempo/eval-report-2026-12-17T04-40-00Z.md",
       "failure_reason": null,
       "started_at": "2026-12-17T02:55:40.140Z",
